@@ -1,0 +1,44 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "clean": "rm -rf .next",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@rutamigo/config": "*",
+    "@rutamigo/ui": "*",
+    "@supabase/supabase-js": "^2.39.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.562.0",
+    "next": "15.5.29",
+    "next-intl": "^4.5.8",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10",
+    "sonner": "^1.7.4",
+    "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^20.10.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^8.55.0",
+    "eslint-config-next": "15.5.29",
+    "happy-dom": "20.0.11",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.3.4",
+    "typescript": "^5.3.0",
+    "vitest": "4.1.12"
+  },
+  "author": "Ignacio Lequerica Navarro"
+}

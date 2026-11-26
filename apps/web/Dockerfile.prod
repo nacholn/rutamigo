@@ -1,0 +1,74 @@
+# Rutamigo web (Next.js PWA) — production image.
+# Build context: repo root.  docker build -f apps/web/Dockerfile.prod .
+#
+# NEXT_PUBLIC_* are baked into the browser bundle at build time: they are public by design.
+# INTERNAL_API_URL is also needed at BUILD time: Next.js writes next.config.js rewrites
+# (/api, /uploads → backend) into the build output, so the runtime value is ignored.
+# No server secret goes here.
+
+FROM node:24-alpine AS base
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    TURBO_TELEMETRY_DISABLED=1
+
+# ── 1. Dependencies ────────────────────────────────────────────────────────────
+FROM base AS deps
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json ./apps/backend/
+COPY apps/web/package.json ./apps/web/
+COPY apps/webadmin/package.json ./apps/webadmin/
+COPY packages/config/package.json ./packages/config/
+COPY packages/ui/package.json ./packages/ui/
+RUN npm ci --no-audit --no-fund
+
+# ── 2. Build ───────────────────────────────────────────────────────────────────
+FROM base AS builder
+COPY --from=deps /app ./
+COPY package.json package-lock.json turbo.json tsconfig.json ./
+COPY packages/config ./packages/config
+COPY packages/ui ./packages/ui
+COPY apps/web ./apps/web
+
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_APP_URL
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY
+ARG NEXT_PUBLIC_CONTACT_EMAIL
+ARG INTERNAL_API_URL=http://rutamigo-backend:3001
+ENV NODE_ENV=production \
+    NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL} \
+    NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL} \
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY} \
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY=${NEXT_PUBLIC_VAPID_PUBLIC_KEY} \
+    NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL} \
+    INTERNAL_API_URL=${INTERNAL_API_URL}
+
+# Pages create the Supabase client while prerendering: stop with a clear message if the build
+# args did not arrive (instead of a prerender stack trace).
+RUN test -n "$NEXT_PUBLIC_SUPABASE_URL" && test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
+    || { echo "Missing build args NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY" >&2; exit 1; }
+
+# --env-mode=loose: turbo 2 hides undeclared env vars (INTERNAL_API_URL) from tasks by default.
+RUN npx turbo run build --filter=web --env-mode=loose
+
+# ── 3. Runtime ─────────────────────────────────────────────────────────────────
+FROM base AS runner
+ARG GIT_SHA=unknown
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    GIT_SHA=${GIT_SHA}
+RUN addgroup --system --gid 1001 nextjs && adduser --system --uid 1001 --ingroup nextjs nextjs
+
+COPY --from=builder --chown=nextjs:nextjs /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nextjs /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=nextjs:nextjs /app/apps/web/public ./apps/web/public
+
+USER nextjs
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/robots.txt || exit 1
+CMD ["node", "apps/web/server.js"]

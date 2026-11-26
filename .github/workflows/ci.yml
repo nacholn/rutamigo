@@ -1,0 +1,101 @@
+# CI: lint, tests, build and a real migration run against PostgreSQL.
+# Runs on every pull request and every push to a branch other than main (main goes through
+# deploy-pre.yml, which calls this same workflow before building the images).
+# Nothing is deployed from here.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_call:
+    inputs:
+      sha:
+        description: Commit to check out (empty = the triggering commit)
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ inputs.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      # Public placeholders only: the real values are baked into the images by build-deploy.yml.
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3001
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+
+  database:
+    name: Migrations (up, down, up)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        # Same major version as docker-compose.prod.yml.
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: rutamigo
+          POSTGRES_PASSWORD: rutamigo
+          POSTGRES_DB: rutamigo_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U rutamigo -d rutamigo_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://rutamigo:rutamigo@localhost:5432/rutamigo_ci
+      PGPASSWORD: rutamigo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Migrate up
+        run: npm run migrate:up -w backend
+      - name: Check seeded reference data
+        run: |
+          q() { psql -h localhost -U rutamigo -d rutamigo_ci -tAc "$1"; }
+          [ "$(q 'SELECT count(*) FROM municipalities')" = "8132" ] || { echo "::error::municipalities seed"; exit 1; }
+          [ "$(q 'SELECT count(*) FROM sports')" = "3" ] || { echo "::error::sports seed"; exit 1; }
+          [ "$(q 'SELECT count(*) FROM sport_disciplines')" = "13" ] || { echo "::error::disciplines seed"; exit 1; }
+          # A meetup's discipline must belong to its sport (composite FK).
+          if q "INSERT INTO meetups (sport, discipline, title, slug, starts_at, municipality_id)
+                VALUES ('running', 'ultra', 'x', 'ci-bad', now(), '36057')" 2>/dev/null; then
+            echo "::error::meetups accepted a discipline of another sport"; exit 1
+          fi
+          echo "seed OK"
+      - name: Migrate down (all) and up again
+        run: |
+          npm run migrate:down -w backend -- 3
+          [ "$(psql -h localhost -U rutamigo -d rutamigo_ci -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name <> 'pgmigrations'")" = "0" ] \
+            || { echo "::error::down left tables behind"; exit 1; }
+          npm run migrate:up -w backend

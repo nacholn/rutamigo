@@ -1,0 +1,149 @@
+# ==============================================================================
+# Edge stack — shared by every project on a server (PRE and PRO servers alike)
+# ==============================================================================
+# Lives in /opt/edge. Started with ./edge-up.sh (never by the project deploys).
+#
+#   Internet ─► :80/:443 traefik ─► network "edge" ─► rt-* (Rutamigo), bc-* (Bicicita)…
+#
+# - The ONLY stack that publishes ports. Docker bypasses UFW for published ports, so no
+#   project compose may have `ports:`.
+# - Traefik reads Docker through a read-only socket proxy, never the raw docker.sock.
+# - Shared middlewares, referenced by the projects as <name>@docker:
+#     secure-headers, compress, api-ratelimit, admin-auth (basic auth), noindex (PRE only)
+# - pgAdmin (profile "pgadmin") joins each project's <project>-internal network through
+#   networks.override.yml, which add-project.sh regenerates.
+#
+# Hosts: traefik${EDGE_SUFFIX}.${EDGE_DOMAIN}, pgadmin${EDGE_SUFFIX}.${EDGE_DOMAIN}
+# Variables: .env.example. Guide: docs/deployment/SHARED_SERVER.md
+# ==============================================================================
+
+name: edge
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  socket-proxy:
+    <<: *hardening
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: edge-socket-proxy
+    environment:
+      CONTAINERS: 1
+      EVENTS: 1
+      PING: 1
+      VERSION: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
+    networks:
+      - socket
+
+  traefik:
+    <<: *hardening
+    image: traefik:v3.7
+    container_name: edge-traefik
+    depends_on:
+      - socket-proxy
+    ports:
+      - '80:80'
+      - '443:443'
+    command:
+      - '--api.dashboard=true'
+      - '--log.level=INFO'
+      - '--accesslog=true'
+      - '--global.sendanonymoususage=false'
+      - '--entrypoints.web.address=:80'
+      - '--entrypoints.web.http.redirections.entrypoint.to=websecure'
+      - '--entrypoints.web.http.redirections.entrypoint.scheme=https'
+      - '--entrypoints.web.http.redirections.entrypoint.permanent=true'
+      - '--entrypoints.websecure.address=:443'
+      - '--entrypoints.websecure.http.tls.certresolver=letsencrypt'
+      - '--providers.docker=true'
+      - '--providers.docker.endpoint=tcp://socket-proxy:2375'
+      - '--providers.docker.exposedbydefault=false'
+      - '--providers.docker.network=edge'
+      - '--certificatesresolvers.letsencrypt.acme.httpchallenge=true'
+      - '--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web'
+      - '--certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?ACME_EMAIL is required}'
+      - '--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json'
+      # Testing without Let's Encrypt rate limits: uncomment, then delete the volume.
+      # - '--certificatesresolvers.letsencrypt.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory'
+    volumes:
+      - traefik_certificates:/letsencrypt
+    mem_limit: 128m
+    labels:
+      - 'traefik.enable=true'
+      # Dashboard
+      - 'traefik.http.routers.edge-dashboard.rule=Host(`traefik${EDGE_SUFFIX}.${EDGE_DOMAIN:?EDGE_DOMAIN is required}`)'
+      - 'traefik.http.routers.edge-dashboard.entrypoints=websecure'
+      - 'traefik.http.routers.edge-dashboard.service=api@internal'
+      - 'traefik.http.routers.edge-dashboard.middlewares=admin-auth,secure-headers'
+      # ── Shared middlewares ──
+      - 'traefik.http.middlewares.admin-auth.basicauth.users=${TRAEFIK_DASHBOARD_USERS:?TRAEFIK_DASHBOARD_USERS is required}'
+      - 'traefik.http.middlewares.secure-headers.headers.stsSeconds=31536000'
+      - 'traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true'
+      - 'traefik.http.middlewares.secure-headers.headers.contentTypeNosniff=true'
+      - 'traefik.http.middlewares.secure-headers.headers.frameDeny=true'
+      - 'traefik.http.middlewares.secure-headers.headers.referrerPolicy=strict-origin-when-cross-origin'
+      - 'traefik.http.middlewares.secure-headers.headers.permissionsPolicy=camera=(), microphone=(), geolocation=(self)'
+      - 'traefik.http.middlewares.secure-headers.headers.customResponseHeaders.Server='
+      - 'traefik.http.middlewares.secure-headers.headers.customResponseHeaders.X-Powered-By='
+      - 'traefik.http.middlewares.noindex.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow'
+      - 'traefik.http.middlewares.compress.compress=true'
+      - 'traefik.http.middlewares.api-ratelimit.ratelimit.average=50'
+      - 'traefik.http.middlewares.api-ratelimit.ratelimit.burst=100'
+      - 'traefik.http.middlewares.api-ratelimit.ratelimit.period=1s'
+    networks:
+      - edge
+      - socket
+
+  pgadmin:
+    <<: *hardening
+    image: dpage/pgadmin4:9.19
+    container_name: edge-pgadmin
+    profiles: ['pgadmin']
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-}
+      PGADMIN_CONFIG_SERVER_MODE: 'True'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'True'
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: 'True'
+      PGADMIN_DISABLE_POSTFIX: 'true'
+      # Runs as non-root: listen on an unprivileged port (Traefik label below must match).
+      PGADMIN_LISTEN_PORT: 8080
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    mem_limit: 384m
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.edge-pgadmin.rule=Host(`pgadmin${EDGE_SUFFIX}.${EDGE_DOMAIN}`)'
+      - 'traefik.http.routers.edge-pgadmin.entrypoints=websecure'
+      # pgAdmin opens tables and the Query Tool in same-origin iframes: frameDeny breaks them,
+      # so it gets its own headers (same as secure-headers, but X-Frame-Options: SAMEORIGIN).
+      - 'traefik.http.routers.edge-pgadmin.middlewares=admin-auth,pgadmin-headers'
+      - 'traefik.http.middlewares.pgadmin-headers.headers.stsSeconds=31536000'
+      - 'traefik.http.middlewares.pgadmin-headers.headers.stsIncludeSubdomains=true'
+      - 'traefik.http.middlewares.pgadmin-headers.headers.contentTypeNosniff=true'
+      - 'traefik.http.middlewares.pgadmin-headers.headers.customFrameOptionsValue=SAMEORIGIN'
+      - 'traefik.http.middlewares.pgadmin-headers.headers.referrerPolicy=strict-origin-when-cross-origin'
+      - 'traefik.http.middlewares.pgadmin-headers.headers.customResponseHeaders.Server='
+      - 'traefik.http.services.edge-pgadmin.loadbalancer.server.port=8080'
+    networks:
+      - edge
+
+volumes:
+  traefik_certificates:
+  pgadmin_data:
+
+networks:
+  # Created once by install-server.sh (docker network create edge). Projects join it too.
+  edge:
+    name: edge
+    external: true
+  # Traefik ↔ socket proxy only.
+  socket:
+    name: edge-socket
+    internal: true

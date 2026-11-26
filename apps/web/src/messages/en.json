@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "Rutamigo — Group running, trail and hiking near you",
+    "description": "Find running, trail and hiking groups and meetups in your town. Pick your sport, your level and your pace, and hit the trail with people like you."
+  },
+  "nav": {
+    "sports": "Sports",
+    "how": "How it works",
+    "join": "Join",
+    "language": "Language",
+    "login": "Sign in",
+    "account": "My account"
+  },
+  "hero": {
+    "eyebrow": "Running · Trail · Hiking",
+    "title1": "Hit the trail.",
+    "title2": "Never",
+    "title3": "alone again.",
+    "subtitle": "Groups and meetups to run, climb mountains and hike, in your town and at your pace. Pick your sport, level and discipline, and join in.",
+    "cta": "I want to join",
+    "secondary": "See sports",
+    "card": {
+      "sport": "Trail",
+      "title": "Monte Galiñeiro climb",
+      "when": "Saturday · 08:30",
+      "where": "Gondomar",
+      "distance": "14 km",
+      "elevation": "+820 m",
+      "pace": "6:30–7:15 /km",
+      "going": "going",
+      "seats": "6 spots left"
+    }
+  },
+  "facts": {
+    "sports": "sports and {disciplines} disciplines",
+    "municipalities": "Spanish towns to meet in",
+    "levels": "levels: from beginner to advanced"
+  },
+  "sports": {
+    "title": "One sport, your pace",
+    "subtitle": "Every meetup and every group has a sport, a discipline and a level. So you always go out with people who move like you.",
+    "disciplinesLabel": "Disciplines",
+    "running": {
+      "name": "Running",
+      "tagline": "Easy runs, intervals and long runs on road, track or city streets.",
+      "metric": "By pace (min/km)"
+    },
+    "trail": {
+      "name": "Trail",
+      "tagline": "Singletrack, climbs and mud. From short trail to ultra.",
+      "metric": "By pace and elevation"
+    },
+    "trekking": {
+      "name": "Hiking",
+      "tagline": "Walks, long-distance treks and high mountains, no rush.",
+      "metric": "By duration"
+    },
+    "disciplines": {
+      "road": "Road",
+      "track": "Track",
+      "cross_country": "Cross country",
+      "urban": "Urban",
+      "short": "Short trail",
+      "marathon": "Mountain marathon",
+      "ultra": "Ultra trail",
+      "vertical": "Vertical kilometre",
+      "skyrunning": "Skyrunning",
+      "hiking": "Hiking",
+      "mountain": "Mountaineering",
+      "long_distance": "Long-distance trek",
+      "nordic_walking": "Nordic walking"
+    }
+  },
+  "how": {
+    "title": "As easy as that",
+    "steps": {
+      "find": {
+        "title": "Find your group",
+        "text": "Clubs and groups in your town, filtered by sport, level and discipline."
+      },
+      "join": {
+        "title": "Join the meetup",
+        "text": "Day, time, meeting point, distance, elevation and pace. No surprises."
+      },
+      "go": {
+        "title": "Hit the trail",
+        "text": "The organizer takes attendance and the meetup goes into your history. Next one?"
+      }
+    }
+  },
+  "cta": {
+    "title": "Your next meetup starts here",
+    "text": "Rutamigo is on its way. Very soon you will be able to create your group and your first meetups.",
+    "button": "Tell me when it launches"
+  },
+  "footer": {
+    "tagline": "Group running, trail and hiking.",
+    "rights": "All rights reserved."
+  },
+  "languages": {
+    "es": "Español",
+    "en": "English",
+    "fr": "Français"
+  },
+  "levels": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "hints": {
+      "beginner": "I'm starting out or take it easy",
+      "intermediate": "I go out often and keep the pace",
+      "advanced": "I train seriously and want a challenge"
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "back": "Back",
+    "next": "Next",
+    "retry": "Try again",
+    "signOut": "Sign out",
+    "or": "or",
+    "optional": "optional"
+  },
+  "auth": {
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "google": "Continue with Google",
+    "backHome": "Back to home",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in and see what's on near you.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "Don't have an account yet?",
+      "register": "Sign up",
+      "blocked": "Your account is blocked. If you think this is a mistake, write to us at {email}."
+    },
+    "register": {
+      "title": "Join Rutamigo",
+      "subtitle": "Create your account and find people who go at your pace.",
+      "submit": "Create account",
+      "passwordHint": "At least {min} characters",
+      "hasAccount": "Already have an account?",
+      "login": "Sign in",
+      "checkEmailTitle": "Check your email",
+      "checkEmailText": "We sent a link to {email} to confirm your account. Open it in this same browser.",
+      "resend": "Resend the email",
+      "resent": "Email sent again",
+      "useAnother": "Use another email"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "We'll send you a link to choose a new one.",
+      "submit": "Send link",
+      "sentTitle": "Check your email",
+      "sentText": "If {email} has a Rutamigo account, a link will arrive in a few minutes.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Choose a password you don't use anywhere else.",
+      "password": "New password",
+      "confirm": "Repeat the password",
+      "submit": "Save password",
+      "done": "Password changed",
+      "invalidLink": "The link is not valid or has expired.",
+      "requestNew": "Request another link"
+    },
+    "callback": {
+      "working": "Signing you in…",
+      "failed": "We couldn't complete the sign-in.",
+      "backToLogin": "Back to sign in"
+    },
+    "validation": {
+      "emailRequired": "Enter your email",
+      "emailInvalid": "That email doesn't look valid",
+      "passwordRequired": "Enter your password",
+      "passwordShort": "The password needs at least {min} characters",
+      "passwordMismatch": "The passwords don't match"
+    },
+    "errors": {
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Confirm your email before signing in: look for our message in your inbox.",
+      "weakPassword": "That password is too weak. Try a longer one.",
+      "samePassword": "The new password must be different from the old one.",
+      "rateLimited": "Too many attempts. Wait a moment and try again.",
+      "linkExpired": "The link has expired or was already used. Request a new one.",
+      "network": "No connection. Check your network and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "onboarding": {
+    "title": "Set up your profile",
+    "step": "Step {current} of {total}",
+    "steps": {
+      "about": "About you",
+      "sports": "Your sports",
+      "confirm": "Done"
+    },
+    "about": {
+      "title": "What's your name and where do you go out?",
+      "text": "With your town we show you groups and meetups nearby."
+    },
+    "sports": {
+      "title": "What do you do?",
+      "text": "Pick up to 3 sports, your level and your usual pace. You can change it any time."
+    },
+    "confirm": {
+      "title": "All set",
+      "text": "Check your details and hit the trail.",
+      "name": "Name",
+      "where": "Town",
+      "sports": "Sports",
+      "terms": "I accept Rutamigo's terms of use and privacy policy.",
+      "submit": "Let's go"
+    },
+    "created": "Profile created. Off you go!"
+  },
+  "profile": {
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "How groups will see you",
+      "bio": "About you",
+      "bioHint": "What you like, where you usually go… (max. {max} characters)",
+      "municipality": "Town",
+      "locale": "Language",
+      "email": "Email"
+    },
+    "municipality": {
+      "placeholder": "Search your town",
+      "typeMore": "Type at least 2 letters",
+      "searching": "Searching…",
+      "noResults": "We can't find that town",
+      "useLocation": "Use my location",
+      "locating": "Finding your location…",
+      "locationError": "We couldn't find where you are. Search it by name.",
+      "change": "Change"
+    },
+    "sports": {
+      "legend": "Your sports",
+      "hint": "Pick between 1 and {max}.",
+      "level": "Level",
+      "disciplines": "Disciplines",
+      "pace": "Usual pace",
+      "paceHint": "min/km, for example 5:30",
+      "primary": "Main",
+      "makePrimary": "Make it my main sport",
+      "paceValue": "{pace} /km"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "invalid": "Please check this.",
+      "too_short": "Too short.",
+      "too_long": "Too long.",
+      "too_many": "Pick 3 sports at most.",
+      "duplicate": "That sport is repeated.",
+      "pace": "Write the pace like 5:30 (between 2:00 and 20:00 min/km).",
+      "primary": "Mark only one main sport.",
+      "sportsRequired": "Pick at least one sport.",
+      "municipalityRequired": "Choose your town from the list.",
+      "termsRequired": "You need to accept the terms to continue.",
+      "save": "Couldn't save. Please try again."
+    },
+    "settings": {
+      "title": "Your profile",
+      "subtitle": "This is how groups see you and how we suggest meetups.",
+      "account": "Account",
+      "about": "About you",
+      "sports": "Sports",
+      "save": "Save changes",
+      "saved": "Profile saved"
+    }
+  },
+  "private": {
+    "nav": {
+      "home": "Home",
+      "profile": "Profile",
+      "main": "Main navigation"
+    },
+    "home": {
+      "greeting": "Hi, {name}",
+      "subtitle": "Here's what's on near {town}.",
+      "yourSports": "Your sports",
+      "editProfile": "Edit profile",
+      "soon": "Coming soon",
+      "groupsTitle": "Groups",
+      "groupsText": "Very soon you will be able to find groups in your area and join them.",
+      "meetupsTitle": "Meetups",
+      "meetupsText": "Meetups arrive right after groups."
+    },
+    "error": {
+      "title": "We couldn't load your account",
+      "text": "It may be the connection. Try again in a moment."
+    }
+  }
+}

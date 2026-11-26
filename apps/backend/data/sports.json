@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "running",
+    "name": { "es": "Running", "en": "Running", "fr": "Course à pied" },
+    "color": "#FF4A1C",
+    "icon": "footprints",
+    "primary_metric": "pace",
+    "disciplines": [
+      { "slug": "road", "name": { "es": "Asfalto", "en": "Road", "fr": "Route" } },
+      { "slug": "track", "name": { "es": "Pista", "en": "Track", "fr": "Piste" } },
+      { "slug": "cross_country", "name": { "es": "Cross", "en": "Cross country", "fr": "Cross-country" } },
+      { "slug": "urban", "name": { "es": "Urbano", "en": "Urban", "fr": "Urbain" } }
+    ]
+  },
+  {
+    "slug": "trail",
+    "name": { "es": "Trail running", "en": "Trail running", "fr": "Trail" },
+    "color": "#19C37D",
+    "icon": "mountain",
+    "primary_metric": "pace",
+    "disciplines": [
+      { "slug": "short", "name": { "es": "Trail corto", "en": "Short trail", "fr": "Trail court" } },
+      { "slug": "marathon", "name": { "es": "Maratón de montaña", "en": "Mountain marathon", "fr": "Marathon de montagne" } },
+      { "slug": "ultra", "name": { "es": "Ultra trail", "en": "Ultra trail", "fr": "Ultra-trail" } },
+      { "slug": "vertical", "name": { "es": "Kilómetro vertical", "en": "Vertical kilometre", "fr": "Kilomètre vertical" } },
+      { "slug": "skyrunning", "name": { "es": "Skyrunning", "en": "Skyrunning", "fr": "Skyrunning" } }
+    ]
+  },
+  {
+    "slug": "trekking",
+    "name": { "es": "Trekking", "en": "Hiking", "fr": "Randonnée" },
+    "color": "#1E9BFF",
+    "icon": "backpack",
+    "primary_metric": "duration",
+    "disciplines": [
+      { "slug": "hiking", "name": { "es": "Senderismo", "en": "Hiking", "fr": "Randonnée pédestre" } },
+      { "slug": "mountain", "name": { "es": "Alta montaña", "en": "Mountaineering", "fr": "Haute montagne" } },
+      { "slug": "long_distance", "name": { "es": "Travesía", "en": "Long-distance trek", "fr": "Itinérance" } },
+      { "slug": "nordic_walking", "name": { "es": "Marcha nórdica", "en": "Nordic walking", "fr": "Marche nordique" } }
+    ]
+  }
+]

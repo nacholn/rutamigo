@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="ra-route" x1="0" y1="512" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC93C"/>
+      <stop offset="0.38" stop-color="#FF5A4E"/>
+      <stop offset="0.7" stop-color="#FF3D8B"/>
+      <stop offset="1" stop-color="#6C3CF0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#ra-route)"/>
+  <g transform="translate(64 64) scale(0.75)">
+  <g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M174 424V276C174 180 238 124 322 124C344 124 362 128 376 136" stroke="#FFFFFF"/>
+    <path d="M254 424V276C254 228 282 204 322 204C332 204 338 205 344 208" stroke="#1B1035"/>
+  </g>
+  <circle cx="408" cy="186" r="40" fill="#FFC93C"/>
+  <circle cx="408" cy="186" r="14" fill="#1B1035"/>
+  </g>
+</svg>

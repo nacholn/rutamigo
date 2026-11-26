@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "Rutamigo — Course, trail et randonnée en groupe près de chez vous",
+    "description": "Trouvez des groupes et des sorties de course à pied, de trail et de randonnée dans votre commune. Choisissez votre sport, votre niveau et votre allure, et partez avec des gens comme vous."
+  },
+  "nav": {
+    "sports": "Sports",
+    "how": "Comment ça marche",
+    "join": "Rejoindre",
+    "language": "Langue",
+    "login": "Connexion",
+    "account": "Mon compte"
+  },
+  "hero": {
+    "eyebrow": "Course · Trail · Randonnée",
+    "title1": "En route.",
+    "title2": "Plus jamais",
+    "title3": "en solo.",
+    "subtitle": "Des groupes et des sorties pour courir, gravir des sommets et marcher, dans votre commune et à votre rythme. Choisissez sport, niveau et discipline, et inscrivez-vous.",
+    "cta": "Je veux rejoindre",
+    "secondary": "Voir les sports",
+    "card": {
+      "sport": "Trail",
+      "title": "Montée du Monte Galiñeiro",
+      "when": "Samedi · 08:30",
+      "where": "Gondomar",
+      "distance": "14 km",
+      "elevation": "+820 m",
+      "pace": "6:30–7:15 /km",
+      "going": "inscrits",
+      "seats": "Plus que 6 places"
+    }
+  },
+  "facts": {
+    "sports": "sports et {disciplines} disciplines",
+    "municipalities": "communes d'Espagne où se retrouver",
+    "levels": "niveaux : de débutant à confirmé"
+  },
+  "sports": {
+    "title": "Un sport, votre allure",
+    "subtitle": "Chaque sortie et chaque groupe a son sport, sa discipline et son niveau. Vous partez toujours avec des gens qui vont comme vous.",
+    "disciplinesLabel": "Disciplines",
+    "running": {
+      "name": "Course à pied",
+      "tagline": "Footings, fractionnés et sorties longues sur route, piste ou en ville.",
+      "metric": "À l'allure (min/km)"
+    },
+    "trail": {
+      "name": "Trail",
+      "tagline": "Sentiers, dénivelé et boue. Du trail court à l'ultra.",
+      "metric": "À l'allure et au dénivelé"
+    },
+    "trekking": {
+      "name": "Randonnée",
+      "tagline": "Balades, itinérances et haute montagne, sans se presser.",
+      "metric": "À la durée"
+    },
+    "disciplines": {
+      "road": "Route",
+      "track": "Piste",
+      "cross_country": "Cross-country",
+      "urban": "Urbain",
+      "short": "Trail court",
+      "marathon": "Marathon de montagne",
+      "ultra": "Ultra-trail",
+      "vertical": "Kilomètre vertical",
+      "skyrunning": "Skyrunning",
+      "hiking": "Randonnée pédestre",
+      "mountain": "Haute montagne",
+      "long_distance": "Itinérance",
+      "nordic_walking": "Marche nordique"
+    }
+  },
+  "how": {
+    "title": "C'est aussi simple que ça",
+    "steps": {
+      "find": {
+        "title": "Trouvez votre groupe",
+        "text": "Clubs et groupes de votre commune, filtrés par sport, niveau et discipline."
+      },
+      "join": {
+        "title": "Inscrivez-vous",
+        "text": "Jour, heure, point de rendez-vous, distance, dénivelé et allure. Pas de surprise."
+      },
+      "go": {
+        "title": "En route",
+        "text": "L'organisateur fait l'appel et la sortie rejoint votre historique. La prochaine ?"
+      }
+    }
+  },
+  "cta": {
+    "title": "Votre prochaine sortie commence ici",
+    "text": "Rutamigo arrive. Très bientôt, vous pourrez créer votre groupe et vos premières sorties.",
+    "button": "Prévenez-moi du lancement"
+  },
+  "footer": {
+    "tagline": "Course, trail et randonnée en groupe.",
+    "rights": "Tous droits réservés."
+  },
+  "languages": {
+    "es": "Español",
+    "en": "English",
+    "fr": "Français"
+  },
+  "levels": {
+    "beginner": "Débutant",
+    "intermediate": "Intermédiaire",
+    "advanced": "Avancé",
+    "hints": {
+      "beginner": "Je débute ou je sors tranquillement",
+      "intermediate": "Je sors souvent et je tiens le rythme",
+      "advanced": "Je m'entraîne sérieusement et je cherche du défi"
+    }
+  },
+  "common": {
+    "loading": "Chargement…",
+    "back": "Retour",
+    "next": "Suivant",
+    "retry": "Réessayer",
+    "signOut": "Se déconnecter",
+    "or": "ou",
+    "optional": "facultatif"
+  },
+  "auth": {
+    "email": "E-mail",
+    "emailPlaceholder": "toi@email.com",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "google": "Continuer avec Google",
+    "backHome": "Retour à l'accueil",
+    "login": {
+      "title": "Content de te revoir",
+      "subtitle": "Connecte-toi et découvre ce qui bouge près de chez toi.",
+      "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Pas encore de compte ?",
+      "register": "S'inscrire",
+      "blocked": "Ton compte est bloqué. Si tu penses que c'est une erreur, écris-nous à {email}."
+    },
+    "register": {
+      "title": "Rejoins Rutamigo",
+      "subtitle": "Crée ton compte et trouve des gens qui sortent à ton rythme.",
+      "submit": "Créer mon compte",
+      "passwordHint": "Au moins {min} caractères",
+      "hasAccount": "Déjà un compte ?",
+      "login": "Connecte-toi",
+      "checkEmailTitle": "Vérifie tes e-mails",
+      "checkEmailText": "Nous avons envoyé un lien à {email} pour confirmer ton compte. Ouvre-le dans ce même navigateur.",
+      "resend": "Renvoyer l'e-mail",
+      "resent": "E-mail renvoyé",
+      "useAnother": "Utiliser un autre e-mail"
+    },
+    "forgot": {
+      "title": "Récupère ton mot de passe",
+      "subtitle": "Nous t'envoyons un lien pour en choisir un nouveau.",
+      "submit": "Envoyer le lien",
+      "sentTitle": "Regarde tes e-mails",
+      "sentText": "Si {email} a un compte Rutamigo, tu recevras un lien dans quelques minutes.",
+      "back": "Revenir à la connexion"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisis un mot de passe que tu n'utilises nulle part ailleurs.",
+      "password": "Nouveau mot de passe",
+      "confirm": "Répète le mot de passe",
+      "submit": "Enregistrer le mot de passe",
+      "done": "Mot de passe modifié",
+      "invalidLink": "Le lien n'est pas valide ou a expiré.",
+      "requestNew": "Demander un autre lien"
+    },
+    "callback": {
+      "working": "Connexion…",
+      "failed": "Nous n'avons pas pu terminer la connexion.",
+      "backToLogin": "Revenir à la connexion"
+    },
+    "validation": {
+      "emailRequired": "Écris ton e-mail",
+      "emailInvalid": "Cet e-mail ne semble pas valide",
+      "passwordRequired": "Écris ton mot de passe",
+      "passwordShort": "Le mot de passe doit contenir au moins {min} caractères",
+      "passwordMismatch": "Les mots de passe ne correspondent pas"
+    },
+    "errors": {
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "emailNotConfirmed": "Confirme ton e-mail avant de te connecter : cherche notre message dans ta boîte.",
+      "weakPassword": "Ce mot de passe est trop faible. Essaie-en un plus long.",
+      "samePassword": "Le nouveau mot de passe doit être différent de l'ancien.",
+      "rateLimited": "Trop de tentatives. Attends un instant et réessaie.",
+      "linkExpired": "Le lien a expiré ou a déjà été utilisé. Demandes-en un nouveau.",
+      "network": "Pas de connexion. Vérifie ton réseau et réessaie.",
+      "generic": "Quelque chose n'a pas marché. Réessaie."
+    }
+  },
+  "onboarding": {
+    "title": "Prépare ton profil",
+    "step": "Étape {current} sur {total}",
+    "steps": {
+      "about": "À propos de toi",
+      "sports": "Tes sports",
+      "confirm": "Prêt"
+    },
+    "about": {
+      "title": "Comment t'appelles-tu et où sors-tu ?",
+      "text": "Avec ta commune, nous te montrons les groupes et les sorties à proximité."
+    },
+    "sports": {
+      "title": "Que pratiques-tu ?",
+      "text": "Choisis jusqu'à 3 sports, ton niveau et ton allure habituelle. Tu pourras les changer quand tu veux."
+    },
+    "confirm": {
+      "title": "Tout est prêt",
+      "text": "Vérifie tes données et en route.",
+      "name": "Nom",
+      "where": "Commune",
+      "sports": "Sports",
+      "terms": "J'accepte les conditions d'utilisation et la politique de confidentialité de Rutamigo.",
+      "submit": "Commencer"
+    },
+    "created": "Profil créé. En route !"
+  },
+  "profile": {
+    "fields": {
+      "name": "Nom",
+      "namePlaceholder": "Comment les groupes te verront",
+      "bio": "À propos de toi",
+      "bioHint": "Ce que tu aimes, où tu sors d'habitude… (max. {max} caractères)",
+      "municipality": "Commune",
+      "locale": "Langue",
+      "email": "E-mail"
+    },
+    "municipality": {
+      "placeholder": "Cherche ta commune",
+      "typeMore": "Écris au moins 2 lettres",
+      "searching": "Recherche…",
+      "noResults": "Nous ne trouvons pas cette commune",
+      "useLocation": "Utiliser ma position",
+      "locating": "Recherche de ta position…",
+      "locationError": "Nous n'avons pas pu te localiser. Cherche-la par son nom.",
+      "change": "Changer"
+    },
+    "sports": {
+      "legend": "Tes sports",
+      "hint": "Choisis entre 1 et {max}.",
+      "level": "Niveau",
+      "disciplines": "Disciplines",
+      "pace": "Allure habituelle",
+      "paceHint": "min/km, par exemple 5:30",
+      "primary": "Principal",
+      "makePrimary": "En faire mon sport principal",
+      "paceValue": "{pace} /km"
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "invalid": "Vérifie cette donnée.",
+      "too_short": "Trop court.",
+      "too_long": "Trop long.",
+      "too_many": "Choisis 3 sports au maximum.",
+      "duplicate": "Ce sport est en double.",
+      "pace": "Écris l'allure comme 5:30 (entre 2:00 et 20:00 min/km).",
+      "primary": "Marque un seul sport principal.",
+      "sportsRequired": "Choisis au moins un sport.",
+      "municipalityRequired": "Choisis ta commune dans la liste.",
+      "termsRequired": "Tu dois accepter les conditions pour continuer.",
+      "save": "Impossible d'enregistrer. Réessaie."
+    },
+    "settings": {
+      "title": "Ton profil",
+      "subtitle": "Voici comment les groupes te voient et comment nous te proposons des sorties.",
+      "account": "Compte",
+      "about": "À propos de toi",
+      "sports": "Sports",
+      "save": "Enregistrer",
+      "saved": "Profil enregistré"
+    }
+  },
+  "private": {
+    "nav": {
+      "home": "Accueil",
+      "profile": "Profil",
+      "main": "Navigation principale"
+    },
+    "home": {
+      "greeting": "Salut, {name}",
+      "subtitle": "Voici ce qui bouge près de {town}.",
+      "yourSports": "Tes sports",
+      "editProfile": "Modifier le profil",
+      "soon": "Bientôt",
+      "groupsTitle": "Groupes",
+      "groupsText": "Très bientôt, tu pourras chercher des groupes près de chez toi et les rejoindre.",
+      "meetupsTitle": "Sorties",
+      "meetupsText": "Les sorties arrivent juste après les groupes."
+    },
+    "error": {
+      "title": "Nous n'avons pas pu charger ton compte",
+      "text": "C'est peut-être la connexion. Réessaie dans un instant."
+    }
+  }
+}

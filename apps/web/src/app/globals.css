@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+/* Shared components (@rutamigo/ui) use Tailwind classes too: scan their sources. */
+@source '../../../../packages/ui/src';
+
+@import '../../../../packages/ui/src/theme.css';
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans text-base antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    background: var(--brand-sun);
+    color: var(--brand-ink);
+  }
+}
+
+/*
+ * Brand motion. The route draws itself (ra-draw), cards float (ra-float), the hero glow
+ * breathes (ra-breathe). All off with prefers-reduced-motion.
+ */
+.ra-draw {
+  stroke-dasharray: var(--len, 1600);
+  stroke-dashoffset: var(--len, 1600);
+  animation: ra-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+
+.ra-float {
+  animation: ra-float 6s ease-in-out infinite;
+}
+
+.ra-breathe {
+  animation: ra-breathe 9s ease-in-out infinite;
+}
+
+.ra-rise {
+  animation: ra-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes ra-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ra-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--tilt, 0deg));
+  }
+}
+
+@keyframes ra-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ra-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ra-runner {
+    display: none;
+  }
+}

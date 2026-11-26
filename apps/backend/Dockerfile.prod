@@ -1,0 +1,90 @@
+# Rutamigo backend (Next.js API) — production image.
+# Build context: repo root.  docker build -f apps/backend/Dockerfile.prod .
+#
+# Targets:
+#   runner  (default) — the API server, Next.js standalone, non-root UID 1001
+#   migrate           — one-shot node-pg-migrate up (run before each deploy)
+#
+# No secrets here: DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SMTP_*, VAPID_PRIVATE_KEY… come from
+# docker-compose.prod.yml at runtime. Never pass a secret as a build arg (it stays in the history).
+
+FROM node:24-alpine AS base
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    TURBO_TELEMETRY_DISABLED=1
+
+# ── 1. Dependencies (cached until a package.json or the lockfile changes) ──────
+FROM base AS deps
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json ./apps/backend/
+COPY apps/web/package.json ./apps/web/
+COPY apps/webadmin/package.json ./apps/webadmin/
+COPY packages/config/package.json ./packages/config/
+COPY packages/ui/package.json ./packages/ui/
+RUN npm ci --no-audit --no-fund
+
+# ── 2. Build ───────────────────────────────────────────────────────────────────
+FROM base AS builder
+COPY --from=deps /app ./
+COPY package.json package-lock.json turbo.json tsconfig.json ./
+COPY packages/config ./packages/config
+COPY apps/backend ./apps/backend
+
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY
+ENV NODE_ENV=production \
+    NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL} \
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY} \
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY=${NEXT_PUBLIC_VAPID_PUBLIC_KEY}
+
+# --env-mode=loose: turbo 2 hides undeclared env vars from tasks by default.
+RUN npx turbo run build --filter=backend --env-mode=loose
+
+# ── 3a. Migrations (one-shot) ────────────────────────────────────────────────
+# Only node-pg-migrate + pg (the migrations import nothing else), at the lockfile's versions.
+# Copying the monorepo's node_modules would ship Next.js, vitest… into a one-shot DB job.
+FROM base AS migrate-deps
+COPY package-lock.json /tmp/package-lock.json
+WORKDIR /migrate
+RUN set -e; \
+    lock() { node -p "require('/tmp/package-lock.json').packages['node_modules/$1'].version"; }; \
+    npm init -y >/dev/null; \
+    npm install --omit=dev --no-audit --no-fund --save-exact \
+      "node-pg-migrate@$(lock node-pg-migrate)" "pg@$(lock pg)"
+
+FROM base AS migrate
+ENV NODE_ENV=production
+RUN addgroup --system --gid 1001 backend && adduser --system --uid 1001 --ingroup backend backend
+COPY --from=migrate-deps --chown=backend:backend /migrate/node_modules ./node_modules
+COPY --chown=backend:backend apps/backend/package.json apps/backend/.node-pg-migraterc ./apps/backend/
+COPY --chown=backend:backend apps/backend/migrations ./apps/backend/migrations
+# The initial migration seeds the municipalities table from this CSV (INE + Wikidata).
+COPY --chown=backend:backend apps/backend/data ./apps/backend/data
+USER backend
+WORKDIR /app/apps/backend
+# DATABASE_URL comes from the environment (.node-pg-migraterc: database-url-var).
+CMD ["node", "/app/node_modules/node-pg-migrate/bin/node-pg-migrate.js", "up", "--migrations-file-extension=mjs"]
+
+# ── 3b. Runtime ──────────────────────────────────────────────────────────────
+FROM base AS runner
+ARG GIT_SHA=unknown
+ENV NODE_ENV=production \
+    PORT=3001 \
+    HOSTNAME=0.0.0.0 \
+    GIT_SHA=${GIT_SHA}
+RUN addgroup --system --gid 1001 backend && adduser --system --uid 1001 --ingroup backend backend
+
+COPY --from=builder --chown=backend:backend /app/apps/backend/.next/standalone ./
+COPY --from=builder --chown=backend:backend /app/apps/backend/.next/static ./apps/backend/.next/static
+COPY --from=builder --chown=backend:backend /app/apps/backend/public ./apps/backend/public
+# Upload folders: mounted from the host in production (./backend-files, ./backend-images).
+RUN mkdir -p apps/backend/public/files apps/backend/public/images && \
+    chown -R backend:backend apps/backend/public
+
+USER backend
+EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3001/api/public/health || exit 1
+CMD ["node", "apps/backend/server.js"]

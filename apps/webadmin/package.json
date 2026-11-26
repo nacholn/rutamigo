@@ -1,0 +1,38 @@
+{
+  "name": "webadmin",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "next dev -p 3002",
+    "build": "next build",
+    "start": "next start -p 3002",
+    "lint": "next lint",
+    "clean": "rm -rf .next",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rutamigo/config": "*",
+    "@rutamigo/ui": "*",
+    "lucide-react": "^0.562.0",
+    "next": "15.5.29",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^20.10.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^8.55.0",
+    "eslint-config-next": "15.5.29",
+    "happy-dom": "20.0.11",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.3.4",
+    "typescript": "^5.3.0",
+    "vitest": "4.1.12"
+  },
+  "author": "Ignacio Lequerica Navarro"
+}

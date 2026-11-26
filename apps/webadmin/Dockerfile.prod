@@ -1,0 +1,60 @@
+# Rutamigo webadmin (admin panel) — production image.
+# Build context: repo root.  docker build -f apps/webadmin/Dockerfile.prod .
+#
+# The admin only calls /api/webadmin/* on its own origin; next.config.js rewrites it to the
+# backend. Rewrites are fixed at BUILD time, so INTERNAL_API_URL is a build arg.
+
+FROM node:24-alpine AS base
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    TURBO_TELEMETRY_DISABLED=1
+
+# ── 1. Dependencies ────────────────────────────────────────────────────────────
+FROM base AS deps
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json ./apps/backend/
+COPY apps/web/package.json ./apps/web/
+COPY apps/webadmin/package.json ./apps/webadmin/
+COPY packages/config/package.json ./packages/config/
+COPY packages/ui/package.json ./packages/ui/
+RUN npm ci --no-audit --no-fund
+
+# ── 2. Build ───────────────────────────────────────────────────────────────────
+FROM base AS builder
+COPY --from=deps /app ./
+COPY package.json package-lock.json turbo.json tsconfig.json ./
+COPY packages/config ./packages/config
+COPY packages/ui ./packages/ui
+COPY apps/webadmin ./apps/webadmin
+
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG INTERNAL_API_URL=http://rutamigo-backend:3001
+ENV NODE_ENV=production \
+    NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL} \
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY} \
+    INTERNAL_API_URL=${INTERNAL_API_URL}
+
+RUN npx turbo run build --filter=webadmin --env-mode=loose
+
+# ── 3. Runtime ─────────────────────────────────────────────────────────────────
+FROM base AS runner
+ARG GIT_SHA=unknown
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    GIT_SHA=${GIT_SHA}
+RUN addgroup --system --gid 1001 nextjs && adduser --system --uid 1001 --ingroup nextjs nextjs
+
+COPY --from=builder --chown=nextjs:nextjs /app/apps/webadmin/.next/standalone ./
+COPY --from=builder --chown=nextjs:nextjs /app/apps/webadmin/.next/static ./apps/webadmin/.next/static
+COPY --from=builder --chown=nextjs:nextjs /app/apps/webadmin/public ./apps/webadmin/public
+
+USER nextjs
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/favicon.png || exit 1
+CMD ["node", "apps/webadmin/server.js"]

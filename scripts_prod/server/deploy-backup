@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# =============================================================================
+# deploy-backup <project> — daily backup of one project: PostgreSQL (custom format) plus its
+# upload folders. Keeps 7 days in /opt/<project>/backups (mode 700).
+# Installed at /usr/local/bin/deploy-backup; scheduled by add-project.sh in
+# /etc/cron.d/deploy-projects (runs as the deploy user).
+# Restore: docs/deployment/SHARED_SERVER.md#copias-de-seguridad
+# =============================================================================
+set -euo pipefail
+
+PROJECT="${1:-}"
+CONF="/etc/deploy-gate/$PROJECT.conf"
+[[ "$PROJECT" =~ ^[a-z][a-z0-9-]{1,30}$ ]] && [ -f "$CONF" ] || { echo "unknown project" >&2; exit 1; }
+
+APP_DIR="" POSTGRES_CONTAINER="" BACKUP_DIRS=""
+# shellcheck disable=SC1090
+. "$CONF"
+
+DIR="$APP_DIR/backups"
+LOG="$APP_DIR/logs/backup.log"
+STAMP="$(date +%Y%m%d_%H%M%S)"
+umask 077
+log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+
+if [ -n "$POSTGRES_CONTAINER" ]; then
+  # shellcheck disable=SC2016 # expanded inside the container
+  if docker exec "$POSTGRES_CONTAINER" sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' \
+       > "$DIR/db_${STAMP}.dump.tmp"; then
+    mv "$DIR/db_${STAMP}.dump.tmp" "$DIR/db_${STAMP}.dump"
+    log "[OK]  db_${STAMP}.dump ($(du -h "$DIR/db_${STAMP}.dump" | cut -f1))"
+  else
+    rm -f "$DIR/db_${STAMP}.dump.tmp"
+    log "[ERR] database backup FAILED ($POSTGRES_CONTAINER)"
+  fi
+fi
+
+EXISTING=()
+for d in $BACKUP_DIRS; do
+  if [ -d "$APP_DIR/$d" ]; then EXISTING+=("$d"); fi
+done
+if [ "${#EXISTING[@]}" -gt 0 ]; then
+  if tar -czf "$DIR/files_${STAMP}.tar.gz" -C "$APP_DIR" "${EXISTING[@]}"; then
+    log "[OK]  files_${STAMP}.tar.gz (${EXISTING[*]})"
+  else
+    log "[ERR] files backup FAILED"
+  fi
+fi
+
+find "$DIR" -maxdepth 1 -type f \( -name 'db_*.dump' -o -name 'files_*.tar.gz' \) -mtime +7 -delete

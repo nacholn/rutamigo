@@ -1,0 +1,76 @@
+# Deploy PRO: manual only, and only a commit that already went through PRE.
+# Inert until the PRO_* secrets and variables exist (fails at once with a clear message).
+#
+# Actions → Deploy PRO → Run workflow (branch main):
+#   sha      full commit SHA that is green in PRE (empty = latest main, which must be in PRE)
+#   confirm  type: deploy-pro
+#   rollback ✔ to redeploy an older PRO build without rebuilding
+# Guide: docs/deployment/FEATURE_DEPLOY.md
+
+name: Deploy PRO
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full commit SHA already deployed in PRE (empty = latest main)'
+        required: false
+        default: ''
+      confirm:
+        description: 'Type deploy-pro to confirm'
+        required: true
+      rollback:
+        description: 'Rollback: only redeploy images already built for PRO'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-pro
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  guard:
+    name: Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Confirmation, secrets and PRE build
+        id: check
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          INPUT_SHA: ${{ inputs.sha }}
+          ROLLBACK: ${{ inputs.rollback }}
+          PRO_HOST: ${{ secrets.PRO_HOST }}
+        run: |
+          [ "$CONFIRM" = "deploy-pro" ] || { echo "::error::type deploy-pro in 'confirm'"; exit 1; }
+          [ -n "$PRO_HOST" ] || { echo "::error::PRO is not configured yet (secret PRO_HOST missing)"; exit 1; }
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::run it from main"; exit 1; }
+          SHA="${INPUT_SHA:-$GITHUB_SHA}"
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full commit SHA"; exit 1; }
+          if [ "$ROLLBACK" = "true" ]; then NEED="pro-$SHA"; else NEED="pre-$SHA"; fi
+          if ! docker manifest inspect "ghcr.io/nacholn/rutamigo-web:$NEED" >/dev/null 2>&1; then
+            echo "::error::rutamigo-web:$NEED does not exist — deploy this commit to PRE first"; exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  pro:
+    needs: guard
+    uses: ./.github/workflows/build-deploy.yml
+    with:
+      env: pro
+      sha: ${{ needs.guard.outputs.sha }}
+      rollback: ${{ inputs.rollback }}
+    secrets: inherit

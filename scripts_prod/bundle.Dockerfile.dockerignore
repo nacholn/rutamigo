@@ -1,0 +1,7 @@
+# Allowlist for scripts_prod/bundle.Dockerfile: nothing but the deploy files.
+*
+!docker-compose.prod.yml
+!docker-compose.pre.yml
+!scripts_prod/deploy.sh
+!nginx/
+!nginx/**

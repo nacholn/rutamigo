@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Rutamigo">
+  <g fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M174 424V276C174 180 238 124 322 124C344 124 362 128 376 136"/>
+    <path d="M254 424V276C254 228 282 204 322 204C332 204 338 205 344 208"/>
+  </g>
+  <circle cx="408" cy="186" r="40" fill="currentColor"/>
+</svg>

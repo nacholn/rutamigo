@@ -1,0 +1,262 @@
+/*
+ * @rutamigo/ui/theme.css — the Rutamigo design tokens, shared by apps/web and apps/webadmin.
+ * Import it right after tailwindcss in each app globals.css. Change colours HERE only.
+ * Brand guide: docs/guides/BRAND.md
+ */
+
+/* `dark:` follows the .dark class (set from the system preference or the user choice). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Rutamigo design system — warm, vivid, friendly
+ * -----------------------------------------------------------------------------
+ * Brand references (decoration, gradients, logo):
+ *   Sun #FFC93C · Coral #FF5A4E · Berry #FF3D8B · Grape #6C3CF0 · Ink #1B1035 · Paper #FFF9F4
+ *   Mint #3DDCB0 (decoration only: never text, never instead of the Trail sport colour)
+ * Interactive tokens are tuned so text on them passes WCAG AA (>= 4.5:1):
+ *   primary = Coral 600 (#D2352B) with white text (4.9:1); secondary = Grape with white text
+ *   (5.9:1); accent = Sun with Ink text (11.7:1, never white on Sun).
+ * Components use the Tailwind names (bg-primary, bg-sun, text-sport-trail, bg-gradient-route…),
+ * never hex values.
+ */
+:root {
+  /* Brand references */
+  --brand-sun: #ffc93c;
+  --brand-coral: #ff5a4e;
+  --brand-berry: #ff3d8b;
+  --brand-grape: #6c3cf0;
+  --brand-ink: #1b1035;
+  --brand-paper: #fff9f4;
+  --brand-mint: #3ddcb0;
+
+  --background: #fff9f4;
+  --foreground: #1b1035;
+
+  --card: #ffffff;
+  --card-foreground: #1b1035;
+  --popover: #ffffff;
+  --popover-foreground: #1b1035;
+
+  --primary: #d2352b;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ffe6e2;
+
+  --secondary: #6c3cf0;
+  --secondary-foreground: #ffffff;
+  --secondary-soft: #eee7ff;
+
+  --accent: #ffc93c;
+  --accent-foreground: #1b1035;
+  --accent-soft: #fff3cf;
+
+  --muted: #f7eee8;
+  --muted-foreground: #5e556b;
+
+  --success: #0e7a4c;
+  --success-foreground: #ffffff;
+  --success-soft: #dcf7ea;
+
+  --warning: #ffb020;
+  --warning-foreground: #1b1035;
+  --warning-soft: #fff1d6;
+
+  --destructive: #c8102e;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #ffe3e8;
+
+  --scrim: #0d0719;
+  --scrim-foreground: #ffffff;
+
+  --border: #efe3da;
+  --input: #dccbc0;
+  --ring: #6c3cf0;
+
+  /*
+   * Sport colours. `--sport-x` is the vivid brand colour (badges, map lines, icons on dark),
+   * `-strong` is readable as text on light backgrounds, `-soft` is a tinted background.
+   */
+  --sport-running: #ff4a1c;
+  --sport-running-strong: #c2300a;
+  --sport-running-soft: #ffe7df;
+  --sport-trail: #19c37d;
+  --sport-trail-strong: #0e7a4c;
+  --sport-trail-soft: #dcf7ea;
+  --sport-trekking: #1e9bff;
+  --sport-trekking-strong: #0b63b5;
+  --sport-trekking-soft: #dff0ff;
+
+  /* The "route" gradient (a sunset, same as the logo squircle): Sun → Coral → Berry → Grape. */
+  --gradient-route: linear-gradient(
+    120deg,
+    var(--brand-sun) 0%,
+    var(--brand-coral) 38%,
+    var(--brand-berry) 70%,
+    var(--brand-grape) 100%
+  );
+  /* Gradient text stops at Berry: Grape text would be unreadable on Ink (hero, dark mode). */
+  --gradient-route-text: linear-gradient(
+    120deg,
+    var(--brand-sun) 0%,
+    var(--brand-coral) 48%,
+    var(--brand-berry) 100%
+  );
+
+  --radius: 1rem;
+  --header-height: 4.25rem;
+  --bottom-nav-height: 4.5rem;
+}
+
+.dark {
+  --background: #1b1035;
+  --foreground: #fff6ef;
+
+  --card: #251946;
+  --card-foreground: #fff6ef;
+  --popover: #251946;
+  --popover-foreground: #fff6ef;
+
+  --primary: #ff7a6e;
+  --primary-foreground: #1b1035;
+  --primary-soft: #3d1a26;
+
+  --secondary: #a98bff;
+  --secondary-foreground: #1b1035;
+  --secondary-soft: #2e1f5c;
+
+  --accent: #ffc93c;
+  --accent-foreground: #1b1035;
+  --accent-soft: #3a2c14;
+
+  --muted: #2e2152;
+  --muted-foreground: #b8aec8;
+
+  --success: #2fdc92;
+  --success-foreground: #1b1035;
+  --success-soft: #0f2e22;
+
+  --warning: #ffc04d;
+  --warning-foreground: #1b1035;
+  --warning-soft: #33270d;
+
+  --destructive: #ff5c73;
+  --destructive-foreground: #1b1035;
+  --destructive-soft: #3a1219;
+
+  --scrim: #07040f;
+  --scrim-foreground: #ffffff;
+
+  --border: #3a2c63;
+  --input: #4a3a78;
+  --ring: #ffc93c;
+
+  --sport-running-strong: #ff7a52;
+  --sport-running-soft: #3a1a14;
+  --sport-trail-strong: #3de39c;
+  --sport-trail-soft: #0f2e22;
+  --sport-trekking-strong: #5cb8ff;
+  --sport-trekking-soft: #0d2540;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-scrim: var(--scrim);
+  --color-scrim-foreground: var(--scrim-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sun: var(--brand-sun);
+  --color-coral: var(--brand-coral);
+  --color-berry: var(--brand-berry);
+  --color-grape: var(--brand-grape);
+  --color-ink: var(--brand-ink);
+  --color-paper: var(--brand-paper);
+  --color-mint: var(--brand-mint);
+
+  --color-sport-running: var(--sport-running);
+  --color-sport-running-strong: var(--sport-running-strong);
+  --color-sport-running-soft: var(--sport-running-soft);
+  --color-sport-trail: var(--sport-trail);
+  --color-sport-trail-strong: var(--sport-trail-strong);
+  --color-sport-trail-soft: var(--sport-trail-soft);
+  --color-sport-trekking: var(--sport-trekking);
+  --color-sport-trekking-strong: var(--sport-trekking-strong);
+  --color-sport-trekking-soft: var(--sport-trekking-soft);
+
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 14px);
+
+  /* Plus Jakarta Sans for text, Unbounded for headings and the wordmark (next/font). */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-unbounded), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+
+  --spacing-header: var(--header-height);
+  --spacing-bottom-nav: var(--bottom-nav-height);
+
+  --shadow-card: 0 1px 2px rgb(27 16 53 / 0.04), 0 10px 28px -14px rgb(27 16 53 / 0.18);
+  --shadow-raised: 0 2px 6px rgb(27 16 53 / 0.06), 0 22px 48px -20px rgb(108 60 240 / 0.35);
+  --shadow-glow: 0 18px 50px -12px rgb(255 61 139 / 0.45);
+}
+
+/* bg-gradient-route / text-gradient-route: the brand gradient. */
+@utility bg-gradient-route {
+  background-image: var(--gradient-route);
+}
+
+@utility text-gradient-route {
+  background-image: var(--gradient-route-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Paces, distances and counts line up in columns. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}

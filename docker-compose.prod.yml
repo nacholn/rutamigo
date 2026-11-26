@@ -1,0 +1,209 @@
+# ==============================================================================
+# Rutamigo — app stack (PRO base; PRE = this file + docker-compose.pre.yml)
+# ==============================================================================
+# Lives in /opt/rutamigo next to .env (chmod 600). Started by scripts_prod/deploy.sh, which
+# picks the files from DEPLOY_ENV (set by the server's deploy gate):
+#   PRO: -f docker-compose.prod.yml
+#   PRE: -f docker-compose.prod.yml -f docker-compose.pre.yml
+# Never `docker compose build` here: images are built by GitHub Actions and pulled from GHCR.
+#
+# Traefik, the socket proxy and pgAdmin are NOT here: they live in the server's shared edge
+# stack (scripts_prod/edge, /opt/edge). This stack joins its "edge" network.
+#
+#   edge traefik ─┬─ /uploads/*         (prio 100) ─► ra-static-files (nginx, read-only)
+#                 ├─ ${SUBDOMAIN_WEB}${DOMAIN}        ─► ra-web      ─┐ rewrites /api, /uploads
+#                 ├─ admin${SUBDOMAIN_SUFFIX}.${DOMAIN} ─► ra-webadmin ─┤ to the backend
+#                 └─ api${SUBDOMAIN_SUFFIX}.${DOMAIN}   ─► ra-backend  ◄┘
+#   backend, migrate ─► postgres   (network rutamigo-internal: no Internet, no Traefik)
+#
+# Rules:
+# - No `ports:` anywhere (Docker bypasses UFW). Only the edge Traefik publishes ports.
+# - Router/service/middleware names start with rt- (Traefik disables duplicated names, and
+#   other projects share the same Traefik).
+# - Each service receives only the variables it needs.
+#
+# Variables: .env.prod.example. IMAGE_TAG (<env>-<sha>) is set by deploy.sh.
+# Guide: docs/deployment/FEATURE_DEPLOY.md
+# ==============================================================================
+
+name: rutamigo
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    <<: *hardening
+    image: postgres:18-alpine
+    container_name: rutamigo-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1g
+    networks:
+      - internal
+
+  # One-shot migrations: docker compose --profile migrate run --rm migrate
+  migrate:
+    image: ${IMAGE_REGISTRY:-ghcr.io/nacholn}/rutamigo-backend:${IMAGE_TAG:?IMAGE_TAG is set by deploy.sh}-migrate
+    container_name: rutamigo-migrate
+    profiles: ['migrate']
+    restart: 'no'
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rutamigo-postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  # Uploaded files (GPX tracks, images) straight from disk; see docs/deployment/STATIC_FILES.md.
+  static-files:
+    <<: *hardening
+    image: nginx:1.30-alpine
+    container_name: rutamigo-static-files
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+    volumes:
+      - ./backend-images:/usr/share/nginx/html/images:ro
+      - ./backend-files:/usr/share/nginx/html/files:ro
+      - ./nginx/static-files.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    mem_limit: 64m
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.ra-static-files.rule=(Host(`api${SUBDOMAIN_SUFFIX}.${DOMAIN}`) || Host(`${SUBDOMAIN_WEB}${DOMAIN}`)) && PathPrefix(`/uploads/`)'
+      - 'traefik.http.routers.ra-static-files.entrypoints=websecure'
+      - 'traefik.http.routers.ra-static-files.priority=100'
+      - 'traefik.http.routers.ra-static-files.middlewares=ra-chain@docker'
+      - 'traefik.http.services.ra-static-files.loadbalancer.server.port=80'
+    networks:
+      - edge
+
+  backend:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-ghcr.io/nacholn}/rutamigo-backend:${IMAGE_TAG:?IMAGE_TAG is set by deploy.sh}
+    container_name: rutamigo-backend
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DOMAIN: ${DOMAIN:?DOMAIN is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rutamigo-postgres:5432/${POSTGRES_DB}
+      DATABASE_SSL: 'false'
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?NEXT_PUBLIC_SUPABASE_URL is required}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?NEXT_PUBLIC_SUPABASE_ANON_KEY is required}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?SUPABASE_SERVICE_ROLE_KEY is required}
+      NEXT_PUBLIC_APP_URL: https://${SUBDOMAIN_WEB}${DOMAIN}
+      NEXT_PUBLIC_ALLOWED_ORIGINS: https://${SUBDOMAIN_WEB}${DOMAIN},https://admin${SUBDOMAIN_SUFFIX}.${DOMAIN}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hola@rutamigo.com}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@rutamigo.com}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Rutamigo}
+      FILES_STORAGE_PATH: /app/apps/backend/public/files
+      IMAGES_STORAGE_PATH: /app/apps/backend/public/images
+    volumes:
+      - ./backend-images:/app/apps/backend/public/images
+      - ./backend-files:/app/apps/backend/public/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 768m
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.ra-backend.rule=Host(`api${SUBDOMAIN_SUFFIX}.${DOMAIN}`)'
+      - 'traefik.http.routers.ra-backend.entrypoints=websecure'
+      - 'traefik.http.routers.ra-backend.middlewares=api-ratelimit@docker,ra-chain@docker'
+      - 'traefik.http.services.ra-backend.loadbalancer.server.port=3001'
+      # Security headers of every rt- router. PRE redefines it with noindex (docker-compose.pre.yml).
+      - 'traefik.http.middlewares.ra-chain.chain.middlewares=secure-headers@docker'
+    networks:
+      - internal
+      - edge
+
+  web:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-ghcr.io/nacholn}/rutamigo-web:${IMAGE_TAG:?IMAGE_TAG is set by deploy.sh}
+    container_name: rutamigo-web
+    environment:
+      NODE_ENV: production
+      # Server-side fetches (lib/public-stats.ts). The /api rewrite was fixed at build time.
+      INTERNAL_API_URL: http://rutamigo-backend:3001
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 768m
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.ra-web.rule=Host(`${SUBDOMAIN_WEB}${DOMAIN}`)'
+      - 'traefik.http.routers.ra-web.entrypoints=websecure'
+      - 'traefik.http.routers.ra-web.middlewares=compress@docker,ra-chain@docker'
+      - 'traefik.http.services.ra-web.loadbalancer.server.port=3000'
+    networks:
+      - edge
+
+  webadmin:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-ghcr.io/nacholn}/rutamigo-webadmin:${IMAGE_TAG:?IMAGE_TAG is set by deploy.sh}
+    container_name: rutamigo-webadmin
+    environment:
+      NODE_ENV: production
+      INTERNAL_API_URL: http://rutamigo-backend:3001
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 512m
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.ra-webadmin.rule=Host(`admin${SUBDOMAIN_SUFFIX}.${DOMAIN}`)'
+      - 'traefik.http.routers.ra-webadmin.entrypoints=websecure'
+      - 'traefik.http.routers.ra-webadmin.middlewares=compress@docker,ra-chain@docker'
+      - 'traefik.http.services.ra-webadmin.loadbalancer.server.port=3000'
+    networks:
+      - edge
+
+volumes:
+  postgres_data:
+
+networks:
+  # Shared with the edge Traefik and the other projects of the server (created by install-server.sh).
+  edge:
+    name: edge
+    external: true
+  # Database traffic only: no route to the Internet, not reachable by Traefik. Created by
+  # add-project.sh (so the edge pgAdmin can join it) and, if missing, by deploy.sh.
+  internal:
+    name: rutamigo-internal
+    external: true

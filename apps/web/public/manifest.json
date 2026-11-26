@@ -1,0 +1,14 @@
+{
+  "name": "Rutamigo",
+  "short_name": "Rutamigo",
+  "description": "Running, trail y trekking en grupo cerca de ti.",
+  "start_url": "/es",
+  "display": "standalone",
+  "background_color": "#1B1035",
+  "theme_color": "#1B1035",
+  "icons": [
+    { "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,40 @@
+# Deploy PRE: every push to main is tested, built and deployed to the PRE server.
+# Rollback: Actions → Deploy PRE → Run workflow → sha = an older FULL commit SHA, rollback ✔
+# Guide: docs/deployment/FEATURE_DEPLOY.md
+
+name: Deploy PRE
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full commit SHA (empty = latest main)'
+        required: false
+        default: ''
+      rollback:
+        description: 'Rollback: only redeploy images already built for PRE (skip test/build)'
+        type: boolean
+        default: false
+
+# One deploy at a time; a newer push waits instead of interrupting a running deploy.
+concurrency:
+  group: deploy-pre
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  pre:
+    uses: ./.github/workflows/build-deploy.yml
+    with:
+      env: pre
+      sha: ${{ inputs.sha || '' }}
+      rollback: ${{ inputs.rollback || false }}
+    secrets: inherit

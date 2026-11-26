@@ -1,0 +1,21 @@
+# ==============================================================================
+# Rutamigo — PRE overlay. Applied on top of docker-compose.prod.yml:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.pre.yml …
+# Only what PRE does differently. Everything else is defined once, in prod.yml, so PRE always
+# tests what PRO will run.
+# ==============================================================================
+
+services:
+  # PRE must never be indexed: every rt- router gets X-Robots-Tag: noindex, nofollow.
+  backend:
+    mem_limit: 512m
+    labels:
+      - 'traefik.http.middlewares.ra-chain.chain.middlewares=secure-headers@docker,noindex@docker'
+
+  # Smaller limits: PRE shares the server with other projects and has few users.
+  postgres:
+    mem_limit: 384m
+  web:
+    mem_limit: 512m
+  webadmin:
+    mem_limit: 384m

@@ -1,0 +1,270 @@
+# Reusable: CI (ci.yml) → build images (GHCR, tag <env>-<sha>) → deploy over SSH → prune.
+# Called by deploy-pre.yml and deploy-pro.yml. Guide: docs/deployment/FEATURE_DEPLOY.md
+#
+# GitHub Free + private repo = no GitHub environments, so everything is repo-level and
+# prefixed by environment (PRE_ / PRO_). Settings → Secrets and variables → Actions:
+#   secrets   <P>_HOST, <P>_SSH_KEY, <P>_SSH_KNOWN_HOSTS, [<P>_SSH_PORT]
+#   variables <P>_DOMAIN, <P>_SUBDOMAIN_WEB, <P>_SUBDOMAIN_SUFFIX, <P>_SUPABASE_URL,
+#             <P>_SUPABASE_ANON_KEY, <P>_VAPID_PUBLIC_KEY, NEXT_PUBLIC_CONTACT_EMAIL (shared)
+# Server secrets (DB password, service role key, SMTP…) live ONLY in /opt/rutamigo/.env.
+#
+# Moving to GitHub environments later (GitHub Pro): create environments pre/pro with the same
+# names and uncomment `environment:` in the deploy job.
+
+name: build-deploy
+
+on:
+  workflow_call:
+    inputs:
+      env:
+        description: pre | pro
+        required: true
+        type: string
+      sha:
+        description: Full commit SHA to build/deploy (empty = the triggering commit)
+        required: false
+        type: string
+        default: ''
+      rollback:
+        description: Only redeploy images that already exist for this environment
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+env:
+  REGISTRY: ghcr.io/nacholn
+  P: ${{ inputs.env == 'pro' && 'PRO' || 'PRE' }}
+  DEPLOY_ENV: ${{ inputs.env }}
+  SHA: ${{ inputs.sha || github.sha }}
+
+jobs:
+  check:
+    name: Check inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate
+        env:
+          DOMAIN: ${{ vars[format('{0}_DOMAIN', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          REF: ${{ github.ref }}
+        run: |
+          [[ "$DEPLOY_ENV" =~ ^(pre|pro)$ ]] || { echo "::error::env must be pre or pro"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character commit SHA (git rev-parse <sha>)"; exit 1; }
+          [ "$REF" = "refs/heads/main" ] || { echo "::error::deploys run only from main (got $REF)"; exit 1; }
+          [ -n "$DOMAIN" ] || { echo "::error::repository variable ${P}_DOMAIN is not set"; exit 1; }
+          echo "Deploying $DEPLOY_ENV-$SHA"
+
+  ci:
+    name: CI
+    needs: check
+    # PRO only accepts commits already built for PRE, so CI already passed there.
+    if: ${{ !inputs.rollback && inputs.env == 'pre' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      sha: ${{ inputs.sha || github.sha }}
+
+  build:
+    name: Image ${{ matrix.name }}
+    needs: [check, ci]
+    if: >-
+      ${{ always() && !inputs.rollback && needs.check.result == 'success' &&
+          (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && inputs.env == 'pro')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: backend, file: apps/backend/Dockerfile.prod, target: runner, image: rutamigo-backend, suffix: '', scan: true }
+          - { name: migrate, file: apps/backend/Dockerfile.prod, target: migrate, image: rutamigo-backend, suffix: '-migrate', scan: true }
+          - { name: web, file: apps/web/Dockerfile.prod, target: runner, image: rutamigo-web, suffix: '', scan: true }
+          - { name: webadmin, file: apps/webadmin/Dockerfile.prod, target: runner, image: rutamigo-webadmin, suffix: '', scan: true }
+          - { name: deploy-bundle, file: scripts_prod/bundle.Dockerfile, target: '', image: rutamigo-deploy, suffix: '', scan: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Only public values: they end up in the browser bundle anyway. Never put a secret here.
+      - name: Build args
+        id: args
+        env:
+          DOMAIN: ${{ vars[format('{0}_DOMAIN', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          SUBDOMAIN_WEB: ${{ vars[format('{0}_SUBDOMAIN_WEB', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          SUBDOMAIN_SUFFIX: ${{ vars[format('{0}_SUBDOMAIN_SUFFIX', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          SUPABASE_URL: ${{ vars[format('{0}_SUPABASE_URL', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          SUPABASE_ANON_KEY: ${{ vars[format('{0}_SUPABASE_ANON_KEY', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          VAPID_PUBLIC_KEY: ${{ vars[format('{0}_VAPID_PUBLIC_KEY', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+        run: |
+          # Values pasted in the GitHub UI can carry a trailing CR/LF or spaces. One CR is enough
+          # to break the build-args list (its parser then glues the following lines together).
+          for v in DOMAIN SUBDOMAIN_WEB SUBDOMAIN_SUFFIX SUPABASE_URL SUPABASE_ANON_KEY VAPID_PUBLIC_KEY CONTACT_EMAIL; do
+            val="${!v}"; clean="$(printf '%s' "$val" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            [ "$val" = "$clean" ] || echo "::warning::variable ${P}_${v} had line breaks or spaces; trimmed (fix it in Settings → Variables)"
+            printf -v "$v" '%s' "$clean"
+          done
+          # Fail here, not 5 minutes into the build, if a required variable is missing.
+          for v in DOMAIN SUPABASE_URL SUPABASE_ANON_KEY; do
+            [ -n "${!v}" ] || { echo "::error::repository variable ${P}_${v} is empty (Settings → Secrets and variables → Actions → Variables)"; exit 1; }
+          done
+          for v in DOMAIN SUBDOMAIN_WEB SUBDOMAIN_SUFFIX SUPABASE_URL SUPABASE_ANON_KEY VAPID_PUBLIC_KEY CONTACT_EMAIL; do
+            val="${!v}"; echo "${P}_${v}: ${#val} chars"
+          done
+          {
+            echo 'list<<EOF'
+            echo "NEXT_PUBLIC_API_URL=https://api${SUBDOMAIN_SUFFIX}.${DOMAIN}"
+            echo "NEXT_PUBLIC_APP_URL=https://${SUBDOMAIN_WEB}${DOMAIN}"
+            echo "NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
+            echo "NEXT_PUBLIC_VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}"
+            echo "NEXT_PUBLIC_CONTACT_EMAIL=${CONTACT_EMAIL}"
+            echo "GIT_SHA=${SHA}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+          echo "local=local/${{ matrix.image }}:${DEPLOY_ENV}-${SHA}${{ matrix.suffix }}" >> "$GITHUB_OUTPUT"
+
+      # 1) Build into the runner's Docker so it can be scanned before anything is pushed.
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          build-args: ${{ steps.args.outputs.list }}
+          load: true
+          tags: ${{ steps.args.outputs.local }}
+          provenance: false
+          cache-from: type=gha,scope=${{ inputs.env }}-${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.env }}-${{ matrix.name }}
+
+      - name: Scan for critical vulnerabilities
+        if: matrix.scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.args.outputs.local }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # 2) Same build (all layers cached) pushed to GHCR.
+      - name: Push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          build-args: ${{ steps.args.outputs.list }}
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.REGISTRY }}/${{ matrix.image }}:${{ env.DEPLOY_ENV }}-${{ env.SHA }}${{ matrix.suffix }}
+            ${{ env.REGISTRY }}/${{ matrix.image }}:${{ env.DEPLOY_ENV }}${{ matrix.suffix }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.SHA }}
+          cache-from: type=gha,scope=${{ inputs.env }}-${{ matrix.name }}
+
+  deploy:
+    name: Deploy to ${{ inputs.env }}
+    needs: [check, build]
+    if: >-
+      ${{ always() && needs.check.result == 'success' &&
+          (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.rollback)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # environment: ${{ inputs.env }}   # uncomment after moving to GitHub environments
+    permissions:
+      packages: read # the server pulls the private images with this short-lived token
+    steps:
+      - name: SSH key and pinned host key
+        env:
+          SSH_KEY: ${{ secrets[format('{0}_SSH_KEY', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          KNOWN_HOSTS: ${{ secrets[format('{0}_SSH_KNOWN_HOSTS', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          HOST: ${{ secrets[format('{0}_HOST', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+        run: |
+          [ -n "$HOST" ] && [ -n "$SSH_KEY" ] && [ -n "$KNOWN_HOSTS" ] \
+            || { echo "::error::secrets ${P}_HOST, ${P}_SSH_KEY and ${P}_SSH_KNOWN_HOSTS are required"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # The key can only run the server's gate: `deploy <sha>` with registry credentials on
+      # stdin. The gate decides the environment and pulls rutamigo-deploy:<env>-<sha>.
+      - name: Deploy
+        env:
+          HOST: ${{ secrets[format('{0}_HOST', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          PORT: ${{ secrets[format('{0}_SSH_PORT', inputs.env == 'pro' && 'PRO' || 'PRE')] || '22' }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Pasted secrets can carry a trailing tab/CR/space: strip every whitespace character.
+          HOST="$(printf '%s' "$HOST" | tr -d '[:space:]')"; PORT="$(printf '%s' "$PORT" | tr -d '[:space:]')"
+          printf '%s\n%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy_key -p "$PORT" \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            "deploy@$HOST" "deploy $SHA"
+
+      - name: Public health check
+        env:
+          URL: https://api${{ vars[format('{0}_SUBDOMAIN_SUFFIX', inputs.env == 'pro' && 'PRO' || 'PRE')] }}.${{ vars[format('{0}_DOMAIN', inputs.env == 'pro' && 'PRO' || 'PRE')] }}/api/public/health
+        run: |
+          URL="$(printf '%s' "$URL" | tr -d '[:space:]')"
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 10 "$URL"; then echo; exit 0; fi
+            echo "waiting ($i/12)…"; sleep 10
+          done
+          echo "::error::$URL did not answer OK"; exit 1
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+  prune:
+    name: Prune old ${{ inputs.env }} images
+    needs: deploy
+    if: ${{ needs.deploy.result == 'success' && !inputs.rollback }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      # Deletes only versions whose tags all belong to THIS environment (<env>-<sha>…),
+      # keeping the newest N. The other environment's images are never touched.
+      # (delete-package-versions' ignore-versions matches digests, not tags, for containers.)
+      - name: Prune
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          prune() {
+            local pkg="$1" keep="$2"
+            gh api --paginate "/users/$OWNER/packages/container/$pkg/versions" \
+              --jq '.[] | {id, created_at, tags: .metadata.container.tags}' \
+            | jq -s --arg env "$DEPLOY_ENV" --argjson keep "$keep" '
+                map(select((.tags | length) > 0
+                  and all(.tags[]; startswith($env + "-") or . == $env)
+                  and all(.tags[]; . != $env and . != ($env + "-migrate"))))
+                | sort_by(.created_at) | reverse | .[$keep:] | .[].id' \
+            | while read -r id; do
+                gh api -X DELETE "/users/$OWNER/packages/container/$pkg/versions/$id" >/dev/null \
+                  && echo "deleted $pkg version $id"
+              done
+          }
+          prune rutamigo-backend 20   # app + -migrate tags
+          prune rutamigo-web 10
+          prune rutamigo-webadmin 10
+          prune rutamigo-deploy 10
