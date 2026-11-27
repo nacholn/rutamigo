@@ -6,7 +6,7 @@
 # ==============================================================================
 
 services:
-  # PRE must never be indexed: every rt- router gets X-Robots-Tag: noindex, nofollow.
+  # PRE must never be indexed: every ra- router gets X-Robots-Tag: noindex, nofollow.
   backend:
     mem_limit: 512m
     labels:

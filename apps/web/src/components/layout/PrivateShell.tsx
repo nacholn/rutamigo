@@ -9,6 +9,7 @@ import { ShellBadgesProvider } from '@/contexts/ShellBadgesContext';
 import { UnsavedChangesProvider } from '@/contexts/UnsavedChangesContext';
 import { useAccountRedirect } from '@/hooks/useAccountRedirect';
 import { FriendRequestBadgeSync } from '@/hooks/useFriendRequestBadge';
+import { NotificationBadgeSync } from '@/hooks/useNotificationBadge';
 import { useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
 import { BottomTabBar } from './BottomTabBar';
 import { PrivateHeader } from './PrivateHeader';
@@ -46,6 +47,7 @@ export function PrivateShell({ children, subheader, subfooter }: PrivateShellPro
   return (
     <ShellBadgesProvider>
       <FriendRequestBadgeSync />
+      <NotificationBadgeSync />
       <ShellSlotsProvider>
         <UnsavedChangesProvider>
           <ShellFrame>

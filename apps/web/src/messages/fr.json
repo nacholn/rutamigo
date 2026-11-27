@@ -1267,13 +1267,307 @@
     }
   },
   "notifications": {
+    "title": "Notifications",
+    "subtitle": "Ce qui s’est passé dans tes sorties, groupes et contacts.",
+    "listLabel": "Tes notifications",
+    "filter": {
+      "label": "Afficher",
+      "all": "Toutes",
+      "unread": "Non lues"
+    },
+    "markAllRead": "Tout marquer comme lu",
+    "markRead": "Marquer comme lue",
+    "markUnread": "Marquer comme non lue",
+    "delete": "Supprimer",
+    "unread": "Non lue",
+    "sections": {
+      "today": "Aujourd’hui",
+      "week": "Cette semaine",
+      "earlier": "Plus tôt"
+    },
+    "empty": {
+      "title": "Tout est calme ici",
+      "body": "On te préviendra quand quelqu’un rejoindra tes sorties, t’écrira ou t’invitera dans un groupe."
+    },
+    "emptyUnread": {
+      "title": "Tu es à jour",
+      "body": "Tu n’as aucune notification non lue.",
+      "showAll": "Tout voir"
+    },
+    "allRead": "Tout est marqué comme lu",
+    "errors": {
+      "read": "Impossible de mettre à jour la notification. Réessaie.",
+      "delete": "Impossible de supprimer la notification. Réessaie.",
+      "readAll": "Impossible de tout marquer comme lu. Réessaie."
+    },
+    "someone": "Quelqu’un",
+    "untitled": "sans titre",
+    "fallback": "Tu as du nouveau sur Rutamigo",
+    "changes": {
+      "startsAt": "date et heure",
+      "municipality": "commune",
+      "meetingPoint": "point de rendez-vous"
+    },
     "types": {
-      "meetup_participant_joined": "{status, select, waitlisted {{name} est sur la liste d’attente de « {title} »} other {{name} s’est inscrit à « {title} »}}",
+      "friend_request": "{actor} t’a envoyé une demande d’ami",
+      "friend_accepted": "{actor} a accepté ta demande d’ami",
+      "group_join_request": "{actor} veut rejoindre « {group} »",
+      "group_join_approved": "Tu as été accepté·e dans « {group} »",
+      "group_role_changed": "{role, select, owner {Tu es désormais responsable principal·e de « {group} »} admin {Tu es désormais admin de « {group} »} other {Tu es désormais membre de « {group} »}}",
+      "group_invitation": "{actor} t’invite à rejoindre « {group} »",
+      "group_suggestion_approved": "Ta proposition de groupe « {group} » est publiée",
+      "group_suggestion_rejected": "{hasNote, select, true {Ta proposition « {group} » n’a pas été approuvée : {note}} other {Ta proposition « {group} » n’a pas été approuvée}}",
+      "meetup_participant_joined": "{status, select, waitlisted {{others, plural, =0 {{actor} s’est mis·e sur la liste d’attente de « {title} »} one {{actor} et # autre personne sont sur la liste d’attente de « {title} »} other {{actor} et # autres personnes sont sur la liste d’attente de « {title} »}}} other {{others, plural, =0 {{actor} s’est inscrit·e à « {title} »} one {{actor} et # autre personne se sont inscrits à « {title} »} other {{actor} et # autres personnes se sont inscrits à « {title} »}}}}",
       "meetup_waitlist_promoted": "Une place s’est libérée : tu vas à « {title} » !",
-      "meetup_updated": "« {title} » a changé. Vérifie le jour et le point de rendez-vous.",
-      "meetup_cancelled": "« {title} » est annulée : {reason}",
-      "meetup_reactivated": "« {title} » est de nouveau prévue.",
-      "meetup_comment": "{reply, select, true {{name} t’a répondu dans « {title} »} other {{name} a commenté « {title} »}}"
+      "meetup_updated": "{hasChanges, select, true {« {title} » a changé : {changes}} other {« {title} » a changé. Vérifie les détails.}}",
+      "meetup_cancelled": "{reasonCode, select, series_changed {« {title} » est annulée car sa série a changé} series_ended {« {title} » est annulée car sa série est terminée} reason {« {title} » est annulée : {reason}} other {« {title} » est annulée}}",
+      "meetup_reactivated": "« {title} » est de nouveau maintenue",
+      "meetup_comment": "{reply, select, true {{actor} t’a répondu dans « {title} »} other {{actor} a commenté « {title} »}}"
+    },
+    "preferences": {
+      "title": "Notifications",
+      "subtitle": "Choisis ce dont tu veux être informé·e et comment.",
+      "link": "Notifications",
+      "linkHint": "Quelles alertes tu reçois et où",
+      "channels": {
+        "inApp": "Dans l’appli",
+        "push": "Push"
+      },
+      "pushNote": "Les notifications push arrivent bientôt : ton choix est enregistré et s’appliquera à ce moment-là.",
+      "emailNote": "Les alertes par e-mail ne sont pas encore disponibles.",
+      "toggle": "{channel} : {type}",
+      "categories": {
+        "social": "Contacts",
+        "groups": "Groupes",
+        "meetups": "Sorties",
+        "messages": "Messages"
+      },
+      "types": {
+        "friend_request": "Demandes d’ami",
+        "friend_accepted": "Demandes acceptées",
+        "group_join_request": "Demandes pour rejoindre tes groupes",
+        "group_join_approved": "Tu es accepté·e dans un groupe",
+        "group_role_changed": "Changements de ton rôle dans un groupe",
+        "group_invitation": "Invitations à des groupes",
+        "group_suggestion_approved": "Propositions de groupe approuvées",
+        "group_suggestion_rejected": "Propositions de groupe non approuvées",
+        "meetup_participant_joined": "Quelqu’un rejoint ta sortie",
+        "meetup_waitlist_promoted": "Tu obtiens une place depuis la liste d’attente",
+        "meetup_updated": "Changements de tes sorties",
+        "meetup_cancelled": "Sorties annulées",
+        "meetup_reactivated": "Sorties de nouveau maintenues",
+        "meetup_comment": "Commentaires sur tes sorties"
+      },
+      "save": "Enregistrer",
+      "saved": "Préférences enregistrées",
+      "unsaved": "Tu as des modifications non enregistrées",
+      "loadError": "Impossible de charger tes préférences.",
+      "errors": {
+        "save": "Impossible de les enregistrer. Réessaie.",
+        "field": "Vérifie cette option."
+      }
+    }
+  },
+  "images": {
+    "cancel": "Annuler",
+    "fileError": "{name} : {error}",
+    "unnamed": "Photo sans nom",
+    "errors": {
+      "heic": "Les photos HEIC ne passent pas. Sur iPhone : Réglages › Appareil photo › Formats › « Le plus compatible », ou partagez la photo en JPG.",
+      "type": "Ce fichier n’est pas une photo valide (JPG, PNG, WebP, GIF ou AVIF).",
+      "tooLarge": "La photo est trop lourde (max. {mb} Mo).",
+      "tooMany": "Au maximum {max} photos à la fois.",
+      "tooManySelected": "Au maximum {max, plural, one {# photo} other {# photos}} maintenant : les autres n’ont pas été ajoutées.",
+      "required": "Choisissez une photo.",
+      "invalid": "Impossible de lire la photo. Essayez-en une autre.",
+      "limitMeetup": "Cette sortie a déjà le maximum de {max} photos.",
+      "limitUser": "Vous avez déjà ajouté vos {max} photos à cette sortie.",
+      "cancelled": "La sortie est annulée : plus de photos possibles.",
+      "notAllowed": "Vous ne pouvez pas faire cela avec les photos de cette sortie.",
+      "notManager": "Seuls les admins du groupe peuvent changer son image.",
+      "gone": "Cette photo n’existe plus.",
+      "network": "Pas de connexion. Réessayez.",
+      "generic": "La photo n’a pas pu être enregistrée. Réessayez."
+    },
+    "lightbox": {
+      "photoOf": "Photo {current} sur {total}",
+      "counter": "{current} / {total}",
+      "close": "Fermer",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "open": "Voir la photo {current} sur {total}"
+    },
+    "uploader": {
+      "pick": "Ajouter des photos",
+      "remaining": "{count, plural, =0 {Vous ne pouvez plus ajouter de photos} one {Vous pouvez ajouter encore # photo} other {Vous pouvez ajouter encore # photos}} (jusqu’à {max} à la fois)",
+      "limitReached": "Vous ne pouvez plus ajouter de photos à cette sortie.",
+      "selected": "{count, plural, one {# photo choisie} other {# photos choisies}}",
+      "previewAlt": "Aperçu de {name}",
+      "remove": "Retirer {name}",
+      "upload": "{count, plural, one {Envoyer # photo} other {Envoyer # photos}}"
+    },
+    "picker": {
+      "uploading": "Envoi…"
+    },
+    "avatar": {
+      "title": "Photo de profil",
+      "alt": "Photo de {name}",
+      "add": "Ajouter une photo",
+      "change": "Changer la photo",
+      "remove": "Retirer la photo",
+      "removeTitle": "Retirer votre photo ?",
+      "removeDescription": "Vos initiales s’afficheront à la place.",
+      "saved": "Photo de profil enregistrée.",
+      "removed": "Photo de profil retirée."
+    },
+    "gallery": {
+      "title": "Photos",
+      "titleCount": "{count, plural, =0 {Photos} other {Photos (#)}}",
+      "loading": "Chargement des photos…",
+      "loadError": "Impossible de charger les photos.",
+      "empty": "Pas encore de photos.",
+      "label": "Photos de la sortie",
+      "delete": "Supprimer la photo",
+      "deleteTitle": "Supprimer cette photo ?",
+      "deleteDescription": "Elle disparaît de la sortie pour tout le monde.",
+      "deleted": "Photo supprimée.",
+      "uploaded": "{count, plural, one {Photo envoyée.} other {# photos envoyées.}}",
+      "by": "De {name}",
+      "loadMore": "Plus de photos"
+    },
+    "groupGallery": {
+      "title": "Galerie ({count})",
+      "label": "Photos du groupe"
+    },
+    "groupImage": {
+      "title": "Image du groupe",
+      "alt": "Image de {name}",
+      "add": "Ajouter une image",
+      "change": "Changer l’image",
+      "remove": "Retirer l’image",
+      "removeTitle": "Retirer l’image du groupe ?",
+      "removeDescription": "Le groupe s’affichera avec ses initiales.",
+      "saved": "Image du groupe enregistrée.",
+      "removed": "Image du groupe retirée."
+    }
+  },
+  "map": {
+    "label": "Carte : {place}",
+    "marker": "Point de rendez-vous",
+    "useCentre": "Utiliser le centre de la carte",
+    "show": "Afficher la carte",
+    "loading": "Chargement de la carte…",
+    "pick": "Choisir sur la carte",
+    "closePicker": "Fermer la carte",
+    "pickHint": "Touchez la carte au point de rendez-vous, ou déplacez la carte et utilisez son centre.",
+    "pickerLabel": "Carte pour choisir le point de rendez-vous"
+  },
+  "series": {
+    "title": "Sortie régulière",
+    "chip": "Régulière",
+    "paused": "En pause",
+    "pausedNote": "En pause : aucune nouvelle sortie n’est créée. Celles déjà créées sont maintenues.",
+    "zone": "Horaires en {zone}",
+    "organiser": "Organisée par {name}",
+    "next": "Prochaines sorties",
+    "noOccurrences": "Aucune sortie à venir.",
+    "loadError": "Impossible de charger la sortie régulière.",
+    "backToMeetups": "Voir les sorties",
+    "cancel": "Annuler",
+    "created": "Sortie régulière créée !",
+    "createSeries": "Créer la sortie régulière",
+    "summaryNote": "Elle se répétera : {rule}.",
+    "groupLink": "Sorties régulières",
+    "groupLinkHint": "Les sorties qui se répètent chaque semaine",
+    "rule": {
+      "weekly": "chaque {days} à {time}",
+      "interval": "toutes les {count} semaines",
+      "until": "jusqu’au {date}"
+    },
+    "applied": {
+      "saved": "Modifications enregistrées.",
+      "updated": "{count, plural, one {# sortie mise à jour} other {# sorties mises à jour}}",
+      "created": "{count, plural, one {# sortie créée} other {# sorties créées}}",
+      "cancelled": "{count, plural, one {# sortie annulée} other {# sorties annulées}}"
+    },
+    "cancelReason": {
+      "series_changed": "la sortie régulière a changé de jours et cette date n’en fait plus partie",
+      "series_ended": "la sortie régulière est terminée"
+    },
+    "repeat": {
+      "toggle": "Répéter chaque semaine",
+      "title": "Répétition",
+      "hint": "Crée une sortie régulière du groupe : celles des prochaines semaines sont générées automatiquement.",
+      "weekdays": "Jours",
+      "interval": "Fréquence",
+      "intervalOption": "{count, plural, one {Chaque semaine} other {Toutes les # semaines}}",
+      "endsOn": "Se termine le",
+      "endsOnHint": "Vide : sans date de fin."
+    },
+    "actions": {
+      "edit": "Modifier",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "end": "Terminer"
+    },
+    "toast": {
+      "paused": "Sortie régulière en pause.",
+      "resumed": "Sortie régulière reprise. {count, plural, =0 {} one {# sortie créée.} other {# sorties créées.}}",
+      "ended": "Date de fin enregistrée. {deleted, plural, =0 {} one {# sortie vide supprimée.} other {# sorties vides supprimées.}} {cancelled, plural, =0 {} one {# sortie annulée.} other {# sorties annulées.}}"
+    },
+    "pauseDialog": {
+      "title": "Mettre en pause la sortie régulière ?",
+      "description": "Aucune nouvelle sortie ne sera créée avant la reprise. Celles déjà créées sont maintenues."
+    },
+    "resumeDialog": {
+      "title": "Reprendre la sortie régulière ?",
+      "description": "Les sorties des prochaines semaines sont créées tout de suite."
+    },
+    "endDialog": {
+      "title": "Terminer la sortie régulière ?",
+      "description": "Les sorties après cette date sont supprimées si elles sont vides, ou annulées en prévenant les inscrits.",
+      "date": "Dernier jour"
+    },
+    "edit": {
+      "title": "Modifier la sortie régulière",
+      "back": "Retour à la sortie régulière",
+      "hint": "Les modifications valent pour cette sortie régulière et toutes les suivantes. Les sorties modifiées une par une ne sont pas touchées.",
+      "save": "Enregistrer",
+      "confirmTitle": "Enregistrer pour les suivantes ?",
+      "confirmDescription": "Les prochaines sorties avec des inscrits sont mises à jour et nous les prévenons. Si une date n’en fait plus partie, cette sortie est annulée.",
+      "confirm": "Enregistrer"
+    },
+    "editScope": {
+      "title": "Modifier la sortie régulière",
+      "description": "Cette sortie se répète. Que voulez-vous modifier ?",
+      "continue": "Continuer",
+      "cancel": "Annuler",
+      "this": {
+        "label": "Seulement cette sortie",
+        "hint": "Les autres ne changent pas ; celle-ci ne suit plus la série."
+      },
+      "future": {
+        "label": "Celle-ci et les suivantes",
+        "hint": "Modifie toute la sortie régulière."
+      }
+    },
+    "errors": {
+      "notFound": "Cette sortie régulière n’existe pas ou vous ne pouvez pas la voir.",
+      "notManager": "Seuls les admins du groupe peuvent faire cela.",
+      "membershipRequired": "Réservé aux membres du groupe.",
+      "network": "Pas de connexion. Réessayez.",
+      "generic": "Un problème est survenu. Réessayez."
+    },
+    "list": {
+      "title": "Sorties régulières",
+      "create": "Nouvelle sortie régulière",
+      "membersOnly": "Réservé aux membres",
+      "membersOnlyBody": "Rejoignez le groupe pour voir ses sorties régulières.",
+      "emptyTitle": "Pas encore de sorties régulières",
+      "emptyBody": "Quand le groupe aura des sorties hebdomadaires, elles apparaîtront ici.",
+      "emptyManager": "Créez une sortie et activez « Répéter chaque semaine ».",
+      "next": "Prochaine : {when}",
+      "noNext": "Aucune sortie à venir"
     }
   }
 }

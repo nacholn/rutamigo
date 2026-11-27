@@ -28,10 +28,13 @@ const nextConfig = {
 
     return [
       { source: '/api/:path*', destination: `${apiUrl}/api/:path*` },
-      // Uploads (GPX tracks, images): /uploads/files/... → backend /files/... In pre/pro Traefik
-      // sends /uploads/* to the static-files nginx first (docs/deployment/STATIC_FILES.md);
-      // this rewrite is the fallback and the dev path.
-      { source: '/uploads/:path*', destination: `${apiUrl}/:path*` },
+      // Uploads (images, GPX tracks), development only: /uploads/images/... → backend
+      // /images/... (served from apps/backend/public). In PRE/PRO Traefik routes /uploads/* of
+      // this host to the ra-static-files nginx and Next never sees it; there is no fallback
+      // (docs/deployment/STATIC_FILES.md).
+      ...(process.env.NODE_ENV !== 'production'
+        ? [{ source: '/uploads/:path*', destination: `${apiUrl}/:path*` }]
+        : []),
     ];
   },
 };

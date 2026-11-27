@@ -1267,13 +1267,307 @@
     }
   },
   "notifications": {
+    "title": "Notificaciones",
+    "subtitle": "Lo que ha pasado en tus citas, grupos y contactos.",
+    "listLabel": "Tus notificaciones",
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todas",
+      "unread": "Sin leer"
+    },
+    "markAllRead": "Marcar todo leído",
+    "markRead": "Marcar como leída",
+    "markUnread": "Marcar como no leída",
+    "delete": "Borrar",
+    "unread": "Sin leer",
+    "sections": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "earlier": "Antes"
+    },
+    "empty": {
+      "title": "Todo tranquilo por aquí",
+      "body": "Te avisaremos cuando alguien se apunte a tus citas, te escriba o te invite a un grupo."
+    },
+    "emptyUnread": {
+      "title": "Estás al día",
+      "body": "No tienes notificaciones sin leer.",
+      "showAll": "Ver todas"
+    },
+    "allRead": "Todo marcado como leído",
+    "errors": {
+      "read": "No hemos podido actualizar la notificación. Inténtalo de nuevo.",
+      "delete": "No hemos podido borrar la notificación. Inténtalo de nuevo.",
+      "readAll": "No hemos podido marcar todo como leído. Inténtalo de nuevo."
+    },
+    "someone": "Alguien",
+    "untitled": "sin título",
+    "fallback": "Tienes una novedad en Rutamigo",
+    "changes": {
+      "startsAt": "fecha y hora",
+      "municipality": "municipio",
+      "meetingPoint": "punto de encuentro"
+    },
     "types": {
-      "meetup_participant_joined": "{status, select, waitlisted {{name} se ha puesto en la lista de espera de «{title}»} other {{name} se ha apuntado a «{title}»}}",
+      "friend_request": "{actor} te ha enviado una solicitud de amistad",
+      "friend_accepted": "{actor} ha aceptado tu solicitud de amistad",
+      "group_join_request": "{actor} quiere unirse a «{group}»",
+      "group_join_approved": "Te han aceptado en «{group}»",
+      "group_role_changed": "{role, select, owner {Ahora llevas «{group}» como responsable principal} admin {Ahora eres admin de «{group}»} other {Ahora eres miembro de «{group}»}}",
+      "group_invitation": "{actor} te invita a unirte a «{group}»",
+      "group_suggestion_approved": "Tu propuesta de grupo «{group}» ya está publicada",
+      "group_suggestion_rejected": "{hasNote, select, true {Tu propuesta «{group}» no se ha aprobado: {note}} other {Tu propuesta «{group}» no se ha aprobado}}",
+      "meetup_participant_joined": "{status, select, waitlisted {{others, plural, =0 {{actor} se ha puesto en la lista de espera de «{title}»} one {{actor} y # persona más están en la lista de espera de «{title}»} other {{actor} y # personas más están en la lista de espera de «{title}»}}} other {{others, plural, =0 {{actor} se ha apuntado a «{title}»} one {{actor} y # persona más se han apuntado a «{title}»} other {{actor} y # personas más se han apuntado a «{title}»}}}}",
       "meetup_waitlist_promoted": "Se ha liberado una plaza: ¡vas a «{title}»!",
-      "meetup_updated": "«{title}» ha cambiado. Revisa el día y el punto de encuentro.",
-      "meetup_cancelled": "«{title}» se ha cancelado: {reason}",
-      "meetup_reactivated": "«{title}» vuelve a estar en pie.",
-      "meetup_comment": "{reply, select, true {{name} te ha respondido en «{title}»} other {{name} ha comentado en «{title}»}}"
+      "meetup_updated": "{hasChanges, select, true {«{title}» ha cambiado: {changes}} other {«{title}» ha cambiado. Revisa los detalles.}}",
+      "meetup_cancelled": "{reasonCode, select, series_changed {«{title}» se ha cancelado porque su serie ha cambiado} series_ended {«{title}» se ha cancelado porque su serie ha terminado} reason {«{title}» se ha cancelado: {reason}} other {«{title}» se ha cancelado}}",
+      "meetup_reactivated": "«{title}» vuelve a estar en pie",
+      "meetup_comment": "{reply, select, true {{actor} te ha respondido en «{title}»} other {{actor} ha comentado en «{title}»}}"
+    },
+    "preferences": {
+      "title": "Notificaciones",
+      "subtitle": "Elige de qué quieres enterarte y por dónde.",
+      "link": "Notificaciones",
+      "linkHint": "Qué avisos recibes y por dónde",
+      "channels": {
+        "inApp": "En la app",
+        "push": "Push"
+      },
+      "pushNote": "Las notificaciones push llegarán pronto: tu elección se guarda y se aplicará entonces.",
+      "emailNote": "Los avisos por email todavía no están disponibles.",
+      "toggle": "{channel}: {type}",
+      "categories": {
+        "social": "Contactos",
+        "groups": "Grupos",
+        "meetups": "Citas",
+        "messages": "Mensajes"
+      },
+      "types": {
+        "friend_request": "Solicitudes de amistad",
+        "friend_accepted": "Solicitudes aceptadas",
+        "group_join_request": "Solicitudes para unirse a tus grupos",
+        "group_join_approved": "Te aceptan en un grupo",
+        "group_role_changed": "Cambios de tu rol en un grupo",
+        "group_invitation": "Invitaciones a grupos",
+        "group_suggestion_approved": "Propuestas de grupo aprobadas",
+        "group_suggestion_rejected": "Propuestas de grupo no aprobadas",
+        "meetup_participant_joined": "Alguien se apunta a tu cita",
+        "meetup_waitlist_promoted": "Consigues plaza desde la lista de espera",
+        "meetup_updated": "Cambios en tus citas",
+        "meetup_cancelled": "Citas canceladas",
+        "meetup_reactivated": "Citas que vuelven a estar en pie",
+        "meetup_comment": "Comentarios en tus citas"
+      },
+      "save": "Guardar cambios",
+      "saved": "Preferencias guardadas",
+      "unsaved": "Tienes cambios sin guardar",
+      "loadError": "No hemos podido cargar tus preferencias.",
+      "errors": {
+        "save": "No se han podido guardar. Inténtalo de nuevo.",
+        "field": "Revisa esta opción."
+      }
+    }
+  },
+  "images": {
+    "cancel": "Cancelar",
+    "fileError": "{name}: {error}",
+    "unnamed": "Foto sin nombre",
+    "errors": {
+      "heic": "Las fotos HEIC no valen. En el iPhone: Ajustes › Cámara › Formatos › «Más compatible», o comparte la foto como JPG.",
+      "type": "Ese archivo no es una foto válida (JPG, PNG, WebP, GIF o AVIF).",
+      "tooLarge": "La foto pesa demasiado (máximo {mb} MB).",
+      "tooMany": "Como mucho {max} fotos a la vez.",
+      "tooManySelected": "Como mucho {max, plural, one {# foto} other {# fotos}} ahora: el resto no se ha añadido.",
+      "required": "Elige una foto.",
+      "invalid": "No hemos podido leer la foto. Prueba con otra.",
+      "limitMeetup": "Esta cita ya tiene el máximo de {max} fotos.",
+      "limitUser": "Ya has subido tus {max} fotos a esta cita.",
+      "cancelled": "La cita está cancelada: ya no se pueden subir fotos.",
+      "notAllowed": "No puedes hacer esto con las fotos de esta cita.",
+      "notManager": "Solo quien administra el grupo puede cambiar su imagen.",
+      "gone": "Esa foto ya no existe.",
+      "network": "Sin conexión. Inténtalo de nuevo.",
+      "generic": "No se ha podido guardar la foto. Inténtalo de nuevo."
+    },
+    "lightbox": {
+      "photoOf": "Foto {current} de {total}",
+      "counter": "{current} / {total}",
+      "close": "Cerrar",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "open": "Ver foto {current} de {total}"
+    },
+    "uploader": {
+      "pick": "Añadir fotos",
+      "remaining": "{count, plural, =0 {No puedes añadir más fotos} one {Puedes añadir # foto más} other {Puedes añadir # fotos más}} (hasta {max} a la vez)",
+      "limitReached": "Ya no puedes añadir más fotos a esta cita.",
+      "selected": "{count, plural, one {# foto elegida} other {# fotos elegidas}}",
+      "previewAlt": "Vista previa de {name}",
+      "remove": "Quitar {name}",
+      "upload": "{count, plural, one {Subir # foto} other {Subir # fotos}}"
+    },
+    "picker": {
+      "uploading": "Subiendo…"
+    },
+    "avatar": {
+      "title": "Foto de perfil",
+      "alt": "Foto de {name}",
+      "add": "Añadir foto",
+      "change": "Cambiar foto",
+      "remove": "Quitar foto",
+      "removeTitle": "¿Quitar tu foto?",
+      "removeDescription": "Se verán tus iniciales en su lugar.",
+      "saved": "Foto de perfil guardada.",
+      "removed": "Foto de perfil quitada."
+    },
+    "gallery": {
+      "title": "Fotos",
+      "titleCount": "{count, plural, =0 {Fotos} other {Fotos (#)}}",
+      "loading": "Cargando fotos…",
+      "loadError": "No hemos podido cargar las fotos.",
+      "empty": "Aún no hay fotos.",
+      "label": "Fotos de la cita",
+      "delete": "Borrar foto",
+      "deleteTitle": "¿Borrar esta foto?",
+      "deleteDescription": "Desaparecerá de la cita para todo el mundo.",
+      "deleted": "Foto borrada.",
+      "uploaded": "{count, plural, one {Foto subida.} other {# fotos subidas.}}",
+      "by": "De {name}",
+      "loadMore": "Ver más fotos"
+    },
+    "groupGallery": {
+      "title": "Galería ({count})",
+      "label": "Fotos del grupo"
+    },
+    "groupImage": {
+      "title": "Imagen del grupo",
+      "alt": "Imagen de {name}",
+      "add": "Añadir imagen",
+      "change": "Cambiar imagen",
+      "remove": "Quitar imagen",
+      "removeTitle": "¿Quitar la imagen del grupo?",
+      "removeDescription": "El grupo se mostrará con sus iniciales.",
+      "saved": "Imagen del grupo guardada.",
+      "removed": "Imagen del grupo quitada."
+    }
+  },
+  "map": {
+    "label": "Mapa: {place}",
+    "marker": "Punto de encuentro",
+    "useCentre": "Usar el centro del mapa",
+    "show": "Ver mapa",
+    "loading": "Cargando mapa…",
+    "pick": "Elegir en el mapa",
+    "closePicker": "Cerrar mapa",
+    "pickHint": "Toca el mapa donde quedáis, o mueve el mapa y usa su centro.",
+    "pickerLabel": "Mapa para elegir el punto de encuentro"
+  },
+  "series": {
+    "title": "Cita fija",
+    "chip": "Cita fija",
+    "paused": "Pausada",
+    "pausedNote": "Está pausada: no se crean citas nuevas. Las ya creadas siguen en pie.",
+    "zone": "Horario de {zone}",
+    "organiser": "Organiza {name}",
+    "next": "Próximas citas",
+    "noOccurrences": "No hay próximas citas.",
+    "loadError": "No hemos podido cargar la cita fija.",
+    "backToMeetups": "Ver citas",
+    "cancel": "Cancelar",
+    "created": "¡Cita fija creada!",
+    "createSeries": "Crear cita fija",
+    "summaryNote": "Se repetirá: {rule}.",
+    "groupLink": "Citas fijas",
+    "groupLinkHint": "Las quedadas que se repiten cada semana",
+    "rule": {
+      "weekly": "cada {days} a las {time}",
+      "interval": "cada {count} semanas",
+      "until": "hasta el {date}"
+    },
+    "applied": {
+      "saved": "Cambios guardados.",
+      "updated": "{count, plural, one {# cita actualizada} other {# citas actualizadas}}",
+      "created": "{count, plural, one {# cita creada} other {# citas creadas}}",
+      "cancelled": "{count, plural, one {# cita cancelada} other {# citas canceladas}}"
+    },
+    "cancelReason": {
+      "series_changed": "la cita fija cambió de días y esta fecha ya no entra",
+      "series_ended": "la cita fija ha terminado"
+    },
+    "repeat": {
+      "toggle": "Repetir cada semana",
+      "title": "Repetición",
+      "hint": "Crea una cita fija del grupo: las de las próximas semanas se generan solas.",
+      "weekdays": "Días",
+      "interval": "Frecuencia",
+      "intervalOption": "{count, plural, one {Cada semana} other {Cada # semanas}}",
+      "endsOn": "Termina el",
+      "endsOnHint": "Vacío: sin fecha de fin."
+    },
+    "actions": {
+      "edit": "Editar",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "end": "Terminar"
+    },
+    "toast": {
+      "paused": "Cita fija pausada.",
+      "resumed": "Cita fija reanudada. {count, plural, =0 {} one {# cita creada.} other {# citas creadas.}}",
+      "ended": "Fecha de fin guardada. {deleted, plural, =0 {} one {# cita vacía borrada.} other {# citas vacías borradas.}} {cancelled, plural, =0 {} one {# cita cancelada.} other {# citas canceladas.}}"
+    },
+    "pauseDialog": {
+      "title": "¿Pausar la cita fija?",
+      "description": "No se crearán citas nuevas hasta que la reanudes. Las ya creadas siguen en pie."
+    },
+    "resumeDialog": {
+      "title": "¿Reanudar la cita fija?",
+      "description": "Se crearán ya las citas de las próximas semanas."
+    },
+    "endDialog": {
+      "title": "¿Terminar la cita fija?",
+      "description": "Las citas posteriores a esa fecha se borran si están vacías o se cancelan avisando a quien se apuntó.",
+      "date": "Último día"
+    },
+    "edit": {
+      "title": "Editar cita fija",
+      "back": "Volver a la cita fija",
+      "hint": "Los cambios valen para esta cita fija y todas las siguientes. Las editadas una a una no se tocan.",
+      "save": "Guardar cambios",
+      "confirmTitle": "¿Guardar para las siguientes?",
+      "confirmDescription": "Las próximas citas con gente apuntada se actualizarán y les avisaremos. Si un día deja de entrar, esa cita se cancela.",
+      "confirm": "Guardar"
+    },
+    "editScope": {
+      "title": "Editar cita fija",
+      "description": "Esta cita se repite. ¿Qué quieres cambiar?",
+      "continue": "Continuar",
+      "cancel": "Cancelar",
+      "this": {
+        "label": "Solo esta cita",
+        "hint": "Las demás siguen igual; esta deja de seguir la cita fija."
+      },
+      "future": {
+        "label": "Esta y las siguientes",
+        "hint": "Cambia la cita fija entera."
+      }
+    },
+    "errors": {
+      "notFound": "Esta cita fija no existe o no la puedes ver.",
+      "notManager": "Solo quien administra el grupo puede hacer esto.",
+      "membershipRequired": "Solo para miembros del grupo.",
+      "network": "Sin conexión. Inténtalo de nuevo.",
+      "generic": "Algo ha fallado. Inténtalo de nuevo."
+    },
+    "list": {
+      "title": "Citas fijas",
+      "create": "Nueva cita fija",
+      "membersOnly": "Solo para miembros",
+      "membersOnlyBody": "Únete al grupo para ver sus citas fijas.",
+      "emptyTitle": "Aún no hay citas fijas",
+      "emptyBody": "Cuando el grupo tenga quedadas semanales, aparecerán aquí.",
+      "emptyManager": "Crea una cita y activa «Repetir cada semana».",
+      "next": "Próxima: {when}",
+      "noNext": "Sin próximas citas"
     }
   }
 }

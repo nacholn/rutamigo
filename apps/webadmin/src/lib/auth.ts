@@ -91,7 +91,10 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
   const withToken = (accessToken: string): RequestInit => {
     const headers = new Headers(options.headers);
     headers.set('Authorization', `Bearer ${accessToken}`);
-    if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+    // FormData (image uploads) must keep the multipart boundary the browser adds itself.
+    if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
     return { ...options, headers };
   };
 

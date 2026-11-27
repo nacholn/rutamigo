@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LocateFixed, X } from 'lucide-react';
+import { LocateFixed, MapPinned, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   MEETUP_DESCRIPTION_MAX_LENGTH,
@@ -9,14 +9,30 @@ import {
   MEETUP_TITLE_MAX_LENGTH,
   MEETUP_URL_MAX_LENGTH,
 } from '@rutamigo/config';
+import { LazyLeafletMap } from '@/components/map/MeetupMap';
 import { Field, TextArea, TextInput } from '@/components/ui/form';
 import { OptionalLabel, StepCard, type MeetupStepProps } from './shared';
 
-/** Step 2: title, description, meeting point (+ optional exact location) and links. */
+/** Centre of Spain: the picker's view when neither a point nor the town's centroid is known. */
+const SPAIN = { lat: 40.4168, lng: -3.7038 };
+
+/**
+ * Step 2: title, description, meeting point (+ optional exact location from the device or
+ * picked on a map, which loads only when asked) and links.
+ */
 export function MeetupDetailsStep({ draft, set, error, idPrefix }: MeetupStepProps) {
   const t = useTranslations('meetups.form');
+  const mapT = useTranslations('map');
   const [locating, setLocating] = useState<'idle' | 'locating' | 'error'>('idle');
+  const [picking, setPicking] = useState(false);
   const hasLocation = draft.meetingLatitude !== null && draft.meetingLongitude !== null;
+  const town = draft.municipality;
+  const centre =
+    hasLocation
+      ? { lat: draft.meetingLatitude!, lng: draft.meetingLongitude! }
+      : town?.latitude !== undefined && town.longitude !== undefined
+        ? { lat: town.latitude, lng: town.longitude }
+        : SPAIN;
 
   const locate = () => {
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) return setLocating('error');
@@ -104,12 +120,35 @@ export function MeetupDetailsStep({ draft, set, error, idPrefix }: MeetupStepPro
             {locating === 'locating' ? t('locating') : t('useLocation')}
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => setPicking((p) => !p)}
+          aria-expanded={picking}
+          aria-controls={`${idPrefix}-map`}
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-secondary hover:bg-secondary-soft"
+        >
+          <MapPinned className="size-4" aria-hidden="true" />
+          {picking ? mapT('closePicker') : mapT('pick')}
+        </button>
         {locating === 'error' && (
           <p role="alert" className="text-sm font-semibold text-destructive">
             {t('locationError')}
           </p>
         )}
       </div>
+
+      {picking && (
+        <div id={`${idPrefix}-map`} className="space-y-1">
+          <p className="text-sm text-muted-foreground">{mapT('pickHint')}</p>
+          <LazyLeafletMap
+            center={centre}
+            point={hasLocation ? { lat: draft.meetingLatitude!, lng: draft.meetingLongitude! } : null}
+            onPick={({ lat, lng }) => set({ meetingLatitude: lat, meetingLongitude: lng })}
+            label={mapT('pickerLabel')}
+            className="h-64"
+          />
+        </div>
+      )}
 
       <fieldset className="space-y-4">
         <legend className="text-sm font-bold">

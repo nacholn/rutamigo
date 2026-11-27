@@ -35,7 +35,7 @@ export function UserListCard({
     <ListCardShell
       href={userProfilePath(locale, user.userId)}
       title={user.name}
-      thumbnail={<UserAvatar name={user.name} sport={user.primarySport} />}
+      thumbnail={<UserAvatar name={user.name} sport={user.primarySport} pathBase={user.avatarPathBase} />}
       thumbnailClassName="bg-muted"
       meta={user.primarySport ? <SportBadge sport={user.primarySport}>{sportsT(`${user.primarySport}.name`)}</SportBadge> : undefined}
       aside={aside}

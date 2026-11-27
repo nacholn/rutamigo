@@ -1267,13 +1267,307 @@
     }
   },
   "notifications": {
+    "title": "Notifications",
+    "subtitle": "What happened in your meetups, groups and contacts.",
+    "listLabel": "Your notifications",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "unread": "Unread"
+    },
+    "markAllRead": "Mark all read",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "delete": "Delete",
+    "unread": "Unread",
+    "sections": {
+      "today": "Today",
+      "week": "This week",
+      "earlier": "Earlier"
+    },
+    "empty": {
+      "title": "All quiet here",
+      "body": "We’ll let you know when someone joins your meetups, writes to you or invites you to a group."
+    },
+    "emptyUnread": {
+      "title": "You’re all caught up",
+      "body": "You have no unread notifications.",
+      "showAll": "See all"
+    },
+    "allRead": "Everything marked as read",
+    "errors": {
+      "read": "We couldn’t update the notification. Please try again.",
+      "delete": "We couldn’t delete the notification. Please try again.",
+      "readAll": "We couldn’t mark everything as read. Please try again."
+    },
+    "someone": "Someone",
+    "untitled": "untitled",
+    "fallback": "You have something new on Rutamigo",
+    "changes": {
+      "startsAt": "date and time",
+      "municipality": "town",
+      "meetingPoint": "meeting point"
+    },
     "types": {
-      "meetup_participant_joined": "{status, select, waitlisted {{name} joined the waitlist for “{title}”} other {{name} signed up for “{title}”}}",
-      "meetup_waitlist_promoted": "A place freed up: you're in “{title}”!",
-      "meetup_updated": "“{title}” has changed. Check the day and the meeting point.",
-      "meetup_cancelled": "“{title}” is cancelled: {reason}",
-      "meetup_reactivated": "“{title}” is back on.",
-      "meetup_comment": "{reply, select, true {{name} replied to you in “{title}”} other {{name} commented on “{title}”}}"
+      "friend_request": "{actor} sent you a friend request",
+      "friend_accepted": "{actor} accepted your friend request",
+      "group_join_request": "{actor} wants to join “{group}”",
+      "group_join_approved": "You’ve been accepted into “{group}”",
+      "group_role_changed": "{role, select, owner {You now lead “{group}” as its owner} admin {You’re now an admin of “{group}”} other {You’re now a member of “{group}”}}",
+      "group_invitation": "{actor} invited you to join “{group}”",
+      "group_suggestion_approved": "Your group suggestion “{group}” is now live",
+      "group_suggestion_rejected": "{hasNote, select, true {Your suggestion “{group}” wasn’t approved: {note}} other {Your suggestion “{group}” wasn’t approved}}",
+      "meetup_participant_joined": "{status, select, waitlisted {{others, plural, =0 {{actor} joined the waitlist for “{title}”} one {{actor} and # other person are on the waitlist for “{title}”} other {{actor} and # other people are on the waitlist for “{title}”}}} other {{others, plural, =0 {{actor} signed up for “{title}”} one {{actor} and # other person signed up for “{title}”} other {{actor} and # other people signed up for “{title}”}}}}",
+      "meetup_waitlist_promoted": "A place freed up: you’re going to “{title}”!",
+      "meetup_updated": "{hasChanges, select, true {“{title}” has changed: {changes}} other {“{title}” has changed. Check the details.}}",
+      "meetup_cancelled": "{reasonCode, select, series_changed {“{title}” is cancelled because its series changed} series_ended {“{title}” is cancelled because its series ended} reason {“{title}” is cancelled: {reason}} other {“{title}” is cancelled}}",
+      "meetup_reactivated": "“{title}” is back on",
+      "meetup_comment": "{reply, select, true {{actor} replied to you in “{title}”} other {{actor} commented on “{title}”}}"
+    },
+    "preferences": {
+      "title": "Notifications",
+      "subtitle": "Choose what you want to hear about and where.",
+      "link": "Notifications",
+      "linkHint": "Which alerts you get and where",
+      "channels": {
+        "inApp": "In the app",
+        "push": "Push"
+      },
+      "pushNote": "Push notifications are coming soon: your choice is saved and will apply then.",
+      "emailNote": "Email alerts aren’t available yet.",
+      "toggle": "{channel}: {type}",
+      "categories": {
+        "social": "Contacts",
+        "groups": "Groups",
+        "meetups": "Meetups",
+        "messages": "Messages"
+      },
+      "types": {
+        "friend_request": "Friend requests",
+        "friend_accepted": "Accepted requests",
+        "group_join_request": "Requests to join your groups",
+        "group_join_approved": "You’re accepted into a group",
+        "group_role_changed": "Changes to your role in a group",
+        "group_invitation": "Group invitations",
+        "group_suggestion_approved": "Approved group suggestions",
+        "group_suggestion_rejected": "Group suggestions not approved",
+        "meetup_participant_joined": "Someone joins your meetup",
+        "meetup_waitlist_promoted": "You get a place from the waitlist",
+        "meetup_updated": "Changes to your meetups",
+        "meetup_cancelled": "Cancelled meetups",
+        "meetup_reactivated": "Meetups back on",
+        "meetup_comment": "Comments on your meetups"
+      },
+      "save": "Save changes",
+      "saved": "Preferences saved",
+      "unsaved": "You have unsaved changes",
+      "loadError": "We couldn’t load your preferences.",
+      "errors": {
+        "save": "They couldn’t be saved. Please try again.",
+        "field": "Check this option."
+      }
+    }
+  },
+  "images": {
+    "cancel": "Cancel",
+    "fileError": "{name}: {error}",
+    "unnamed": "Unnamed photo",
+    "errors": {
+      "heic": "HEIC photos don’t work. On iPhone: Settings › Camera › Formats › “Most Compatible”, or share the photo as JPG.",
+      "type": "That file isn’t a valid photo (JPG, PNG, WebP, GIF or AVIF).",
+      "tooLarge": "The photo is too big (max {mb} MB).",
+      "tooMany": "At most {max} photos at once.",
+      "tooManySelected": "At most {max, plural, one {# photo} other {# photos}} now: the rest were not added.",
+      "required": "Choose a photo.",
+      "invalid": "We couldn’t read the photo. Try another one.",
+      "limitMeetup": "This meetup already has the maximum of {max} photos.",
+      "limitUser": "You’ve already added your {max} photos to this meetup.",
+      "cancelled": "The meetup is cancelled: no more photos can be added.",
+      "notAllowed": "You can’t do this with this meetup’s photos.",
+      "notManager": "Only the group’s admins can change its image.",
+      "gone": "That photo no longer exists.",
+      "network": "No connection. Try again.",
+      "generic": "The photo couldn’t be saved. Try again."
+    },
+    "lightbox": {
+      "photoOf": "Photo {current} of {total}",
+      "counter": "{current} / {total}",
+      "close": "Close",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "open": "View photo {current} of {total}"
+    },
+    "uploader": {
+      "pick": "Add photos",
+      "remaining": "{count, plural, =0 {You can’t add more photos} one {You can add # more photo} other {You can add # more photos}} (up to {max} at once)",
+      "limitReached": "You can’t add more photos to this meetup.",
+      "selected": "{count, plural, one {# photo selected} other {# photos selected}}",
+      "previewAlt": "Preview of {name}",
+      "remove": "Remove {name}",
+      "upload": "{count, plural, one {Upload # photo} other {Upload # photos}}"
+    },
+    "picker": {
+      "uploading": "Uploading…"
+    },
+    "avatar": {
+      "title": "Profile photo",
+      "alt": "Photo of {name}",
+      "add": "Add photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "removeTitle": "Remove your photo?",
+      "removeDescription": "Your initials will show instead.",
+      "saved": "Profile photo saved.",
+      "removed": "Profile photo removed."
+    },
+    "gallery": {
+      "title": "Photos",
+      "titleCount": "{count, plural, =0 {Photos} other {Photos (#)}}",
+      "loading": "Loading photos…",
+      "loadError": "We couldn’t load the photos.",
+      "empty": "No photos yet.",
+      "label": "Meetup photos",
+      "delete": "Delete photo",
+      "deleteTitle": "Delete this photo?",
+      "deleteDescription": "It disappears from the meetup for everyone.",
+      "deleted": "Photo deleted.",
+      "uploaded": "{count, plural, one {Photo uploaded.} other {# photos uploaded.}}",
+      "by": "By {name}",
+      "loadMore": "More photos"
+    },
+    "groupGallery": {
+      "title": "Gallery ({count})",
+      "label": "Group photos"
+    },
+    "groupImage": {
+      "title": "Group image",
+      "alt": "Image of {name}",
+      "add": "Add image",
+      "change": "Change image",
+      "remove": "Remove image",
+      "removeTitle": "Remove the group image?",
+      "removeDescription": "The group will show its initials.",
+      "saved": "Group image saved.",
+      "removed": "Group image removed."
+    }
+  },
+  "map": {
+    "label": "Map: {place}",
+    "marker": "Meeting point",
+    "useCentre": "Use the map centre",
+    "show": "Show map",
+    "loading": "Loading map…",
+    "pick": "Pick on map",
+    "closePicker": "Close map",
+    "pickHint": "Tap the map where you meet, or move the map and use its centre.",
+    "pickerLabel": "Map to pick the meeting point"
+  },
+  "series": {
+    "title": "Recurring meetup",
+    "chip": "Recurring",
+    "paused": "Paused",
+    "pausedNote": "Paused: no new meetups are created. The ones already created still stand.",
+    "zone": "Times in {zone}",
+    "organiser": "Organised by {name}",
+    "next": "Next meetups",
+    "noOccurrences": "No upcoming meetups.",
+    "loadError": "We couldn’t load the recurring meetup.",
+    "backToMeetups": "See meetups",
+    "cancel": "Cancel",
+    "created": "Recurring meetup created!",
+    "createSeries": "Create recurring meetup",
+    "summaryNote": "It will repeat: {rule}.",
+    "groupLink": "Recurring meetups",
+    "groupLinkHint": "The meetups that repeat every week",
+    "rule": {
+      "weekly": "every {days} at {time}",
+      "interval": "every {count} weeks",
+      "until": "until {date}"
+    },
+    "applied": {
+      "saved": "Changes saved.",
+      "updated": "{count, plural, one {# meetup updated} other {# meetups updated}}",
+      "created": "{count, plural, one {# meetup created} other {# meetups created}}",
+      "cancelled": "{count, plural, one {# meetup cancelled} other {# meetups cancelled}}"
+    },
+    "cancelReason": {
+      "series_changed": "the recurring meetup changed its days and this date no longer fits",
+      "series_ended": "the recurring meetup has ended"
+    },
+    "repeat": {
+      "toggle": "Repeat every week",
+      "title": "Repetition",
+      "hint": "Creates a recurring group meetup: the next weeks’ meetups are generated automatically.",
+      "weekdays": "Days",
+      "interval": "Frequency",
+      "intervalOption": "{count, plural, one {Every week} other {Every # weeks}}",
+      "endsOn": "Ends on",
+      "endsOnHint": "Empty: no end date."
+    },
+    "actions": {
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "end": "End"
+    },
+    "toast": {
+      "paused": "Recurring meetup paused.",
+      "resumed": "Recurring meetup resumed. {count, plural, =0 {} one {# meetup created.} other {# meetups created.}}",
+      "ended": "End date saved. {deleted, plural, =0 {} one {# empty meetup deleted.} other {# empty meetups deleted.}} {cancelled, plural, =0 {} one {# meetup cancelled.} other {# meetups cancelled.}}"
+    },
+    "pauseDialog": {
+      "title": "Pause the recurring meetup?",
+      "description": "No new meetups are created until you resume it. The ones already created still stand."
+    },
+    "resumeDialog": {
+      "title": "Resume the recurring meetup?",
+      "description": "The next weeks’ meetups are created right away."
+    },
+    "endDialog": {
+      "title": "End the recurring meetup?",
+      "description": "Meetups after that date are deleted if empty, or cancelled and everyone signed up is told.",
+      "date": "Last day"
+    },
+    "edit": {
+      "title": "Edit recurring meetup",
+      "back": "Back to the recurring meetup",
+      "hint": "Changes apply to this recurring meetup and all the following ones. Meetups edited one by one are left alone.",
+      "save": "Save changes",
+      "confirmTitle": "Save for the following meetups?",
+      "confirmDescription": "Upcoming meetups with people signed up are updated and we’ll let them know. If a date no longer fits, that meetup is cancelled.",
+      "confirm": "Save"
+    },
+    "editScope": {
+      "title": "Edit recurring meetup",
+      "description": "This meetup repeats. What do you want to change?",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "this": {
+        "label": "Only this meetup",
+        "hint": "The others stay the same; this one stops following the series."
+      },
+      "future": {
+        "label": "This and following",
+        "hint": "Changes the whole recurring meetup."
+      }
+    },
+    "errors": {
+      "notFound": "This recurring meetup doesn’t exist or you can’t see it.",
+      "notManager": "Only the group’s admins can do this.",
+      "membershipRequired": "Group members only.",
+      "network": "No connection. Try again.",
+      "generic": "Something went wrong. Try again."
+    },
+    "list": {
+      "title": "Recurring meetups",
+      "create": "New recurring meetup",
+      "membersOnly": "Members only",
+      "membersOnlyBody": "Join the group to see its recurring meetups.",
+      "emptyTitle": "No recurring meetups yet",
+      "emptyBody": "When the group has weekly meetups, they show up here.",
+      "emptyManager": "Create a meetup and turn on “Repeat every week”.",
+      "next": "Next: {when}",
+      "noNext": "No upcoming meetups"
     }
   }
 }

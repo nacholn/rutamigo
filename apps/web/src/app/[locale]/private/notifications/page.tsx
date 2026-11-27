@@ -1,9 +1,14 @@
-import { setRequestLocale } from 'next-intl/server';
-import { ComingSoon } from '@/components/layout/ComingSoon';
+'use client';
 
-/** Placeholder until the notifications block lands (docs/features/FEATURE_APP_SHELL.md). */
-export default async function NotificationsPage(props: { params: Promise<{ locale: string }> }) {
-  const { locale } = await props.params;
-  setRequestLocale(locale);
-  return <ComingSoon section="notifications" />;
+import { Suspense } from 'react';
+import { ListSkeleton } from '@/components/ui/ListGrid';
+import { NotificationsView } from './NotificationsView';
+
+/** /[locale]/private/notifications?filter=unread (docs/features/FEATURE_NOTIFICATIONS.md, "Web"). */
+export default function NotificationsPage() {
+  return (
+    <Suspense fallback={<ListSkeleton count={5} />}>
+      <NotificationsView />
+    </Suspense>
+  );
 }

@@ -226,7 +226,7 @@ Las de admins del panel (`group_suggestion_*`, cambio de rol desde el panel) van
 
 ## Pendiente
 
-- Comprobar `sexes` al unirse (falta pedir el sexo en el perfil).
+- Imágenes de grupo: backend hecho (ver [FEATURE_IMAGES.md](FEATURE_IMAGES.md)); subida en la web y el panel pendiente.
 - Imágenes de grupo (`group_images`, `main_image_path_base`): sin endpoints todavía.
 - Sin expulsión directa desde el panel (se puede desactivar el grupo o cambiar roles).
 - Si se borra el perfil del owner, el grupo queda sin owner (`ON DELETE CASCADE`) hasta que el

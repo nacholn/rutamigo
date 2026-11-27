@@ -269,6 +269,11 @@ export interface MeetupPermissions {
   canManageAttendance: boolean;
   canJoin: boolean;
   canComment: boolean;
+  /**
+   * May add photos (organiser, signed-up participant or group owner / admin; not cancelled).
+   * Limits are in GET /meetups/:id/images (`remaining`). Optional for older fixtures.
+   */
+  canUploadImages?: boolean;
 }
 
 export interface MeetupDetailGroup extends MeetupGroupRef {
@@ -335,6 +340,12 @@ export interface PublicMeetupDetail extends PublicMeetupSummary {
   stravaUrl: string | null;
   cancelledAt: string | null;
   cancellationReason: string | null;
+  /**
+   * First IMAGE_LIMITS.meetupPreview photos (path bases, oldest first; uploaders with inactive
+   * accounts left out). The full list is GET /api/private/meetups/:id/images. Optional for
+   * older clients and fixtures.
+   */
+  images?: string[];
 }
 
 export interface MeetupComment {

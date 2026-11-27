@@ -3,7 +3,7 @@ import { notify } from './notifications';
 import type { MeetupRef } from './meetup-participation';
 
 /**
- * Meetup notifications (best effort, after the transaction commits). related = `meetup` / id,
+ * Meetup notifications (best effort, after the transaction commits; one bulk notify()). related = `meetup` / id,
  * action_url = `/private/meetups/{id}` (`#comments` for comments). `data` always carries
  * `meetupId, meetupSlug, title, startsAt` so the web can render the text without a lookup.
  */
@@ -23,18 +23,15 @@ export async function notifyMeetup(
   meetup: MeetupRef,
   { actorId = null, data = {}, anchor = '' }: { actorId?: string | null; data?: Record<string, unknown>; anchor?: string } = {}
 ): Promise<void> {
-  for (const userId of new Set(userIds)) {
-    if (userId === actorId) continue;
-    await notify({
-      userId,
-      type,
-      actorId,
-      relatedType: 'meetup',
-      relatedId: meetup.id,
-      actionUrl: `${meetupUrl(meetup.id)}${anchor}`,
-      data: { ...meetupData(meetup), ...data },
-    });
-  }
+  await notify({
+    userIds,
+    type,
+    actorId,
+    relatedType: 'meetup',
+    relatedId: meetup.id,
+    actionUrl: `${meetupUrl(meetup.id)}${anchor}`,
+    data: { ...meetupData(meetup), ...data },
+  });
 }
 
 /** People who got a seat from the waitlist. */

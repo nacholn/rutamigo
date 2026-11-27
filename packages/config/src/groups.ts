@@ -195,6 +195,11 @@ export interface GroupDetail extends GroupSummary {
   /** null = open to everyone. */
   sexes: Sex[] | null;
   showJoinConfirmation: ShowJoinConfirmation;
+  /**
+   * Gallery photos (path bases, display order, at most IMAGE_LIMITS.groupGalleryMax); the main
+   * image is `mainImagePathBase`. Optional so older clients and fixtures stay valid.
+   */
+  images?: string[];
   createdAt: string;
 }
 

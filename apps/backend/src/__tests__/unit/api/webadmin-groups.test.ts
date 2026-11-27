@@ -15,6 +15,7 @@ import {
   routeParams,
   THIRD_USER_ID,
   USER_ID,
+  notificationInserts,
 } from '../../helpers';
 import { created, GROUP_ID, groupRow, newWorld, SUGGESTION_ID, worldHandler, type World } from '../../group-fakes';
 
@@ -103,7 +104,7 @@ const handler = (sql: string, params: unknown[]) => {
 const allCalls = () => [...mockedQuery.mock.calls, ...client.query.mock.calls] as [string, unknown[]][];
 const callsWith = (fragment: string) => allCalls().filter(([sql]) => String(sql).includes(fragment));
 const txCalls = (fragment: string) => client.query.mock.calls.filter(([sql]) => String(sql).includes(fragment));
-const notifications = () => callsWith('INSERT INTO notifications').map(([, params]) => params);
+const notifications = () => notificationInserts(allCalls());
 
 const req = (url: string, method = 'GET', body?: unknown) => makeRequest(url, { method, body, headers: authHeaders });
 const sParams = routeParams({ id: SUGGESTION_ID });

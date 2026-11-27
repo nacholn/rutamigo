@@ -185,5 +185,5 @@ args del Dockerfile). El primer admin se nombra a mano:
 
 - Páginas legales (condiciones y privacidad) a las que enlazar desde el onboarding.
 - Borrado de cuenta (RGPD) y cambio de email.
-- Avatar (la columna `avatar_path_base` ya existe).
+- Avatar: backend hecho (`PUT/DELETE /api/private/me/avatar`, ver [FEATURE_IMAGES.md](FEATURE_IMAGES.md)); subida en la web pendiente.
 - Smoke test con Playwright del flujo completo contra un Supabase de pruebas.

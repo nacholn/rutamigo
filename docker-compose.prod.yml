@@ -10,7 +10,7 @@
 # Traefik, the socket proxy and pgAdmin are NOT here: they live in the server's shared edge
 # stack (scripts_prod/edge, /opt/edge). This stack joins its "edge" network.
 #
-#   edge traefik ─┬─ /uploads/*         (prio 100) ─► ra-static-files (nginx, read-only)
+#   edge traefik ─┬─ /uploads/* of web, admin and api (prio 100) ─► ra-static-files (nginx, :ro)
 #                 ├─ ${SUBDOMAIN_WEB}${DOMAIN}        ─► ra-web      ─┐ rewrites /api, /uploads
 #                 ├─ admin${SUBDOMAIN_SUFFIX}.${DOMAIN} ─► ra-webadmin ─┤ to the backend
 #                 └─ api${SUBDOMAIN_SUFFIX}.${DOMAIN}   ─► ra-backend  ◄┘
@@ -18,7 +18,7 @@
 #
 # Rules:
 # - No `ports:` anywhere (Docker bypasses UFW). Only the edge Traefik publishes ports.
-# - Router/service/middleware names start with rt- (Traefik disables duplicated names, and
+# - Router/service/middleware names start with ra- (Traefik disables duplicated names, and
 #   other projects share the same Traefik).
 # - Each service receives only the variables it needs.
 #
@@ -100,7 +100,8 @@ services:
     mem_limit: 64m
     labels:
       - 'traefik.enable=true'
-      - 'traefik.http.routers.ra-static-files.rule=(Host(`api${SUBDOMAIN_SUFFIX}.${DOMAIN}`) || Host(`${SUBDOMAIN_WEB}${DOMAIN}`)) && PathPrefix(`/uploads/`)'
+      # Same Host rules as ra-web, ra-webadmin and ra-backend: /uploads/* never reaches Next.js there.
+      - 'traefik.http.routers.ra-static-files.rule=(Host(`${SUBDOMAIN_WEB}${DOMAIN}`) || Host(`admin${SUBDOMAIN_SUFFIX}.${DOMAIN}`) || Host(`api${SUBDOMAIN_SUFFIX}.${DOMAIN}`)) && PathPrefix(`/uploads/`)'
       - 'traefik.http.routers.ra-static-files.entrypoints=websecure'
       - 'traefik.http.routers.ra-static-files.priority=100'
       - 'traefik.http.routers.ra-static-files.middlewares=ra-chain@docker'
@@ -147,7 +148,7 @@ services:
       - 'traefik.http.routers.ra-backend.entrypoints=websecure'
       - 'traefik.http.routers.ra-backend.middlewares=api-ratelimit@docker,ra-chain@docker'
       - 'traefik.http.services.ra-backend.loadbalancer.server.port=3001'
-      # Security headers of every rt- router. PRE redefines it with noindex (docker-compose.pre.yml).
+      # Security headers of every ra- router. PRE redefines it with noindex (docker-compose.pre.yml).
       - 'traefik.http.middlewares.ra-chain.chain.middlewares=secure-headers@docker'
     networks:
       - internal

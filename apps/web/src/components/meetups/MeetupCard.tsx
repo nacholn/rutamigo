@@ -4,6 +4,7 @@ import { MapPin, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupSummary, PublicMeetupSummary } from '@rutamigo/config';
 import { SportBadge, cn } from '@rutamigo/ui';
+import { ResponsiveImage } from '@/components/images/ResponsiveImage';
 import { ListCardShell } from '@/components/ui/ListCardShell';
 import { formatMeetupTime, meetupPaceRange } from '@/lib/meetups';
 import { SPORT_AVATAR_TINT } from '@/lib/social';
@@ -46,9 +47,23 @@ export function MeetupCard({ meetup, href, timeZone }: { meetup: MeetupCardData;
       className={cn(cancelled && 'opacity-75')}
       highlighted={Boolean(mine?.myStatus === 'signed_up' || mine?.isOrganizer) && !cancelled}
       thumbnail={
-        <span className={cn('font-heading text-xl font-black tabular', cancelled && 'line-through')}>
-          {formatMeetupTime(meetup.startsAt, locale, timeZone)}
-        </span>
+        meetup.mainImagePathBase ? (
+          <>
+            <ResponsiveImage pathBase={meetup.mainImagePathBase} alt="" size="thumb" sizes="96px" className="absolute inset-0 size-full" />
+            <span
+              className={cn(
+                'absolute inset-x-0 bottom-0 bg-scrim/70 py-1 text-center font-heading text-base font-black text-scrim-foreground tabular',
+                cancelled && 'line-through'
+              )}
+            >
+              {formatMeetupTime(meetup.startsAt, locale, timeZone)}
+            </span>
+          </>
+        ) : (
+          <span className={cn('font-heading text-xl font-black tabular', cancelled && 'line-through')}>
+            {formatMeetupTime(meetup.startsAt, locale, timeZone)}
+          </span>
+        )
       }
       thumbnailClassName={SPORT_AVATAR_TINT[meetup.sport]}
       meta={

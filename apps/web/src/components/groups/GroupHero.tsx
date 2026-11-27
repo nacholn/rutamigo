@@ -7,6 +7,8 @@ import type { GroupDetail } from '@rutamigo/config';
 import { primaryGroupSport } from '@/lib/groups';
 import { NEUTRAL_AVATAR_TINT, SPORT_AVATAR_TINT } from '@/lib/social';
 import { cn, initials } from '@/lib/utils';
+import { ResponsiveImage } from '@/components/images/ResponsiveImage';
+import { PhotoGrid } from '@/components/images/PhotoGrid';
 import { GroupSportBadges } from './GroupSportBadges';
 
 /**
@@ -28,41 +30,56 @@ export function GroupHero({ group, children }: { group: GroupDetail; children?: 
   ];
 
   return (
-    <section aria-labelledby="group-name" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'inline-flex size-20 shrink-0 items-center justify-center rounded-2xl font-heading text-3xl font-black sm:size-24',
-            sport ? SPORT_AVATAR_TINT[sport] : NEUTRAL_AVATAR_TINT
-          )}
-        >
-          {initials(group.name) || '?'}
-        </span>
-        <div className="min-w-0 space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(`types.${group.type}`)}</p>
-          <h1 id="group-name" className="break-words text-3xl font-black sm:text-4xl">
-            {group.name}
-          </h1>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {facts.map((fact) => (
-              <li key={fact.key} className="inline-flex items-center gap-1.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-primary">
-                <span aria-hidden="true">{fact.icon}</span>
-                <span className="tabular">{fact.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {group.sports.length > 0 && (
-        <div className="mt-5">
-          <h2 className="sr-only">{t('sportsTitle')}</h2>
-          <GroupSportBadges sports={group.sports} detailed />
-        </div>
+    <section aria-labelledby="group-name" className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+      {group.mainImagePathBase && (
+        <ResponsiveImage
+          pathBase={group.mainImagePathBase}
+          alt=""
+          size="large"
+          sizes="(min-width: 768px) 768px, 100vw"
+          loading="eager"
+          className="aspect-[3/1] w-full"
+        />
       )}
+      <div className="p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'inline-flex size-20 shrink-0 items-center justify-center rounded-2xl font-heading text-3xl font-black sm:size-24',
+              sport ? SPORT_AVATAR_TINT[sport] : NEUTRAL_AVATAR_TINT
+            )}
+          >
+            {initials(group.name) || '?'}
+          </span>
+          <div className="min-w-0 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(`types.${group.type}`)}</p>
+            <h1 id="group-name" className="break-words text-3xl font-black sm:text-4xl">
+              {group.name}
+            </h1>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              {facts.map((fact) => (
+                <li
+                  key={fact.key}
+                  className="inline-flex items-center gap-1.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-primary"
+                >
+                  <span aria-hidden="true">{fact.icon}</span>
+                  <span className="tabular">{fact.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-      {children && <div className="mt-5">{children}</div>}
+        {group.sports.length > 0 && (
+          <div className="mt-5">
+            <h2 className="sr-only">{t('sportsTitle')}</h2>
+            <GroupSportBadges sports={group.sports} detailed />
+          </div>
+        )}
+
+        {children && <div className="mt-5">{children}</div>}
+      </div>
     </section>
   );
 }
@@ -93,6 +110,22 @@ export function GroupAbout({ group }: { group: GroupDetail }) {
           )}
         </div>
       )}
+    </section>
+  );
+}
+
+/** The group's gallery (path bases in display order), read-only; uploads are admin-panel only. */
+export function GroupGallery({ images }: { images?: string[] }) {
+  const t = useTranslations('images.groupGallery');
+  if (!images || images.length === 0) return null;
+  return (
+    <section aria-labelledby="group-gallery-title" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+      <h2 id="group-gallery-title" className="text-lg font-extrabold">
+        {t('title', { count: images.length })}
+      </h2>
+      <div className="mt-4">
+        <PhotoGrid images={images} label={t('label')} />
+      </div>
     </section>
   );
 }

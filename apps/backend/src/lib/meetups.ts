@@ -1,4 +1,5 @@
 import {
+  IMAGE_LIMITS,
   MEETUP_DETAIL_PARTICIPANTS,
   getMeetupSeatsLeft,
   isAttendanceWindowOpen,
@@ -332,8 +333,16 @@ export function getPermissions(a: MeetupAccess, now: Date): MeetupPermissions {
       isAttendanceWindowOpen(a.startsAt, a.startedAt, now),
     canJoin: a.myStatus === null && !a.isOrganizer && mayJoin(a) && isOpenForSignUp(a, now),
     canComment: canComment(a),
+    canUploadImages: canUploadMeetupImages(a),
   };
 }
+
+/**
+ * Photos (ignoring the limits): the organiser, signed-up participants (not the waitlist) and
+ * owner / admins of the meetup's group; never on a cancelled meetup.
+ */
+export const canUploadMeetupImages = (a: MeetupAccess): boolean =>
+  a.visible && a.status !== 'cancelled' && (a.canManage || a.myStatus === 'signed_up');
 
 /** Comments are for the people in the meetup: organiser, participants and group members. */
 export const canComment = (a: MeetupAccess): boolean =>
@@ -702,7 +711,15 @@ export async function getMeetupDetail(viewer: string, meetupId: string, now: Dat
 export async function getPublicMeetup(idOrSlug: string, byId: boolean): Promise<PublicMeetupDetail | null> {
   const row = await loadDetailRow(`${byId ? 'm.id = $1::uuid' : 'm.slug = $1'} AND ${PUBLIC_MEETUP_SQL}`, idOrSlug);
   if (!row) return null;
-  return { ...toPublicMeetupSummary(row), ...detailExtras(row) };
+  const images = await query<{ image_path_base: string }>(
+    `/* meetup:public-images */ SELECT i.image_path_base FROM meetup_images i
+     LEFT JOIN profiles p ON p.user_id = i.uploaded_by
+     WHERE i.meetup_id = $1 AND (i.uploaded_by IS NULL OR p.is_active)
+     ORDER BY i.created_at, i.id
+     LIMIT $2`,
+    [row.id, IMAGE_LIMITS.meetupPreview]
+  );
+  return { ...toPublicMeetupSummary(row), ...detailExtras(row), images: images.rows.map((r) => r.image_path_base) };
 }
 
 /** Slug syntax (slugifyMeetupTitle + `-` + 8 hex characters of the id). */

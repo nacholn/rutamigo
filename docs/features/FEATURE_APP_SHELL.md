@@ -21,7 +21,7 @@ defects fixed (see the end).
   `/private/meetups`, Groups `/private/groups`, Chat `/private/chat`, Profile `/private/profile`.
   Explore is active only on `/private` itself; the rest also on nested pages. Active links get
   `aria-current="page"`. The same list renders as the desktop header nav from `lg` up.
-- Meetups, Groups, Chat and Notifications are placeholders (`ComingSoon`) until their blocks land.
+- Chat is still a placeholder (`ComingSoon`) until its block lands; Meetups, Groups and Notifications are real pages now.
 
 ### Layout variables (`packages/ui/src/theme.css`)
 

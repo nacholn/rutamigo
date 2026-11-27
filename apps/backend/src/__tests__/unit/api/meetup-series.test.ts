@@ -8,7 +8,7 @@ import { POST as END } from '@/app/api/private/meetup-series/[id]/end/route';
 import { GET as MEETUP_DETAIL, PATCH as MEETUP_PATCH } from '@/app/api/private/meetups/[id]/route';
 import { GET as MEETUP_LIST } from '@/app/api/private/meetups/route';
 import { generateSeriesOccurrences } from '@/lib/meetup-series';
-import { authHeaders, fakeDb, makeRequest, noParams, OTHER_USER_ID, routeParams, THIRD_USER_ID, USER_ID } from '../../helpers';
+import { authHeaders, fakeDb, makeRequest, noParams, notificationInserts, OTHER_USER_ID, routeParams, THIRD_USER_ID, USER_ID } from '../../helpers';
 import {
   baseSeries,
   join,
@@ -38,7 +38,7 @@ let world: SWorld;
 const allCalls = () => [...mockedQuery.mock.calls, ...client.query.mock.calls] as [string, unknown[]][];
 const callsWith = (fragment: string) => allCalls().filter(([sql]) => String(sql).includes(fragment));
 const notifications = () =>
-  callsWith('INSERT INTO notifications').map(([, p]) => ({
+  notificationInserts(allCalls()).map((p) => ({
     userId: p[0],
     type: p[1],
     actorId: p[2],

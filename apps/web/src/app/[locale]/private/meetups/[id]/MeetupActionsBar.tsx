@@ -53,11 +53,14 @@ export function MeetupActionsBar({
   meetup,
   onChanged,
   now,
+  onEditRequest,
 }: {
   meetup: MeetupDetail;
   /** Refetch the detail after any change (permissions and counts move together). */
   onChanged: () => void;
   now?: Date;
+  /** Replaces the Edit link (occurrences of a series ask "only this / this and following"). */
+  onEditRequest?: () => void;
 }) {
   const t = useTranslations('meetups');
   const locale = useLocale();
@@ -93,6 +96,7 @@ export function MeetupActionsBar({
     } else if (action === 'reactivate') setDialog('reactivate');
     else if (action === 'start') void after(actions.start());
     else if (action === 'finish') void after(actions.finish());
+    else if (action === 'edit') onEditRequest?.();
   };
 
   const reasonOk = parseCancellationReason(reason).ok;
@@ -108,7 +112,7 @@ export function MeetupActionsBar({
         {primary === 'none' && manage.length === 0 && guestsLeft === 0 && (
           <p className="mr-auto text-sm font-bold text-muted-foreground">{t(`actions.state.${stateNote(meetup)}`)}</p>
         )}
-        {manage.length > 0 && <ManageMenu actions={manage} href={href} open={menuOpen} setOpen={setMenuOpen} onAction={runManage} busy={actions.busy !== null} />}
+        {manage.length > 0 && <ManageMenu actions={manage} href={href} open={menuOpen} setOpen={setMenuOpen} onAction={runManage} busy={actions.busy !== null} editAsButton={Boolean(onEditRequest)} />}
         {guestsLeft > 0 && (
           <Button variant="outline" className={barButton} onClick={() => { setGuestName(''); setDialog('guest'); }} disabled={actions.busy !== null}>
             <UserPlus aria-hidden="true" />
@@ -259,6 +263,7 @@ function ManageMenu({
   setOpen,
   onAction,
   busy,
+  editAsButton = false,
 }: {
   actions: MeetupManageAction[];
   href: string;
@@ -266,6 +271,7 @@ function ManageMenu({
   setOpen: (open: boolean) => void;
   onAction: (action: MeetupManageAction) => void;
   busy: boolean;
+  editAsButton?: boolean;
 }) {
   const t = useTranslations('meetups.actions');
   const menuId = useId();
@@ -307,7 +313,7 @@ function ManageMenu({
             );
             return (
               <li key={action}>
-                {action === 'edit' || action === 'attendance' ? (
+                {(action === 'edit' && !editAsButton) || action === 'attendance' ? (
                   <Link href={`${href}/${action}`} className={item}>
                     {content}
                   </Link>

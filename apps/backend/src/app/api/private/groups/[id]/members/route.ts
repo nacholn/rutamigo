@@ -64,17 +64,15 @@ export const POST = withAuth(async (request, { params }) => {
         return ok({ groupId, membership: outcome.membership }, 201);
       case 'requested': {
         const { group } = outcome;
-        for (const userId of outcome.notify) {
-          await notify({
-            userId,
-            type: 'group_join_request',
-            actorId: viewer,
-            relatedType: 'group',
-            relatedId: group.id,
-            actionUrl: `/private/groups/${group.slug}?tab=requests`,
-            data: { groupId: group.id, groupSlug: group.slug, groupName: group.name },
-          });
-        }
+        await notify({
+          userIds: outcome.notify,
+          type: 'group_join_request',
+          actorId: viewer,
+          relatedType: 'group',
+          relatedId: group.id,
+          actionUrl: `/private/groups/${group.slug}?tab=requests`,
+          data: { groupId: group.id, groupSlug: group.slug, groupName: group.name },
+        });
         return ok({ groupId, membership: outcome.membership }, 201);
       }
     }

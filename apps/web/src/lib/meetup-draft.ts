@@ -24,7 +24,9 @@ import { addDaysToKey, dayKeyOf, timeKeyOf, todayKey } from './meetups';
  * that becomes the API body, and per-step validation with the shared `parseMeetupPayload`.
  */
 
-export type DraftMunicipality = Pick<Municipality, 'id' | 'name' | 'provinceName'>;
+/** The town (its centroid, when known, centres the map picker). */
+export type DraftMunicipality = Pick<Municipality, 'id' | 'name' | 'provinceName'> &
+  Partial<Pick<Municipality, 'latitude' | 'longitude'>>;
 
 /** The group a meetup is created in, as much as the form needs. */
 export interface MeetupDraftGroup {
@@ -34,6 +36,8 @@ export interface MeetupDraftGroup {
   sports: SportSlug[];
   visibility: Visibility;
   maxMeetupParticipants: number;
+  /** The viewer is an active owner / admin (may create a recurring series). */
+  canManage?: boolean;
 }
 
 export interface MeetupDraft {
@@ -391,7 +395,13 @@ export function detailToDraft(meetup: MeetupDetail): MeetupDraft {
     date: dayKeyOf(meetup.startsAt, meetup.timezone),
     time: timeKeyOf(meetup.startsAt, meetup.timezone),
     timezone: meetup.timezone,
-    municipality: { id: meetup.municipality.id, name: meetup.municipality.name, provinceName: meetup.municipality.provinceName },
+    municipality: {
+      id: meetup.municipality.id,
+      name: meetup.municipality.name,
+      provinceName: meetup.municipality.provinceName,
+      latitude: meetup.municipality.latitude,
+      longitude: meetup.municipality.longitude,
+    },
     title: meetup.title,
     description: meetup.description ?? '',
     meetingPointName: meetup.meetingPointName ?? '',

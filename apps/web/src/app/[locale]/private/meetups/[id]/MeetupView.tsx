@@ -1,12 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Compass, ExternalLink, Pencil, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupDetail } from '@rutamigo/config';
 import { CapacityMeter, MyStatusChip } from '@/components/meetups/MeetupBadges';
 import { MeetupComments } from '@/components/meetups/MeetupComments';
+import { MeetupPhotos } from '@/components/meetups/MeetupPhotos';
+import { MeetupMap } from '@/components/map/MeetupMap';
+import { EditScopeDialog } from '@/components/meetups/EditScopeDialog';
 import { MeetupHero, MeetupMeetingPoint, MeetupStatGrid } from '@/components/meetups/MeetupInfo';
 import { MeetupNotFound, MeetupPageSkeleton, MeetupSection } from '@/components/meetups/MeetupStates';
 import { UserAvatar } from '@/components/people/UserAvatar';
@@ -14,9 +17,11 @@ import { userProfilePath } from '@/components/people/UserListCard';
 import { DetailSubheader, detailSubheaderAction } from '@/components/ui/DetailSubheader';
 import { ListErrorState } from '@/components/ui/ListGrid';
 import { Alert, buttonClass } from '@/components/ui/form';
+import { useRouter } from 'next/navigation';
 import { useMeetupDetail } from '@/hooks/useMeetupDetail';
 import { privateGroupPath } from '@/lib/groups';
 import { browserTimeZone, privateMeetupPath } from '@/lib/meetups';
+import { asksEditScope, seriesPath } from '@/lib/meetup-series';
 import { MeetupActionsBar } from './MeetupActionsBar';
 
 /**
@@ -63,6 +68,11 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
   const timeZone = useMemo(browserTimeZone, []);
   const href = privateMeetupPath(locale, meetup.id);
   const hidden = meetup.counts.signedUp - meetup.participants.length;
+  const mapT = useTranslations('map');
+  const router = useRouter();
+  const askScope = asksEditScope(meetup);
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const seriesHref = meetup.series ? seriesPath(locale, meetup.series.id) : undefined;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -71,15 +81,22 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
         backFallbackHref={`/${locale}/private/meetups`}
         actions={
           meetup.permissions.canEdit ? (
-            <Link href={`${href}/edit`} aria-label={t('actions.edit')} className={detailSubheaderAction}>
-              <Pencil aria-hidden="true" />
-              <span className="hidden md:inline">{t('actions.edit')}</span>
-            </Link>
+            askScope ? (
+              <button type="button" aria-label={t('actions.edit')} className={detailSubheaderAction} onClick={() => setScopeOpen(true)}>
+                <Pencil aria-hidden="true" />
+                <span className="hidden md:inline">{t('actions.edit')}</span>
+              </button>
+            ) : (
+              <Link href={`${href}/edit`} aria-label={t('actions.edit')} className={detailSubheaderAction}>
+                <Pencil aria-hidden="true" />
+                <span className="hidden md:inline">{t('actions.edit')}</span>
+              </Link>
+            )
           ) : undefined
         }
       />
 
-      <MeetupHero meetup={meetup} viewerTimeZone={timeZone}>
+      <MeetupHero meetup={meetup} viewerTimeZone={timeZone} seriesHref={seriesHref}>
         {(meetup.myStatus || meetup.isOrganizer) && (
           <div className="flex flex-wrap items-center gap-2">
             <MyStatusChip status={meetup.myStatus} organiser={meetup.isOrganizer} />
@@ -108,6 +125,13 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
           longitude={meetup.meetingLongitude}
           municipality={meetup.municipality}
         />
+        <div className="mt-4">
+          <MeetupMap
+            point={meetup.meetingLatitude !== null && meetup.meetingLongitude !== null ? { lat: meetup.meetingLatitude, lng: meetup.meetingLongitude } : null}
+            centroid={{ lat: meetup.municipality.latitude, lng: meetup.municipality.longitude }}
+            label={mapT('label', { place: meetup.meetingPointName ?? meetup.municipality.name })}
+          />
+        </div>
         {meetup.route && (
           <p className="mt-3 text-sm">
             {t('detail.route')}: <span className="font-bold">{meetup.route.title}</span>
@@ -135,7 +159,7 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
             {meetup.participants.map((p) => (
               <li key={p.userId}>
                 <Link href={userProfilePath(locale, p.userId)} title={p.name} className="block rounded-full">
-                  <UserAvatar name={p.name} sport={p.primarySport} />
+                  <UserAvatar name={p.name} sport={p.primarySport} pathBase={p.avatarPathBase} />
                   <span className="sr-only">{p.name}</span>
                 </Link>
               </li>
@@ -158,7 +182,7 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
         <MeetupSection title={t('detail.organiser')}>
           {meetup.organizer ? (
             <Link href={userProfilePath(locale, meetup.organizer.userId)} className="flex min-h-11 items-center gap-3 rounded-xl hover:bg-muted">
-              <UserAvatar name={meetup.organizer.name} sport={meetup.organizer.primarySport} />
+              <UserAvatar name={meetup.organizer.name} sport={meetup.organizer.primarySport} pathBase={meetup.organizer.avatarPathBase} />
               <span className="font-bold">{meetup.isOrganizer ? t('detail.you') : meetup.organizer.name}</span>
             </Link>
           ) : (
@@ -202,9 +226,19 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
         </MeetupSection>
       )}
 
+      <MeetupPhotos meetupId={meetup.id} onCoverChange={onChanged} />
+
       <MeetupComments meetupId={meetup.id} canComment={meetup.permissions.canComment} timeZone={timeZone} />
 
-      <MeetupActionsBar meetup={meetup} onChanged={onChanged} now={now} />
+      <MeetupActionsBar meetup={meetup} onChanged={onChanged} now={now} onEditRequest={askScope ? () => setScopeOpen(true) : undefined} />
+
+      {askScope && meetup.series && (
+        <EditScopeDialog
+          open={scopeOpen}
+          onOpenChange={setScopeOpen}
+          onChoose={(scope) => router.push(scope === 'this' ? `${href}/edit` : `${seriesPath(locale, meetup.series!.id)}/edit`)}
+        />
+      )}
     </div>
   );
 }

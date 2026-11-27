@@ -14,6 +14,7 @@ import {
   routeParams,
   summaryRow,
   USER_ID,
+  notificationInserts,
 } from '../../helpers';
 
 vi.mock('@/lib/db', () => ({ query: vi.fn(), withTransaction: vi.fn() }));
@@ -201,7 +202,7 @@ describe('POST /api/private/friend-requests', () => {
 
     expect(callsWith('INSERT INTO friend_requests')[0][1]).toEqual([USER_ID, OTHER_USER_ID]);
     expect(callsWith('pg_advisory_xact_lock')).toHaveLength(1);
-    const [, notification] = callsWith('INSERT INTO notifications')[0];
+    const [notification] = notificationInserts(allCalls());
     expect(notification).toEqual([
       OTHER_USER_ID,
       'friend_request',
@@ -276,7 +277,7 @@ describe('POST /api/private/friend-requests', () => {
     expect(txSqls.some((s) => s.startsWith("UPDATE friend_requests SET status = 'accepted'"))).toBe(true);
     expect(txSqls.some((s) => s.startsWith('INSERT INTO friendships'))).toBe(true);
     expect(callsWith('INSERT INTO friend_requests')).toHaveLength(0);
-    const [, notification] = callsWith('INSERT INTO notifications')[0];
+    const [notification] = notificationInserts(allCalls());
     expect(notification.slice(0, 3)).toEqual([OTHER_USER_ID, 'friend_accepted', USER_ID]);
   });
 
@@ -332,7 +333,7 @@ describe('PATCH /api/private/friend-requests/:requestId', () => {
     expect(update[1]).toEqual([REQUEST_ID, 'accepted']);
     const friendship = client.query.mock.calls.find(([sql]) => String(sql).startsWith('INSERT INTO friendships'))!;
     expect(friendship[1]).toEqual([USER_ID, OTHER_USER_ID]);
-    const [, notification] = callsWith('INSERT INTO notifications')[0];
+    const [notification] = notificationInserts(allCalls());
     expect(notification.slice(0, 5)).toEqual([OTHER_USER_ID, 'friend_accepted', USER_ID, 'friend_request', REQUEST_ID]);
   });
 

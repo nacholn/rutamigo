@@ -22,3 +22,5 @@ Una página `features/FEATURE_<NOMBRE>.md` por funcionalidad, a medida que se im
 - [FEATURE_GROUPS.md](features/FEATURE_GROUPS.md): sugerencias aprobadas por admin, unirse (abierto o con aprobación), roles, traspaso de propiedad, invitaciones y búsqueda por deporte y municipio.
 - [FEATURE_MEETUPS.md](features/FEATURE_MEETUPS.md): citas por deporte, apuntarse idempotente, aforo con lista de espera, invitados, cancelación, pasar lista, comentarios y cierre automático.
 - [FEATURE_MEETUP_SERIES.md](features/FEATURE_MEETUP_SERIES.md): citas fijas (series semanales), generación con horizonte, cambios de hora, editar "solo esta" o "esta y las siguientes", pausar y terminar.
+- [FEATURE_NOTIFICATIONS.md](features/FEATURE_NOTIFICATIONS.md): notificaciones in-app (tipos, agrupado, bloqueos), preferencias por tipo y canal, contrato `pg_notify` para el tiempo real.
+- [FEATURE_IMAGES.md](features/FEATURE_IMAGES.md): subida y procesado de imágenes (WebP en varios tamaños), avatares, fotos de citas, imágenes de grupo y servicio por `/uploads/`.

@@ -210,8 +210,9 @@ meetupSlug, title, startsAt`. Se crean después del commit (`notify`, best effor
 | `meetup_reactivated` | resto de apuntados y en cola | reactivación | ídem | — |
 | `meetup_comment` | organizador y autor del comentario respondido (nunca quien escribe ni bloqueados) | comentario nuevo | `/private/meetups/{id}#comments` | `commentId, reply` |
 
-Por ahora `meetup_participant_joined` es una notificación por cada entrada; agruparlas llegará con
-push/tiempo real (bloque 7). Borrar un comentario borra sus `meetup_comment`.
+`meetup_participant_joined` se agrupa: mientras el organizador no la lea (6 h), las entradas
+nuevas actualizan la misma con `data.count` (ver [FEATURE_NOTIFICATIONS.md](FEATURE_NOTIFICATIONS.md)).
+Borrar un comentario borra sus `meetup_comment`.
 
 ## Código
 
@@ -246,7 +247,7 @@ contra el Postgres local con un test temporal que luego se borró junto con sus 
 - Comentarios sin paginar ni filtrar bloqueos.
 
 ## Pendiente
-
+- Imágenes de la cita: backend hecho (ver [FEATURE_IMAGES.md](FEATURE_IMAGES.md)); galería en la web pendiente.
 - Imágenes de la cita (`meetup_images`, `main_image_path_base`): sin endpoints.
 - Recordatorios (`reminder_*_sent_at`) y el worker que llame a `closeOverdueMeetups`: bloque 6.
 - Editar comentarios (`is_edited` existe, no hay endpoint).

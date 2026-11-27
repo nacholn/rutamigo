@@ -45,11 +45,11 @@ Migración: `1800400000000_social-and-notifications` (ver [DATABASE.md](../archi
    disponible, 404.
 5. **Perfil de otra persona** (`overview`): si yo la bloqueé, perfil mínimo (sin bio, deportes ni
    contadores) con `relationship: 'blocked_by_me'`; si me bloqueó, 404.
-6. **Notificaciones** (`lib/notifications.ts`): `createNotification({ userId, type, actorId,
-   relatedType, relatedId, actionUrl, data })` solo inserta. `notify()` es la versión "best
-   effort" que usan las rutas después del commit: si falla, la acción no falla. Tipos en
+6. **Notificaciones** (`lib/notifications.ts`): `notify({ userId | userIds, type, actorId,
+   relatedType, relatedId, actionUrl, data })` es la única entrada, "best effort" después del
+   commit: si falla, la acción no falla. Filtra actor, bloqueos y preferencias. Tipos en
    `NOTIFICATION_TYPES` de `@rutamigo/config`. `action_url` es una ruta de la web sin locale.
-   Push y tiempo real llegan en el bloque 7.
+   Ver [FEATURE_NOTIFICATIONS.md](FEATURE_NOTIFICATIONS.md).
 
 ## Paginación por cursor
 
@@ -107,7 +107,7 @@ La búsqueda por nombre (`q`, máx. 100 caracteres) no distingue tildes ni mayú
 | `apps/backend/src/lib/blocks.ts` | Bloqueo central |
 | `apps/backend/src/lib/friends.ts` | Solicitudes y amistades (enviar, contestar, cancelar, listar, contar) |
 | `apps/backend/src/lib/users.ts` | `UserSummary`, relación, buscador, perfil público, lista de bloqueados |
-| `apps/backend/src/lib/notifications.ts` | `createNotification`, `notify` |
+| `apps/backend/src/lib/notifications.ts` | `notify` y la bandeja ([FEATURE_NOTIFICATIONS.md](FEATURE_NOTIFICATIONS.md)) |
 | `apps/backend/src/lib/social-api.ts` | Respuestas comunes (`notAvailable`, `invalidCursor`…) |
 | `apps/backend/src/app/api/private/{friend-requests,friends,blocks,users}/…` | Rutas |
 | `apps/backend/src/__tests__/unit/api/friend-requests.test.ts`, `friends-blocks-users.test.ts`, `unit/lib/blocks.test.ts`, `unit/lib/cursor-pagination.test.ts` | Tests |

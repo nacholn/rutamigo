@@ -17,6 +17,7 @@ import {
   routeParams,
   THIRD_USER_ID,
   USER_ID,
+  notificationInserts,
 } from '../../helpers';
 import { GROUP_ID, groupRow, INVITATION_ID, memberRow, newWorld, worldHandler, type World } from '../../group-fakes';
 
@@ -37,7 +38,7 @@ let extra: (sql: string, params: unknown[]) => { rows?: unknown[]; rowCount?: nu
 
 const allCalls = () => [...mockedQuery.mock.calls, ...client.query.mock.calls] as [string, unknown[]][];
 const callsWith = (fragment: string) => allCalls().filter(([sql]) => String(sql).includes(fragment));
-const notifications = () => callsWith('INSERT INTO notifications').map(([, params]) => params);
+const notifications = () => notificationInserts(allCalls());
 
 const req = (url: string, method = 'GET', body?: unknown, auth = true) =>
   makeRequest(url, { method, body, headers: auth ? authHeaders : { 'content-type': 'application/json' } });

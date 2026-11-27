@@ -35,7 +35,10 @@ export type BlockState = 'none' | 'blocked_by_me' | 'blocked_me';
 
 /**
  * Notification types. The database stores only the type and references (actor, related
- * entity, data); the web renders the translated text from the type.
+ * entity, data); the web renders the translated text from the type. Every event has its own
+ * type. Adding one needs: a default + category in notifications.ts, and a new migration that
+ * recreates `notifications_type_check` exporting the full NOTIFICATION_TYPES list (a test
+ * compares the latest such migration with this list).
  */
 export const NOTIFICATION_TYPES = [
   'friend_request',

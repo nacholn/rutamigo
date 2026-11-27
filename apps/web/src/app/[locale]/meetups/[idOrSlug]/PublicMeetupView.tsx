@@ -9,6 +9,9 @@ import { CapacityMeter } from '@/components/meetups/MeetupBadges';
 import { MeetupHero, MeetupMeetingPoint, MeetupStatGrid } from '@/components/meetups/MeetupInfo';
 import { MeetupNotFound, MeetupPageSkeleton, MeetupSection } from '@/components/meetups/MeetupStates';
 import { PublicMeetupCta } from '@/components/meetups/PublicMeetupCta';
+import { PhotoGrid } from '@/components/images/PhotoGrid';
+import { MeetupMap } from '@/components/map/MeetupMap';
+import { useMunicipality } from '@/hooks/useMunicipality';
 import { ListErrorState } from '@/components/ui/ListGrid';
 import { buttonClass } from '@/components/ui/form';
 import { publicApi } from '@/lib/api';
@@ -84,7 +87,9 @@ export function PublicMeetupView({ idOrSlug }: { idOrSlug: string }) {
               longitude={state.meetup.meetingLongitude}
               municipality={state.meetup.municipality}
             />
+            <PublicMeetupMap meetup={state.meetup} />
           </MeetupSection>
+          {state.meetup.images && state.meetup.images.length > 0 && <PublicMeetupPhotos images={state.meetup.images} />}
           <MeetupSection title={t('detail.places')}>
             <CapacityMeter counts={state.meetup.counts} />
           </MeetupSection>
@@ -105,5 +110,30 @@ export function PublicMeetupView({ idOrSlug }: { idOrSlug: string }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The map: the exact point, or the town's centroid (looked up through /api/public/municipalities). */
+function PublicMeetupMap({ meetup }: { meetup: PublicMeetupDetail }) {
+  const mapT = useTranslations('map');
+  const point =
+    meetup.meetingLatitude !== null && meetup.meetingLongitude !== null ? { lat: meetup.meetingLatitude, lng: meetup.meetingLongitude } : null;
+  const [town] = useMunicipality(point ? '' : meetup.municipality.id);
+  const centroid = point ?? (town ? { lat: town.latitude, lng: town.longitude } : null);
+  if (!centroid) return null;
+  return (
+    <div className="mt-4">
+      <MeetupMap point={point} centroid={centroid} label={mapT('label', { place: meetup.meetingPointName ?? meetup.municipality.name })} />
+    </div>
+  );
+}
+
+/** First IMAGE_LIMITS.meetupPreview photos, read-only. */
+function PublicMeetupPhotos({ images }: { images: string[] }) {
+  const t = useTranslations('images.gallery');
+  return (
+    <MeetupSection title={t('titleCount', { count: images.length })}>
+      <PhotoGrid images={images} label={t('label')} />
+    </MeetupSection>
   );
 }

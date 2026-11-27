@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { PublicGroupDetail } from '@rutamigo/config';
-import { GroupAbout, GroupHero } from '@/components/groups/GroupHero';
+import { GroupAbout, GroupGallery, GroupHero } from '@/components/groups/GroupHero';
 import { GroupNotFound, GroupPageSkeleton } from '@/components/groups/GroupStates';
 import { PublicJoinCta } from '@/components/groups/PublicJoinCta';
 import { ListErrorState } from '@/components/ui/ListGrid';
@@ -67,6 +67,7 @@ export function PublicGroupView({ slug }: { slug: string }) {
         <>
           <GroupHero group={{ ...state.group, memberCount: state.group.counts.members }} />
           <GroupAbout group={state.group} />
+          <GroupGallery images={state.group.images} />
           <PublicJoinCta slug={state.group.slug} groupName={state.group.name} />
         </>
       )}

@@ -12,8 +12,12 @@ const nextConfig = {
     if (!apiUrl) return [];
     return [
       { source: '/api/webadmin/:path*', destination: `${apiUrl}/api/webadmin/:path*` },
-      // Uploaded images (provider logos and photos, for moderation): same as the web.
-      { source: '/uploads/:path*', destination: `${apiUrl}/:path*` },
+      // Uploaded images (group main images and galleries, avatars, meetup photos), development
+      // only: same as the web. In PRE/PRO Traefik routes /uploads/* of the admin host to the
+      // ra-static-files nginx (docs/deployment/STATIC_FILES.md).
+      ...(process.env.NODE_ENV !== 'production'
+        ? [{ source: '/uploads/:path*', destination: `${apiUrl}/:path*` }]
+        : []),
     ];
   },
   async headers() {

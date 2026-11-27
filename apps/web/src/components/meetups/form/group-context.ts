@@ -1,4 +1,4 @@
-import type { GroupOverview } from '@rutamigo/config';
+import { isGroupManager, type GroupOverview } from '@rutamigo/config';
 import { privateApi } from '@/lib/api';
 import type { MeetupDraftGroup } from '@/lib/meetup-draft';
 
@@ -15,5 +15,6 @@ export async function loadMeetupGroup(idOrSlug: string): Promise<MeetupDraftGrou
     sports,
     visibility: g.visibility,
     maxMeetupParticipants: g.maxMeetupParticipants,
+    canManage: isGroupManager(g.membership?.role ?? null),
   };
 }

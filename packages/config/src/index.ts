@@ -10,3 +10,5 @@ export * from './municipalities';
 export * from './profile';
 export * from './social';
 export * from './groups';
+export * from './notifications';
+export * from './images';

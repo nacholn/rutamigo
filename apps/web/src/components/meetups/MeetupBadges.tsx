@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { Ban, CheckCircle2, CircleDot, Clock3, Flag, Hourglass, Repeat, Star, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { MeetupCounts, MeetupStatus, ParticipantStatus } from '@rutamigo/config';
@@ -134,14 +135,22 @@ export function CapacityMeter({ counts, size = 'md' }: { counts: MeetupCounts; s
   );
 }
 
-/** "Recurring" when the meetup is an occurrence of a series (the series UI comes later). */
-export function RecurringChip({ series }: { series?: { id: string } | null }) {
+/** "Recurring" when the meetup is an occurrence of a series; a link to the series with `href`. */
+export function RecurringChip({ series, href }: { series?: { id: string } | null; href?: string }) {
   const t = useTranslations('meetups.card');
   if (!series) return null;
-  return (
-    <span className={cn(pill, 'bg-secondary-soft text-secondary')}>
+  const content = (
+    <>
       <Repeat aria-hidden="true" />
       {t('recurring')}
-    </span>
+    </>
   );
+  if (href) {
+    return (
+      <Link href={href} className={cn(pill, 'min-h-8 bg-secondary-soft text-secondary underline-offset-2 hover:underline')}>
+        {content}
+      </Link>
+    );
+  }
+  return <span className={cn(pill, 'bg-secondary-soft text-secondary')}>{content}</span>;
 }

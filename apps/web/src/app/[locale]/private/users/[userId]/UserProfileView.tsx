@@ -199,7 +199,7 @@ function ReadyProfile({
         className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6"
       >
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
-          <UserAvatar name={name} sport={overview.primarySport} size="lg" />
+          <UserAvatar name={name} sport={overview.primarySport} pathBase={overview.avatarPathBase} size="lg" />
           <div className="min-w-0 space-y-1.5">
             <h1 id="user-profile-name" className="break-words text-3xl font-black sm:text-4xl">
               {name}

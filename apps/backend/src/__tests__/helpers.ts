@@ -79,3 +79,13 @@ export const summaryRow = (userId: string, name: string, overrides: Record<strin
   primary_sport: 'trail',
   ...overrides,
 });
+
+/**
+ * Recipients of notify()'s bulk INSERTs, one positional row per recipient as the old one-row
+ * INSERT took them: [userId, type, actorId, relatedType, relatedId, actionUrl, dataJson].
+ */
+export function notificationInserts(calls: [string, unknown[]][]): unknown[][] {
+  return calls
+    .filter(([sql]) => String(sql).includes('INSERT INTO notifications'))
+    .flatMap(([, params]) => (params[0] as string[]).map((userId) => [userId, ...params.slice(1, 7)]));
+}

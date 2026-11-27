@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import type { AdminGroup, AdminGroupStatus, GroupPayload, PaginatedData } from '@rutamigo/config';
+import { imageUrl, type AdminGroup, type AdminGroupStatus, type GroupPayload, type PaginatedData } from '@rutamigo/config';
 import { ConfirmDialog, SportBadge, toast } from '@rutamigo/ui';
 import { adminApi } from '@/lib/api';
 import {
@@ -18,13 +18,19 @@ import {
   type GroupFormError,
 } from '@/lib/groups';
 import { GroupForm } from '@/components/GroupForm';
+import { GroupImagesPanel } from '@/components/GroupImagesPanel';
 import { GroupMembersPanel } from '@/components/GroupMembersPanel';
 import { UserPicker, type UserOption } from '@/components/SearchSelect';
 import { Button, Field, PageTitle, Panel, Pill, TextInput, inputClass } from '@/components/ui';
 
-type View = { kind: 'create' } | { kind: 'edit'; group: AdminGroup } | { kind: 'members'; group: AdminGroup } | null;
+type View =
+  | { kind: 'create' }
+  | { kind: 'edit'; group: AdminGroup }
+  | { kind: 'members'; group: AdminGroup }
+  | { kind: 'images'; group: AdminGroup }
+  | null;
 
-/** Groups: search, create (with owner), edit, deactivate / reactivate and manage roles. */
+/** Groups: search, create (with owner), edit, deactivate / reactivate, manage roles and images. */
 export default function GroupsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<AdminGroupStatus>('all');
@@ -60,7 +66,7 @@ export default function GroupsPage() {
   }, []);
 
   /** Refreshes the open group (owner / member count) after a change. */
-  const refreshView = async (id: string, kind: 'edit' | 'members') => {
+  const refreshView = async (id: string, kind: 'edit' | 'members' | 'images') => {
     const res = await adminApi<AdminGroup>(`/api/webadmin/groups/${id}`);
     if (res.ok) setView((v) => (v && v.kind === kind && v.group.id === id ? { kind, group: res.data } : v));
   };
@@ -104,6 +110,7 @@ export default function GroupsPage() {
           key={view.group.id + view.group.updatedAt}
           group={view.group}
           onClose={() => setView(null)}
+          onImages={() => setView({ kind: 'images', group: view.group })}
           onSaved={(group) => {
             setView({ kind: 'edit', group });
             void load();
@@ -117,6 +124,17 @@ export default function GroupsPage() {
           onClose={() => setView(null)}
           onChanged={() => {
             void refreshView(view.group.id, 'members');
+            void load();
+          }}
+        />
+      )}
+      {view?.kind === 'images' && (
+        <GroupImagesPanel
+          key={view.group.id}
+          group={view.group}
+          onClose={() => setView(null)}
+          onChanged={() => {
+            void refreshView(view.group.id, 'images');
             void load();
           }}
         />
@@ -169,7 +187,7 @@ export default function GroupsPage() {
 
         {page && page.items.length > 0 && (
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[56rem] text-left text-sm">
+            <table className="w-full min-w-[62rem] text-left text-sm">
               <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="py-2">Grupo</th>
@@ -186,8 +204,23 @@ export default function GroupsPage() {
                 {page.items.map((g) => (
                   <tr key={g.id} className="border-t border-border align-top">
                     <td className="py-3">
-                      <p className="font-semibold">{g.name}</p>
-                      <p className="font-mono text-xs text-muted-foreground">{g.slug}</p>
+                      <div className="flex items-start gap-3">
+                        {g.mainImagePathBase ? (
+                          /* eslint-disable-next-line @next/next/no-img-element -- pre-resized upload */
+                          <img
+                            src={imageUrl(g.mainImagePathBase, 'thumb')}
+                            alt=""
+                            loading="lazy"
+                            className="size-10 shrink-0 rounded-lg bg-muted object-cover"
+                          />
+                        ) : (
+                          <span aria-hidden="true" className="size-10 shrink-0 rounded-lg bg-muted" />
+                        )}
+                        <div>
+                          <p className="font-semibold">{g.name}</p>
+                          <p className="font-mono text-xs text-muted-foreground">{g.slug}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3">
                       <div className="flex flex-wrap gap-1">
@@ -237,6 +270,13 @@ export default function GroupsPage() {
                           onClick={() => setView({ kind: 'members', group: g })}
                         >
                           Miembros
+                        </Button>
+                        <Button
+                          variant="outline"
+                          aria-label={`Imágenes de ${g.name}`}
+                          onClick={() => setView({ kind: 'images', group: g })}
+                        >
+                          Imágenes
                         </Button>
                         <Button variant={g.isActive ? 'ghost' : 'primary'} onClick={() => setToggleTarget(g)}>
                           {g.isActive ? 'Desactivar' : 'Reactivar'}
@@ -328,10 +368,12 @@ function CreateGroupPanel({ onClose, onCreated }: { onClose: () => void; onCreat
 function EditGroupPanel({
   group,
   onClose,
+  onImages,
   onSaved,
 }: {
   group: AdminGroup;
   onClose: () => void;
+  onImages: () => void;
   onSaved: (group: AdminGroup) => void;
 }) {
   const save = async (payload: GroupPayload): Promise<GroupFormError | null> => {
@@ -353,6 +395,9 @@ function EditGroupPanel({
             {!group.isActive && ' · inactivo'}
           </p>
         </div>
+        <Button variant="outline" onClick={onImages}>
+          Imágenes
+        </Button>
       </div>
       <GroupForm
         initial={groupToForm(group)}

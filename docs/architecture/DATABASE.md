@@ -14,6 +14,8 @@ Supabase: `profiles.user_id` es `auth.users.id`, y casi todas las FK de personas
 | `1800500000000_groups-membership` | `groups.show_join_confirmation` / `member_count` / `is_active`; `group_members.requested_at` / `approved_by`, un solo owner por grupo e índices; `group_suggestions`, `group_invitations` |
 | `1800600000000_meetups-participation` | `meetup_participants.status` (`signed_up \| waitlisted`) + `waitlisted_at` (lista de espera); índices de la cola, de contadores por estado, keyset `meetups (starts_at, id)` y `meetup_comments (meetup_id, created_at, id)` |
 | `1800700000000_meetup-series` | `meetup_series` (plantilla + regla semanal de las citas fijas); `meetups.series_id` / `series_occurrence_date` / `series_detached` con UNIQUE `(series_id, series_occurrence_date)` |
+| `1800800000000_notifications` | CHECK `notifications_type_check` (lista de `NOTIFICATION_TYPES` exportada por la migración), CHECK `is_read = (read_at IS NOT NULL)`, índices keyset `(user_id, created_at DESC, id DESC)` y parcial de no leídas (sustituyen `(user_id, is_read, created_at DESC)`) |
+| `1800900000000_images` | Índices `meetup_images (meetup_id, created_at, id)` (keyset) y `(meetup_id, uploaded_by)` (límite por persona); `image_path_base` UNIQUE en `meetup_images` y `group_images` (ver [FEATURE_IMAGES.md](../features/FEATURE_IMAGES.md)) |
 
 Una migración ya aplicada **nunca se edita**: los cambios van en una migración nueva.
 
@@ -116,7 +118,8 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   (`pending | accepted | declined | cancelled`; `pending` ⇔ `responded_at IS NULL`). Una pendiente
   por `(group_id, invitee_id)` (índice único parcial) e índices keyset de pendientes por invitado
   y por grupo.
-- **group_images**, **group_routes**.
+- **group_images** (galería: `image_path_base` único, `uploaded_by`, `display_order`; máx.
+  `IMAGE_LIMITS.groupGalleryMax`, solo desde el panel), **group_routes**.
 
   Ver [FEATURE_GROUPS.md](../features/FEATURE_GROUPS.md).
 
@@ -154,7 +157,10 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   libera una plaza, con la fila de la cita bloqueada. Índices `(meetup_id, status)` y parcial
   `(meetup_id, waitlisted_at, user_id) WHERE status = 'waitlisted'`.
 - **meetup_guests**: acompañantes sin cuenta; cuentan para el aforo.
-- **meetup_images**, **meetup_comments** (con `reply_to_id`; índice keyset
+- **meetup_images** (`image_path_base` único, `uploaded_by`, `display_order`, `created_at`;
+  keyset `(meetup_id, created_at, id)` desde `1800900000000`; la primera foto pasa a
+  `meetups.main_image_path_base` si estaba vacía. Ver [FEATURE_IMAGES.md](../features/FEATURE_IMAGES.md)),
+  **meetup_comments** (con `reply_to_id`; índice keyset
   `(meetup_id, created_at, id)`).
 - **meetup_series** (`1800700000000`, citas fijas): `group_id` (NOT NULL, CASCADE), `created_by`
   (organizador de las ocurrencias); plantilla con las mismas columnas y CHECKs que `meetups`
@@ -173,10 +179,13 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md).
 
 ### Sistema
-- **notifications**: `type` libre (sin CHECK, así un tipo nuevo no necesita migración), `actor_id`,
-  `related_type` / `related_id` (indexados), `action_url`, `data jsonb` (objeto) y estado de
-  lectura. Desde `1800400000000` solo se guardan el tipo y las referencias: `title` y `message`
-  son opcionales y la web pinta el texto traducido a partir del tipo.
+- **notifications**: `type`, `actor_id`, `related_type` / `related_id` (indexados), `action_url`,
+  `data jsonb` (objeto) y estado de lectura. Desde `1800400000000` solo se guardan el tipo y las
+  referencias: `title` y `message` son opcionales y la web pinta el texto traducido a partir del
+  tipo. Desde `1800800000000`: `type` con CHECK contra `NOTIFICATION_TYPES` (un tipo nuevo
+  necesita una migración que recree el CHECK; un test compara la lista), `is_read` ⇔ `read_at`,
+  índices `(user_id, created_at DESC, id DESC)` y el mismo parcial `WHERE NOT is_read`. Ver
+  [FEATURE_NOTIFICATIONS.md](../features/FEATURE_NOTIFICATIONS.md).
 - **push_subscriptions**: `platform` (`web | android | ios`). `endpoint` guarda el endpoint de
   Web Push o el token nativo; las claves `p256dh` y `auth` son obligatorias solo en web.
 

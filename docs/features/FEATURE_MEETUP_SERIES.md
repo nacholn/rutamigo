@@ -188,3 +188,29 @@ vez contra el Postgres local con un test temporal que luego se borró junto con 
 - Traspasar la organización de una serie si su creador deja el grupo (hoy deja de generar).
 - Reactivar una ocurrencia cancelada no la sincroniza con la plantilla actual.
 - Otras frecuencias (mensual, "el primer sábado").
+
+## Web
+
+- **Crear**: en el paso 1 del asistente, "Repetir cada semana" solo aparece si el grupo elegido
+  lo administras (owner/admin, de su overview: `MeetupDraftGroup.canManage`). Días (chips ISO
+  1–7 con nombres cortos de `Intl`), cada 1–4 semanas y fin opcional; el horizonte, el de por
+  defecto. Al crear con la repetición activa se envía `POST /meetup-series` con la plantilla
+  (el payload de la cita sin `startsAt`/`timezone`/`groupId`) y `recurrence` (`localTime` y
+  `startsOn` de la fecha y hora elegidas, `timezone` del navegador), validado antes con
+  `parseSeriesPayload`; los errores `{ field, code }` vuelven a su paso (días, frecuencia y fin
+  junto a la repetición; `startsOn`/`localTime` en la fecha). Después, a la página de la serie.
+- **`/private/meetup-series/[id]`** (`SeriesView`): regla en texto (`ruleSummary`: "cada martes y
+  jueves a las 19:30 · cada 2 semanas · hasta el 30 jun", con `Intl`), pausada, próximas
+  ocurrencias como `MeetupCard` y, según `permissions`, Editar, Pausar/Reanudar y Terminar (con
+  fecha) tras confirmación, con un aviso con el resultado.
+- **`/private/meetup-series/[id]/edit`** (`EditSeriesForm`): los pasos del asistente para la
+  plantilla + la repetición; `PATCH { scope: 'future', template?, recurrence? }` solo con lo que
+  cambió (`seriesPatch`), tras un diálogo que explica que las ocupadas se actualizan y se avisa;
+  el aviso final resume `applied`.
+- **`/private/groups/[slug]/series`**: lista (`GET /meetup-series?groupId=`), "Pausada" para los
+  managers, enlace desde la página del grupo para miembros.
+- **Ocurrencia**: el chip "Cita fija" enlaza a la serie; para los managers, Editar pregunta
+  "Solo esta cita" (`/meetups/:id/edit`) o "Esta y las siguientes" (edición de la serie). Los
+  motivos `series_changed` / `series_ended` se traducen (`series.cancelReason.*`).
+- Código: `apps/web/src/lib/meetup-series.ts`, `components/meetups/form/SeriesRepeatFields.tsx`,
+  `components/meetups/EditScopeDialog.tsx`. Tests: `apps/web/src/__tests__/series.test.tsx`.

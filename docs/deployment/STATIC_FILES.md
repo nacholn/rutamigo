@@ -13,13 +13,17 @@ nginx de solo lectura, `rutamigo-static-files`. Es el mismo patrón que usan Bic
 
 ```
 navegador ─► Traefik (prioridad 100, PathPrefix /uploads/) ─► ra-static-files (nginx, :ro)
-             └─ si no casa (dev) ─► rewrite de Next /uploads/:path* ─► backend /:path*
+   (dev, sin Traefik) web / panel ─► rewrite de Next /uploads/:path* ─► backend /:path*
 ```
 
-- **PRE/PRO**: Traefik manda `/uploads/*` de los hosts de la web y de la API directamente al
-  nginx. Next.js no interviene.
-- **Desarrollo**: el rewrite de `apps/web/next.config.js` reenvía `/uploads/*` al backend, que
-  sirve `public/images` y `public/files`.
+- **PRE/PRO**: Traefik manda `/uploads/*` de los hosts de la web, del panel
+  (`admin${SUBDOMAIN_SUFFIX}.${DOMAIN}`) y de la API directamente al nginx (router
+  `ra-static-files`, mismas reglas `Host` que `ra-web`, `ra-webadmin` y `ra-backend`). Next.js no
+  interviene y **no hay rewrite de respaldo**: en producción el rewrite no existe.
+- **Desarrollo**: los rewrites de `apps/web/next.config.js` y `apps/webadmin/next.config.js`
+  (solo con `NODE_ENV !== 'production'`) reenvían `/uploads/*` al backend, que sirve
+  `public/images` y `public/files` (cabeceras de `apps/backend/next.config.js` iguales a las de
+  nginx: `nosniff`, y `attachment` + CSP `sandbox` en `/files`).
 
 ## Volúmenes
 
@@ -32,13 +36,21 @@ El backend corre con UID 1001 y escribe en esas carpetas. El nginx las monta en 
 
 ## Reglas de nginx (`nginx/static-files.conf`)
 
-- **Imágenes**: caché de un año, `immutable`. Los nombres son únicos por contenido.
+- **Imágenes**: solo `.webp` (cualquier otra cosa, 403), caché de un año `immutable` y
+  `nosniff`. Los nombres son **aleatorios** y nunca se reutilizan (sustituir una imagen crea un
+  nombre nuevo), así que el contenido de una URL no cambia nunca.
 - **Archivos**: solo `.gpx`, servidos como descarga (`Content-Disposition: attachment`), con
   `noindex`, `nosniff` y una CSP `sandbox`. Cualquier otra extensión devuelve 403 y nunca se
   listan directorios.
 - `/health` responde `OK` para el healthcheck de Docker.
 
-## Pendiente
+## Subidas
 
-Las subidas (validación, conversión a WebP con sharp y ruta en la base de datos) llegan con las
-funcionalidades de rutas y citas. La infraestructura ya está lista.
+Implementadas: validación con sharp, conversión a WebP en los tamaños de cada carpeta y path
+base en la base de datos. Endpoints, tamaños, límites y helpers de URL en
+[FEATURE_IMAGES.md](../features/FEATURE_IMAGES.md). Los GPX (`local-files.ts`, `saveRouteGpx`)
+quedan listos para el endpoint de rutas.
+
+`apps/web/public/uploads` no debe existir: en PRE/PRO Traefik nunca lo serviría. Un test del
+backend lo comprueba, junto con que `public/images` y `public/files` del backend estén en
+`.gitignore` (con `.gitkeep`) y en `.dockerignore`.

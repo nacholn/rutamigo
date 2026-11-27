@@ -10,6 +10,7 @@ import {
   Compass,
   LogOut,
   MessageCircle,
+  Repeat,
   Settings,
   UserPlus,
   X,
@@ -17,7 +18,9 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { isGroupManager, type GroupOverview } from '@rutamigo/config';
 import { ConfirmDialog } from '@rutamigo/ui';
-import { GroupAbout, GroupHero } from '@/components/groups/GroupHero';
+import { GroupAbout, GroupGallery, GroupHero } from '@/components/groups/GroupHero';
+import { GroupMainImageEditor } from '@/components/groups/GroupMainImageEditor';
+import { groupSeriesPath } from '@/lib/meetup-series';
 import { GroupNotFound, GroupPageSkeleton, GroupSection } from '@/components/groups/GroupStates';
 import { GroupMeetupsSection } from '@/components/meetups/GroupMeetupsSection';
 import { JoinConfirmDialog } from '@/components/groups/JoinConfirmDialog';
@@ -106,6 +109,7 @@ function ReadyGroup({
   onGone: () => void;
 }) {
   const t = useTranslations('groups');
+  const seriesT = useTranslations('series');
   const locale = useLocale();
   const actions = useGroupMembership(overview.id);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -195,6 +199,31 @@ function ReadyGroup({
       <MembersCard overview={overview} membersHref={membersHref} manager={manager} />
 
       <GroupMeetupsSection groupId={overview.id} groupSlug={overview.slug} isMember={primary === 'member'} />
+
+      {role && (
+        <Link
+          href={groupSeriesPath(locale, overview.slug)}
+          className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 font-bold shadow-card transition-colors hover:bg-muted"
+        >
+          <Repeat className="size-5 shrink-0 text-secondary" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block">{seriesT('groupLink')}</span>
+            <span className="block truncate text-sm font-normal text-muted-foreground">{seriesT('groupLinkHint')}</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      )}
+
+      <GroupGallery images={overview.images} />
+
+      {manager && (
+        <GroupMainImageEditor
+          groupId={overview.id}
+          groupName={overview.name}
+          pathBase={overview.mainImagePathBase}
+          onChange={(mainImagePathBase) => onUpdate((o) => ({ ...o, mainImagePathBase }))}
+        />
+      )}
 
       {role && (
         <div className="space-y-3 border-t border-border pt-6">
@@ -357,7 +386,7 @@ function MembersCard({
                 title={member.name}
                 className="block rounded-full"
               >
-                <UserAvatar name={member.name} sport={member.primarySport} />
+                <UserAvatar name={member.name} sport={member.primarySport} pathBase={member.avatarPathBase} />
                 <span className="sr-only">{member.name}</span>
               </Link>
             </li>

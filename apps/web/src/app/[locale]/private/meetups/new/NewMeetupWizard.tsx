@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarPlus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { GroupSummary, MeetupDetail } from '@rutamigo/config';
+import type { GroupSummary, MeetupDetail, MeetupSeriesDetail } from '@rutamigo/config';
 import { ConfirmDialog, cn, toast } from '@rutamigo/ui';
 import { MeetupBasicsStep } from '@/components/meetups/form/MeetupBasicsStep';
 import { MeetupDetailsStep } from '@/components/meetups/form/MeetupDetailsStep';
 import { MeetupPlanStep } from '@/components/meetups/form/MeetupPlanStep';
 import { MeetupSummaryStep } from '@/components/meetups/form/MeetupSummaryStep';
 import { loadMeetupGroup } from '@/components/meetups/form/group-context';
+import { SeriesRepeatFields } from '@/components/meetups/form/SeriesRepeatFields';
 import { useFieldErrors } from '@/components/meetups/form/shared';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
@@ -32,6 +33,20 @@ import {
   type MeetupFormError,
 } from '@/lib/meetup-draft';
 import { browserTimeZone, meetupErrorKey, privateMeetupPath } from '@/lib/meetups';
+import {
+  canRepeat,
+  defaultRepeat,
+  ruleSummary,
+  seriesBody,
+  seriesErrorFromApi,
+  seriesErrorKey,
+  seriesPath,
+  seriesStepOfField,
+  splitSeriesError,
+  validateSeriesBody,
+  type RepeatDraft,
+  type SeriesFormError,
+} from '@/lib/meetup-series';
 
 const ID = 'new-meetup';
 const MINE = { mine: true };
@@ -58,7 +73,9 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
     return emptyMeetupDraft({
       timeZone,
       sport: primary,
-      municipality: town ? { id: town.id, name: town.name, provinceName: town.provinceName } : null,
+      municipality: town
+        ? { id: town.id, name: town.name, provinceName: town.provinceName, latitude: town.latitude, longitude: town.longitude }
+        : null,
       now,
     });
   }, [profile, timeZone, now]);
@@ -73,6 +90,10 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
+  const [createdSeriesId, setCreatedSeriesId] = useState<string | null>(null);
+  const [repeat, setRepeat] = useState<RepeatDraft>(() => defaultRepeat(''));
+  const [repeatError, setRepeatError] = useState<SeriesFormError | null>(null);
+  const seriesT = useTranslations('series');
   const preselected = useRef<MeetupDraftGroup | null>(null);
   const error = useFieldErrors(errors);
 
@@ -99,6 +120,19 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
   useEffect(() => {
     if (createdId) router.replace(privateMeetupPath(locale, createdId));
   }, [createdId, router, locale]);
+  useEffect(() => {
+    if (createdSeriesId) router.replace(seriesPath(locale, createdSeriesId));
+  }, [createdSeriesId, router, locale]);
+
+  // Repeating needs a group the viewer manages.
+  const repeatAllowed = canRepeat(draft.group);
+  const repeating = repeatAllowed && repeat.enabled;
+  const changeRepeat = (next: RepeatDraft) => {
+    // Turning it on starts on the meetup's weekday.
+    if (next.enabled && !repeat.enabled && next.weekdays.length === 0) next = { ...next, weekdays: defaultRepeat(draft.date).weekdays };
+    setRepeat(next);
+    setRepeatError(null);
+  };
 
   const set = (patch: Partial<MeetupDraft>) => {
     state.set(patch);
@@ -125,11 +159,40 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
     if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 });
   };
 
+  const showSeriesError = (error: SeriesFormError) => {
+    const { repeat: onRepeat, form } = splitSeriesError(error);
+    setRepeatError(onRepeat ?? null);
+    setErrors(form ? [form] : []);
+    goTo(seriesStepOfField(form?.field ?? error.field));
+    if (form) focusFirst([form]);
+    else setTimeout(() => document.getElementById(`${ID}-${error.field}`)?.focus(), 0);
+  };
+
   const next = () => {
     const found = validateMeetupDraft(draft, step, { now });
     setErrors(found);
     if (found.length) return focusFirst(found);
+    if (step === 0 && repeating && repeat.weekdays.length === 0) {
+      return showSeriesError({ field: 'weekdays', code: 'required' });
+    }
     goTo(step + 1);
+  };
+
+  const submitSeries = async (payload: NonNullable<ReturnType<typeof draftPayload>>) => {
+    const body = seriesBody(draft, repeat, payload);
+    const invalid = validateSeriesBody(body, now);
+    if (invalid) return showSeriesError(invalid);
+    setSaving(true);
+    const res = await privateApi<MeetupSeriesDetail>('/api/private/meetup-series', { method: 'POST', json: body });
+    setSaving(false);
+    if (!res.ok) {
+      const fieldError = res.status === 400 ? seriesErrorFromApi(res.details) : null;
+      if (fieldError) return showSeriesError(fieldError);
+      return void toast.error(seriesT(`errors.${seriesErrorKey(res)}`));
+    }
+    toast.success(seriesT('created'));
+    state.finish();
+    setCreatedSeriesId(res.data.id);
   };
 
   const submit = async () => {
@@ -141,6 +204,7 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
     }
     const payload = draftPayload(draft, { now });
     if (!payload) return;
+    if (repeating) return submitSeries(payload);
     setSaving(true);
     const res = await privateApi<MeetupDetail>('/api/private/meetups', { method: 'POST', json: payload });
     setSaving(false);
@@ -190,13 +254,38 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
         {state.restored && <Alert tone="info">{t('wizard.restored')}</Alert>}
         {groupMissing && <Alert>{t('wizard.groupMissing')}</Alert>}
         {stepName === 'basics' && (
-          <MeetupBasicsStep {...props} groups={groups} groupsLoading={loadingGroup} onGroupChange={(id) => void changeGroup(id)} />
+          <>
+            <MeetupBasicsStep {...props} groups={groups} groupsLoading={loadingGroup} onGroupChange={(id) => void changeGroup(id)} />
+            {repeatAllowed && (
+              <SeriesRepeatFields
+                repeat={repeat}
+                onChange={changeRepeat}
+                time={draft.time}
+                timezone={draft.timezone}
+                minDate={draft.date || undefined}
+                error={repeatError}
+                idPrefix={ID}
+              />
+            )}
+          </>
         )}
         {stepName === 'details' && <MeetupDetailsStep {...props} />}
         {stepName === 'plan' && <MeetupPlanStep {...props} />}
         {stepName === 'summary' && (
           <>
             <MeetupSummaryStep draft={draft} onEditStep={goTo} />
+            {repeating && repeat.weekdays.length > 0 && (
+              <Alert tone="info">
+                {seriesT('summaryNote', {
+                  rule: ruleSummary(
+                    { weekdays: repeat.weekdays, intervalWeeks: repeat.intervalWeeks, localTime: draft.time, endsOn: repeat.endsOn || null },
+                    locale,
+                    (k, v) => seriesT(k, v)
+                  ),
+                })}
+              </Alert>
+            )}
+            {repeatError && <Alert>{t('wizard.fixErrors')}</Alert>}
             {errors.length > 0 && <Alert>{t('wizard.fixErrors')}</Alert>}
           </>
         )}
@@ -212,7 +301,7 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
         {stepName === 'summary' ? (
           <Button variant="sun" onClick={() => void submit()} loading={saving}>
             <CalendarPlus aria-hidden="true" />
-            {t('wizard.create')}
+            {repeating ? seriesT('createSeries') : t('wizard.create')}
           </Button>
         ) : (
           <Button variant="sun" onClick={next} disabled={loadingGroup}>

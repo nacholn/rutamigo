@@ -90,7 +90,7 @@ export function MeetupComments({ meetupId, canComment, timeZone }: { meetupId: s
             return (
               <li key={comment.id} className="flex gap-3">
                 <Link href={userProfilePath(locale, comment.author.userId)} className="shrink-0 rounded-full" tabIndex={-1} aria-hidden="true">
-                  <UserAvatar name={comment.author.name} sport={comment.author.primarySport} />
+                  <UserAvatar name={comment.author.name} sport={comment.author.primarySport} pathBase={comment.author.avatarPathBase} />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-x-2 text-sm">

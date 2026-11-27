@@ -25,7 +25,10 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
   - `blocks.ts`: bloqueo central (`blockedEitherWaySql`, `isBlockedEitherWay`, `getBlockState`);
     toda consulta que liste personas lo usa;
   - `friends.ts`, `users.ts`: solicitudes, amistades, buscador y perfil público;
-  - `notifications.ts`: `createNotification` / `notify` (solo inserta tipo y referencias);
+  - `notifications.ts`, `notification-preferences.ts`: `notify` (única entrada: filtra actor,
+    bloqueos y preferencias, inserta en bloque, agrupa y emite `pg_notify('ra_events')`), bandeja,
+    preferencias y `pruneOldNotifications` para el worker. Ver
+    [FEATURE_NOTIFICATIONS.md](../features/FEATURE_NOTIFICATIONS.md);
   - `pagination.ts`: `parsePagination` (offset) y paginación por cursor (`parseCursorParams`,
     `toCursorPage`, `CursorPage<T>`).
   - `groups.ts`, `group-members.ts`, `group-invitations.ts`, `group-suggestions.ts`,
@@ -68,6 +71,8 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
 | `POST /api/private/meetups/:id/{cancel,reactivate,start,finish}` · `PATCH …/attendance` | private | Ciclo de vida y asistencia (organizador y admins del grupo) |
 | `GET·POST /api/private/meetups/:id/comments` · `DELETE …/comments/:commentId` | private | Comentarios paginados y respuestas |
 | `GET·POST /api/private/meetup-series` · `GET·PATCH /api/private/meetup-series/:id` · `POST …/{pause,resume,end}` | private | Citas fijas: alta (owner/admin del grupo), lista del grupo, detalle con próximas ocurrencias, edición `scope: future`, pausar/reanudar/terminar (ver [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md)) |
+| `GET /api/private/notifications?cursor=&limit=&unreadOnly=` · `GET …/unread-count` · `PATCH·DELETE …/:id` · `POST …/read-all` | private | Bandeja de notificaciones (ver [FEATURE_NOTIFICATIONS.md](../features/FEATURE_NOTIFICATIONS.md)) |
+| `GET·PATCH /api/private/notification-preferences` | private | Preferencias por tipo y canal (`inApp`, `push`, `email`) |
 | `POST /api/webadmin/auth/login` · `POST /api/webadmin/auth/refresh` | webadmin | Sesión del panel |
 | `GET /api/webadmin/sports` | webadmin | Catálogo completo, también lo inactivo |
 | `GET /api/webadmin/municipalities` | webadmin | Mismo buscador que el público |

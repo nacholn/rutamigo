@@ -25,6 +25,7 @@ import {
   routeParams,
   THIRD_USER_ID,
   USER_ID,
+  notificationInserts,
 } from '../../helpers';
 import {
   addParticipant,
@@ -62,7 +63,7 @@ let world: MWorld;
 const allCalls = () => [...mockedQuery.mock.calls, ...client.query.mock.calls] as [string, unknown[]][];
 const callsWith = (fragment: string) => allCalls().filter(([sql]) => String(sql).includes(fragment));
 const notifications = () =>
-  callsWith('INSERT INTO notifications').map(([, p]) => ({
+  notificationInserts(allCalls()).map((p) => ({
     userId: p[0],
     type: p[1],
     actorId: p[2],
@@ -452,6 +453,7 @@ describe('GET /api/private/meetups/:idOrSlug', () => {
       canManageAttendance: false,
       canJoin: false,
       canComment: true,
+      canUploadImages: true,
     });
     expect(data.participants.map((x: { userId: string }) => x.userId)).toEqual([USER_ID, OTHER_USER_ID]);
     expect(data.participants[0].isOrganizer).toBe(true);
