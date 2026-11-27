@@ -153,7 +153,13 @@
     "retry": "Try again",
     "signOut": "Sign out",
     "or": "or",
-    "optional": "optional"
+    "optional": "optional",
+    "unsavedChanges": {
+      "title": "Leave without saving?",
+      "description": "You have unsaved changes. If you leave now, they will be lost.",
+      "leave": "Leave without saving",
+      "stay": "Keep editing"
+    }
   },
   "auth": {
     "email": "Email",
@@ -308,14 +314,21 @@
       "about": "About you",
       "sports": "Sports",
       "save": "Save changes",
-      "saved": "Profile saved"
+      "saved": "Profile saved",
+      "unsaved": "You have unsaved changes"
     }
   },
   "private": {
     "nav": {
-      "home": "Home",
+      "explore": "Explore",
+      "meetups": "Meetups",
+      "groups": "Groups",
+      "chat": "Chat",
       "profile": "Profile",
-      "main": "Main navigation"
+      "notifications": "Notifications",
+      "unread": "{count} unread",
+      "main": "Main navigation",
+      "contacts": "Contacts"
     },
     "home": {
       "greeting": "Hi, {name}",
@@ -331,6 +344,936 @@
     "error": {
       "title": "We couldn't load your account",
       "text": "It may be the connection. Try again in a moment."
+    },
+    "soon": {
+      "heading": "Coming soon",
+      "backToExplore": "Back to Explore",
+      "meetups": {
+        "title": "Meetups",
+        "body": "Here you will see meetups for your sports near you, and the ones you join."
+      },
+      "groups": {
+        "title": "Groups",
+        "body": "Very soon you will be able to find groups in your area and join them."
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "Talk to your group and to the people at each meetup. We are working on it."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "body": "We will let you know about new meetups, changes and friend requests."
+      }
+    }
+  },
+  "lists": {
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "loadMoreError": "We couldn't load more results.",
+    "errorTitle": "We couldn't load the list",
+    "errorBody": "It may be the connection. Try again in a moment."
+  },
+  "filters": {
+    "close": "Close filters",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "search": "Search",
+    "sport": "Sport",
+    "discipline": "Discipline",
+    "disciplineHint": "Choose a sport first",
+    "level": "Level",
+    "municipality": "Town",
+    "any": "Any"
+  },
+  "social": {
+    "toast": {
+      "sent": "Request sent",
+      "autoAccepted": "You're friends now! They had asked you too.",
+      "cancelled": "Request cancelled",
+      "accepted": "You're friends now!",
+      "rejected": "Request declined",
+      "removed": "You are no longer friends",
+      "blocked": "Person blocked",
+      "unblocked": "Person unblocked"
+    },
+    "errors": {
+      "cooldown": "They declined your request recently. You can ask again later.",
+      "cooldownUntil": "They declined your request recently. You can ask again from {date}.",
+      "alreadyFriends": "You're already friends.",
+      "notAvailable": "This person is no longer available.",
+      "notPending": "That request is no longer pending.",
+      "noProfile": "Complete your profile before adding friends.",
+      "self": "You can't do that with yourself.",
+      "network": "No connection. Try again in a moment.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "relationship": {
+      "friends": "Friend",
+      "pending_incoming": "Wants to connect",
+      "pending_outgoing": "Request sent"
+    },
+    "actions": {
+      "add": "Add friend",
+      "addNamed": "Add {name} as a friend",
+      "cancel": "Cancel request",
+      "accept": "Accept",
+      "acceptNamed": "Accept {name}'s request",
+      "reject": "Decline",
+      "rejectNamed": "Decline {name}'s request",
+      "cancelNamed": "Cancel the request to {name}",
+      "message": "Send message",
+      "unblock": "Unblock",
+      "unblockNamed": "Unblock {name}",
+      "edit": "Edit profile",
+      "remove": "Remove friend",
+      "block": "Block"
+    },
+    "profile": {
+      "friends": "{count, plural, =0 {No friends yet} one {# friend} other {# friends}}",
+      "memberSince": "On Rutamigo since {date}",
+      "about": "About",
+      "sports": "Sports",
+      "noSports": "No sports chosen yet.",
+      "primary": "Main",
+      "paceValue": "{pace} /km",
+      "speedValue": "{speed} km/h",
+      "you": "This is how others see you.",
+      "incoming": "{name} wants to be your friend.",
+      "outgoing": "Request sent. We'll let you know when they answer.",
+      "blocked": "You blocked {name}. You won't see each other's profiles or be able to message.",
+      "options": "More options",
+      "blockHint": "They won't see you in searches or lists and can't message you. We won't tell them.",
+      "notAvailableTitle": "This person is not available",
+      "notAvailableBody": "They may have closed their account, or the link may be wrong.",
+      "findPeople": "Find people",
+      "errorTitle": "We couldn't load this profile",
+      "confirmRemove": {
+        "title": "Remove {name} from your friends?",
+        "description": "You'll stop being friends. You can send another request whenever you like.",
+        "confirm": "Remove"
+      },
+      "confirmBlock": {
+        "title": "Block {name}?",
+        "description": "You'll stop being friends and pending requests will be deleted. They won't see you in searches or be able to message you. Unblocking doesn't restore the friendship.",
+        "confirm": "Block"
+      },
+      "cancel": "Cancel",
+      "viewPublic": "View my public profile"
+    },
+    "contacts": {
+      "title": "Contacts",
+      "subtitle": "Your friends, requests and the people you've blocked.",
+      "link": "My contacts",
+      "linkHint": "Friends, requests and blocked",
+      "tabsLabel": "Contact sections",
+      "tabs": {
+        "friends": "Friends",
+        "requests": "Requests",
+        "blocked": "Blocked"
+      },
+      "directionLabel": "Request type",
+      "received": "Received",
+      "sent": "Sent",
+      "searchLabel": "Search your friends",
+      "searchPlaceholder": "Name",
+      "friendsEmpty": {
+        "title": "No friends here yet",
+        "body": "Find people near you who do your sports and send them a request."
+      },
+      "friendsSearchEmpty": {
+        "title": "Nobody with that name",
+        "body": "Try another part of the name."
+      },
+      "receivedEmpty": {
+        "title": "No requests",
+        "body": "When someone wants to be your friend, they will show up here."
+      },
+      "sentEmpty": {
+        "title": "No sent requests",
+        "body": "Requests you send that are still unanswered show up here."
+      },
+      "blockedEmpty": {
+        "title": "You haven't blocked anyone",
+        "body": "If you block someone from their profile, they will show up here."
+      },
+      "findPeople": "Find people",
+      "blockedOn": "Blocked on {date}",
+      "sentOn": "Sent on {date}",
+      "receivedOn": "Received on {date}"
+    },
+    "people": {
+      "title": "People",
+      "subtitle": "Find people who run, hike or ride near you.",
+      "filters": "Filters",
+      "filtersTitle": "Find people",
+      "name": "Name",
+      "namePlaceholder": "For example, Ana",
+      "resultsLabel": "Results",
+      "removeFilter": "Remove filter: {label}",
+      "empty": {
+        "title": "We didn't find anyone",
+        "body": "Try fewer filters or another town."
+      },
+      "contactsLink": "My contacts"
+    },
+    "explore": {
+      "peopleTitle": "People",
+      "peopleText": "Find people near you by sport and town, and make friends.",
+      "peopleCta": "Find people",
+      "contactsCta": "My contacts"
+    }
+  },
+  "groups": {
+    "title": "Groups",
+    "subtitle": "Your people for running, hitting the trails or hiking.",
+    "tabsLabel": "Group sections",
+    "tabs": {
+      "mine": "My groups",
+      "discover": "Discover"
+    },
+    "allLevels": "All levels",
+    "sportsTitle": "Sports",
+    "about": "About the group",
+    "website": "Website",
+    "instagram": "Instagram",
+    "memberCount": "{count, plural, =0 {No members} one {# member} other {# members}}",
+    "distance": "{km} km away",
+    "status": {
+      "pending": "Pending",
+      "member": "Joined"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "types": {
+      "club": "Club",
+      "local": "Local group",
+      "general": "Open group"
+    },
+    "visibility": {
+      "private": "Private group"
+    },
+    "joinPolicy": {
+      "approval": "Approval required"
+    },
+    "loadError": "We couldn't load the group",
+    "manage": "Manage",
+    "notFound": {
+      "title": "This group isn't available",
+      "body": "It may not exist, be private or no longer be active.",
+      "action": "Discover groups"
+    },
+    "notice": {
+      "invited": "You've been invited to this group. Are you in?",
+      "pending": "Your request is on its way. We'll let you know when it's accepted.",
+      "member": "You're in as {role}."
+    },
+    "nextMeetup": {
+      "title": "Next meetup",
+      "emptyTitle": "No meetups coming up",
+      "emptyBody": "When the group plans its next outing, you'll see it here."
+    },
+    "meetups": {
+      "title": "Group meetups",
+      "emptyTitle": "No more meetups for now",
+      "emptyBody": "Upcoming group meetups will show up here."
+    },
+    "leave": {
+      "button": "Leave group",
+      "ownerHint": "You're the owner: to leave, hand the ownership to someone else first.",
+      "title": "Leave {name}?",
+      "description": "You'll stop seeing its meetups and chat. You can join again whenever you like.",
+      "descriptionPrivate": "It's a private group: you'll need a new invitation to come back.",
+      "confirm": "Leave",
+      "cancel": "Cancel",
+      "goToMembers": "Go to members"
+    },
+    "actions": {
+      "join": "Join",
+      "request": "Ask to join",
+      "cancelRequest": "Cancel request",
+      "declineInvitation": "Decline",
+      "acceptInvitation": "Accept invitation",
+      "createMeetup": "Create meetup",
+      "chat": "Chat"
+    },
+    "membersCard": {
+      "title": "{count, plural, one {# member} other {# members}}",
+      "seeAll": "See all",
+      "admins": "{count, plural, one {# admin} other {# admins}}",
+      "empty": "Nobody here yet. Be the first!",
+      "listLabel": "Some members",
+      "pending": "{count, plural, one {# pending request} other {# pending requests}}"
+    },
+    "joinDialog": {
+      "title": "Join {name}?",
+      "description": "You'll see its meetups and can talk in its chat.",
+      "confirm": "Join",
+      "requestTitle": "Ask to join {name}?",
+      "requestDescription": "The group's managers will review your request and we'll let you know.",
+      "requestConfirm": "Send request",
+      "cancel": "Cancel",
+      "dontAskAgain": "Don't ask me again"
+    },
+    "toast": {
+      "requested": "Request sent",
+      "joined": "You're in!",
+      "left": "You left the group",
+      "requestCancelled": "Request cancelled",
+      "invitationAccepted": "You're in the group!",
+      "invitationDeclined": "Invitation declined"
+    },
+    "errors": {
+      "groupNotFound": "This group is no longer available.",
+      "ownerMustTransfer": "You're the owner: hand the ownership to another member before leaving.",
+      "ownerCannotLeave": "You're the only member and the owner: you can't leave. Write to us if you want to close the group.",
+      "notManager": "Only the group's managers can do this.",
+      "notOwner": "Only the owner can do this.",
+      "notAllowed": "You're not allowed to do this.",
+      "memberNotFound": "That person is no longer in the group.",
+      "notPending": "This has already been dealt with. We've refreshed the list.",
+      "notActive": "That person isn't an active member yet.",
+      "isOwner": "The owner can't be changed this way.",
+      "self": "You can't do that to yourself.",
+      "userNotAvailable": "That person isn't available.",
+      "alreadyMember": "Already a member of the group.",
+      "joinRequestPending": "They already asked to join: approve it in Requests.",
+      "invitationNotFound": "This invitation no longer exists.",
+      "tooManySuggestions": "You already have {max} suggestions waiting for review. Wait until we review them to send another.",
+      "noProfile": "Complete your profile before continuing.",
+      "network": "No connection. Try again in a moment.",
+      "generic": "Something went wrong. Try again."
+    },
+    "mine": {
+      "title": "My groups",
+      "empty": {
+        "title": "You're not in any group yet",
+        "body": "Find groups for your sport near you and join them.",
+        "action": "Discover groups"
+      }
+    },
+    "invitations": {
+      "receivedTitle": "Invitations",
+      "invitedBy": "{name} invited you",
+      "invited": "You've been invited",
+      "decline": "Decline",
+      "accept": "Accept",
+      "declineNamed": "Decline the invitation to {name}",
+      "acceptNamed": "Accept the invitation to {name}"
+    },
+    "discover": {
+      "resultsLabel": "Groups found",
+      "noResults": {
+        "title": "No group matches",
+        "body": "Try other filters or suggest the group you'd like."
+      },
+      "empty": {
+        "title": "No groups yet",
+        "body": "Missing one? Suggest it and we'll review it."
+      }
+    },
+    "suggest": {
+      "cta": "Suggest a group",
+      "title": "Suggest a group",
+      "subtitle": "Tell us which group is missing. We'll review it and, if it fits, create it with you in charge.",
+      "name": "Group name",
+      "namePlaceholder": "e.g. North Ridge Trail",
+      "description": "Description",
+      "descriptionHint": "What you do, when you go out, who it's for. Max. {max} characters.",
+      "sports": "Sports",
+      "type": "Group type",
+      "typeHints": {
+        "club": "A club with its own organisation.",
+        "local": "People from one town.",
+        "general": "Open to anyone, no fixed town."
+      },
+      "municipality": "Town",
+      "municipalityRequiredHint": "A local group needs its town.",
+      "reviewNote": "You can have up to {max} pending suggestions at a time.",
+      "submit": "Send suggestion",
+      "sent": "Suggestion sent! We'll let you know once we've reviewed it.",
+      "fieldErrors": {
+        "name_required": "Give the group a name.",
+        "name_too_short": "The name is too short (min. 3 characters).",
+        "name_too_long": "The name is too long (max. 120 characters).",
+        "description_too_long": "The description is too long (max. 2000 characters).",
+        "description_invalid": "The description isn't valid.",
+        "sports_required": "Choose at least one sport.",
+        "sports_too_many": "Too many sports.",
+        "sports_invalid": "That sport isn't in the catalogue.",
+        "sports_duplicate": "You repeated a sport.",
+        "type_invalid": "Choose a group type.",
+        "municipalityId_required": "Choose the group's town.",
+        "municipalityId_invalid": "That town isn't valid.",
+        "generic": "Check this field."
+      }
+    },
+    "suggestions": {
+      "link": "My suggestions",
+      "title": "My suggestions",
+      "subtitle": "The groups you've suggested and how they're going. You can have {max} pending at a time.",
+      "empty": {
+        "title": "You haven't suggested any groups yet",
+        "body": "Is your area's group missing? Suggest it and we'll review it.",
+        "action": "Suggest a group"
+      },
+      "status": {
+        "pending": "In review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "sentOn": "Sent on {date}",
+      "adminNote": "Note from the team:",
+      "goToGroup": "Go to the group"
+    },
+    "filters": {
+      "button": "Filters",
+      "remove": "Remove the {label} filter",
+      "title": "Search groups",
+      "name": "Name",
+      "namePlaceholder": "Group name",
+      "area": "Area",
+      "areaHint": "Choose a town first",
+      "areaTown": "That town only",
+      "areaNear": "Near that town",
+      "areaProvince": "Its whole province",
+      "radius": "Distance",
+      "radiusKm": "Up to {km} km",
+      "chipNear": "Within {km} km of {town}",
+      "chipProvince": "Province of {province}"
+    },
+    "members": {
+      "title": "Members",
+      "tabsLabel": "Member sections",
+      "tabs": {
+        "active": "Members",
+        "requests": "Requests",
+        "invitations": "Invite"
+      },
+      "activeEmpty": "No members yet",
+      "promote": "Make admin",
+      "promoteNamed": "Make {name} an admin",
+      "demote": "Remove admin",
+      "demoteNamed": "Remove {name} as admin",
+      "transfer": "Transfer ownership",
+      "transferNamed": "Transfer ownership to {name}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name} from the group",
+      "cancel": "Cancel",
+      "confirmTransfer": {
+        "title": "Transfer ownership to {name}?",
+        "description": "They'll be in charge of the group and you'll become an admin. This can't be undone from here.",
+        "confirm": "Transfer ownership"
+      },
+      "confirmRemove": {
+        "title": "Remove {name}?",
+        "description": "They'll leave the group. They can ask to join again.",
+        "confirm": "Remove"
+      },
+      "requestsEmpty": {
+        "title": "No requests",
+        "body": "When someone asks to join, they'll show up here."
+      },
+      "requestedOn": "Asked to join on {date}",
+      "reject": "Reject",
+      "rejectNamed": "Reject {name}'s request",
+      "approve": "Accept",
+      "approveNamed": "Accept {name}'s request",
+      "inviteTitle": "Invite people",
+      "inviteSearch": "Search people",
+      "inviteHint": "Leave it empty to see your friends.",
+      "invitePlaceholder": "Name",
+      "inviteResults": "People found",
+      "inviteFriends": "Your friends",
+      "inviteNoResults": "We couldn't find anyone with that name",
+      "inviteNoFriends": "You have no friends to invite yet",
+      "invited": "{name} is already invited",
+      "inviteNamed": "Invite {name}",
+      "pendingTitle": "Pending invitations",
+      "pendingEmpty": "No pending invitations",
+      "invitedOn": "Sent on {date}",
+      "invitedByName": "by {name}",
+      "cancelInvitation": "Withdraw",
+      "cancelInvitationNamed": "Withdraw the invitation to {name}",
+      "toast": {
+        "approve": "{name} is in the group",
+        "reject": "{name}'s request rejected",
+        "promote": "{name} is now an admin",
+        "demote": "{name} is no longer an admin",
+        "transfer_ownership": "{name} is now in charge of the group",
+        "remove": "{name} is no longer in the group",
+        "invite": "Invitation sent to {name}",
+        "cancelInvitation": "Invitation withdrawn"
+      }
+    },
+    "public": {
+      "metaTitle": "Running, trail and hiking groups",
+      "metaDescription": "Find running, trail, hiking and cycling groups near you and hit the road together.",
+      "detailMetaTitle": "Group",
+      "title": "Groups near you",
+      "subtitle": "Search by sport, level and town, and join the people you'll go out with.",
+      "noResultsBody": "Try other filters or a nearby town.",
+      "emptyBody": "Public groups will be here very soon.",
+      "allGroups": "All groups",
+      "ctaTitle": "Coming along?",
+      "ctaTitleGroup": "Join {name} on Rutamigo",
+      "ctaText": "Create your free account, pick your sports and head out with your group.",
+      "ctaJoin": "Join on Rutamigo",
+      "ctaOpen": "Open in Rutamigo",
+      "ctaRegister": "Create account"
+    }
+  },
+  "meetups": {
+    "title": "Meetups",
+    "subtitle": "Go out with people at your pace, near you.",
+    "create": "Create meetup",
+    "tabsLabel": "Meetup lists",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "going": "Going",
+      "organised": "Organised",
+      "past": "Past"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "in_progress": "In progress",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "myStatus": {
+      "organiser": "You organise",
+      "signed_up": "You're going",
+      "waitlisted": "On the waitlist"
+    },
+    "countdown": {
+      "minutes": "In {count} min",
+      "hours": "In {count} h",
+      "days": "{count, plural, one {In # day} other {In # days}}"
+    },
+    "capacity": {
+      "summary": "{occupied} of {capacity} places",
+      "unlimited": "{occupied} going",
+      "full": "No places left",
+      "seatsLeft": "{count, plural, one {# place left} other {# places left}}",
+      "meterLabel": "Places taken",
+      "signedUp": "{count} signed up",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "waitlist": "{count} on the waitlist"
+    },
+    "card": {
+      "distance": "{km} km",
+      "elevation": "+{m} m",
+      "pace": "{value} /km",
+      "speed": "{value} km/h",
+      "personal": "Personal meetup",
+      "away": "{km} km away",
+      "recurring": "Recurring"
+    },
+    "dayHeader": {
+      "relative": "{relative} · {date}",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday"
+    },
+    "filters": {
+      "button": "Filters",
+      "title": "Find meetups",
+      "remove": "Remove filter {label}",
+      "area": "Area",
+      "areaHint": "Choose a town first",
+      "areaTown": "That town",
+      "areaNear": "Nearby",
+      "areaProvince": "Whole province",
+      "radius": "Radius",
+      "radiusKm": "{km} km",
+      "chipNear": "{town} + {km} km",
+      "chipProvince": "Province of {province}",
+      "from": "From",
+      "to": "Until",
+      "chipFrom": "From {date}",
+      "chipTo": "Until {date}"
+    },
+    "empty": {
+      "noResults": {
+        "title": "No meetups with those filters",
+        "body": "Try another day, a wider area or a different sport."
+      },
+      "upcoming": {
+        "title": "No meetups yet",
+        "body": "Join a group to see its meetups, or create your own.",
+        "action": "Explore groups"
+      },
+      "going": {
+        "title": "You haven't signed up for anything",
+        "body": "Find a meetup that suits you and say you're in.",
+        "action": "See upcoming meetups"
+      },
+      "organised": {
+        "title": "You haven't organised any meetups",
+        "body": "Pick a day, a place and a pace: people will come."
+      },
+      "past": {
+        "title": "No past meetups",
+        "body": "Meetups you went to will show up here."
+      }
+    },
+    "errors": {
+      "notFound": "This meetup is no longer available.",
+      "organizerCannotLeave": "You organise this meetup: you can't leave it, but you can cancel it.",
+      "full": "There are no places left.",
+      "guestLimit": "You've reached the guest limit.",
+      "tooEarly": "It's too early: you can start 2 hours before the meetup at most.",
+      "inPast": "The start time has passed: it can't be reactivated.",
+      "cancelled": "This meetup is cancelled.",
+      "closed": "Sign-ups are closed for this meetup.",
+      "finished": "This meetup has already finished.",
+      "notEditable": "This meetup can no longer be edited.",
+      "notCancellable": "Only scheduled meetups can be cancelled.",
+      "notCancelled": "This meetup isn't cancelled.",
+      "windowClosed": "The roll call is closed right now.",
+      "participantWaitlisted": "This person is on the waitlist and has no place.",
+      "attendanceDisabled": "This group doesn't take attendance.",
+      "membershipRequired": "Only active group members can do that.",
+      "notParticipant": "Only people in the meetup and group members can do that.",
+      "notAllowed": "You can't do that.",
+      "notManager": "Only the organiser and the group admins can do that.",
+      "noProfile": "Complete your profile first.",
+      "gone": "It no longer exists.",
+      "invalid": "Some details aren't valid.",
+      "network": "No connection. Try again in a moment.",
+      "generic": "Something went wrong. Try again.",
+      "groupUnavailable": "We couldn't load that group."
+    },
+    "toast": {
+      "joined": "You're in! See you there.",
+      "waitlisted": "It's full: you're number {position} on the waitlist.",
+      "left": "You've left the meetup.",
+      "leftWaitlist": "You've left the waitlist.",
+      "guestAdded": "Guest added.",
+      "guestRemoved": "Guest removed.",
+      "cancelled": "Meetup cancelled. We'll let everyone know.",
+      "reactivated": "The meetup is back on.",
+      "started": "Off you go! Enjoy it.",
+      "finished": "Meetup finished. Well done!"
+    },
+    "actions": {
+      "join": "I'm in",
+      "joinWaitlist": "Join the waitlist",
+      "leave": "Leave",
+      "leaveWaitlist": "Leave the waitlist",
+      "addGuest": "Add guest",
+      "manage": "Manage",
+      "edit": "Edit",
+      "start": "We're off",
+      "finish": "Finish",
+      "attendance": "Roll call",
+      "cancel": "Cancel meetup",
+      "reactivate": "Reactivate",
+      "waitlistPosition": "You're number {position} on the waitlist",
+      "state": {
+        "cancelled": "This meetup is cancelled.",
+        "finished": "This meetup has finished.",
+        "inProgress": "This meetup is under way.",
+        "closed": "Sign-ups are closed."
+      }
+    },
+    "dialogs": {
+      "cancel": "Cancel"
+    },
+    "joinDialog": {
+      "title": "Join “{title}”?",
+      "description": "The organiser will know you're coming. If you can't make it, leave so someone else can have your place.",
+      "waitlistTitle": "Join the waitlist for “{title}”?",
+      "waitlistDescription": "It's full right now. If a place frees up, it's yours and we'll let you know.",
+      "dontAskAgain": "Don't ask me again"
+    },
+    "leaveDialog": {
+      "title": "Leave this meetup?",
+      "description": "Your place goes to the next person on the waitlist. Your guests leave with you.",
+      "waitlistTitle": "Leave the waitlist?",
+      "waitlistDescription": "You'll lose your position in the queue."
+    },
+    "guestDialog": {
+      "title": "Add a guest",
+      "description": "Someone without an account who comes with you. They take a place; you can bring up to {max}.",
+      "name": "Guest's name",
+      "confirm": "Add guest"
+    },
+    "cancelDialog": {
+      "title": "Cancel this meetup?",
+      "description": "Everyone signed up will get a notice with your reason. You can reactivate it while the start is still ahead.",
+      "reason": "Reason",
+      "reasonHint": "At least {min} characters. For example: storm warning.",
+      "confirm": "Cancel meetup",
+      "keep": "Keep it"
+    },
+    "reactivateDialog": {
+      "title": "Reactivate this meetup?",
+      "description": "It goes back to scheduled and we'll let everyone signed up know."
+    },
+    "notFound": {
+      "title": "This meetup isn't available",
+      "body": "It may be private, from a group you're not in, or no longer exist.",
+      "action": "See meetups"
+    },
+    "detail": {
+      "title": "Meetup",
+      "loadError": "We couldn't load the meetup",
+      "private": "Group only",
+      "zoneNote": "{time} local time ({zone})",
+      "progressLabel": "Progress",
+      "cancelledTitle": "Cancelled",
+      "cancelledReason": "Reason: {reason}",
+      "membersOnly": "Only members of the group can join this meetup.",
+      "description": "About the meetup",
+      "meetingPoint": "Meeting point",
+      "townCentre": "Centre of {town}",
+      "openMap": "Open in the map",
+      "route": "Route",
+      "places": "Places",
+      "participants": "{count, plural, one {# person going} other {# people going}}",
+      "participantsLabel": "People going",
+      "seeAll": "See all",
+      "noParticipants": "Nobody has signed up yet.",
+      "more": "{count} more",
+      "guestsLine": "{count, plural, one {Guest} other {Guests}}: {names}",
+      "organiser": "Organiser",
+      "you": "You",
+      "organiserHidden": "Not available",
+      "group": "Group",
+      "personal": "Personal meetup, no group",
+      "links": "Links",
+      "link": {
+        "strava": "Strava",
+        "instagram": "Instagram",
+        "facebook": "Facebook"
+      },
+      "stats": {
+        "distance": "Distance",
+        "distanceValue": "{km} km",
+        "elevation": "Elevation",
+        "elevationValue": "+{m} m",
+        "duration": "Duration",
+        "durationValue": "{hours} h {minutes} min",
+        "pace": "Pace",
+        "paceValue": "{value} /km",
+        "speed": "Speed",
+        "speedValue": "{value} km/h",
+        "level": "Level",
+        "anyLevel": "All levels",
+        "attributes": "Good to know"
+      }
+    },
+    "comments": {
+      "title": "Comments",
+      "loading": "Loading comments…",
+      "retry": "Try again",
+      "empty": "No comments yet. Say hello!",
+      "loadMore": "Load more comments",
+      "label": "Your comment",
+      "placeholder": "Ask about the route, offer a lift…",
+      "send": "Send",
+      "reply": "Reply",
+      "replyTo": "Reply to {name}",
+      "replyingTo": "Replying to {name}",
+      "cancelReply": "Cancel reply",
+      "inReplyTo": "To {name}:",
+      "delete": "Delete",
+      "deleted": "Comment deleted.",
+      "deleteTitle": "Delete this comment?",
+      "deleteDescription": "It can't be undone. Replies stay.",
+      "deleteConfirm": "Delete",
+      "cancel": "Cancel",
+      "cannotComment": "Only people in the meetup and group members can comment.",
+      "errors": {
+        "required": "Write something first.",
+        "tooLong": "At most {max} characters.",
+        "replyGone": "That comment no longer exists. Your text is still here."
+      }
+    },
+    "form": {
+      "steps": {
+        "basics": "When and where",
+        "details": "Details",
+        "plan": "Route and pace",
+        "summary": "Summary"
+      },
+      "readOnly": "Can't be changed once the meetup exists.",
+      "group": "Group",
+      "groupHint": "Only group members can create its meetups.",
+      "personal": "Personal meetup (no group)",
+      "personalHint": "Open to everyone, up to {max} people.",
+      "sport": "Sport",
+      "sportFromGroup": "Only the group's sports.",
+      "chooseSport": "Choose a sport",
+      "discipline": "Discipline",
+      "disciplineAny": "No specific discipline",
+      "date": "Day",
+      "time": "Time",
+      "timezone": "Time zone: {zone}",
+      "municipality": "Town",
+      "title": "Title",
+      "titlePlaceholder": "Saturday easy run in the park",
+      "description": "Description",
+      "descriptionPlaceholder": "Route, stops, what to bring…",
+      "meetingPoint": "Meeting point",
+      "meetingPointPlaceholder": "Main fountain in the square",
+      "meetingPointHint": "Leave it empty to meet in the town centre.",
+      "useLocation": "Add my exact location",
+      "locating": "Locating…",
+      "locationAdded": "Exact location saved ({lat}, {lng})",
+      "removeLocation": "Remove location",
+      "locationError": "We couldn't get your location.",
+      "links": "Links",
+      "stravaUrl": "Strava",
+      "instagramUrl": "Instagram",
+      "facebookUrl": "Facebook",
+      "distance": "Distance (km)",
+      "elevation": "Elevation gain (m)",
+      "duration": "Estimated duration",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "level": "Level",
+      "levelAny": "All levels",
+      "paceMin": "Fastest pace (min/km)",
+      "paceMax": "Slowest pace (min/km)",
+      "paceHint": "Like 5:30",
+      "speedMin": "Slowest speed (km/h)",
+      "speedMax": "Fastest speed (km/h)",
+      "speedHint": "Like 25",
+      "attributes": "Good to know",
+      "maxParticipants": "Places",
+      "maxParticipantsHint": "Up to {max}, guests included.",
+      "visibility": "Who can see it",
+      "visibilityPublic": "Everyone",
+      "visibilityPrivate": "Group members only",
+      "visibilityForcedPrivate": "The group is private, so the meetup is too.",
+      "visibilityForcedPublic": "Personal meetups are always public.",
+      "when": "When",
+      "townCentre": "Town centre",
+      "plan": "Plan",
+      "summaryDistance": "{km} km",
+      "summaryElevation": "+{m} m",
+      "summaryDuration": "{hours} h {minutes} min",
+      "summaryPace": "{value} /km",
+      "summarySpeed": "{value} km/h",
+      "editField": "Edit {field}"
+    },
+    "fieldErrors": {
+      "required": "This is required.",
+      "invalid": "This isn't valid.",
+      "too_short": "Too short (at least 3 characters).",
+      "too_long": "Too long.",
+      "too_many": "{max, plural, =0 {That's too much.} other {At most #.}}",
+      "past": "That moment has already passed.",
+      "too_far": "At most one year ahead.",
+      "mismatch": "That discipline belongs to another sport.",
+      "out_of_range": "Outside the usual range for this sport.",
+      "range": "The range is the wrong way round.",
+      "not_applicable": "This sport doesn't use it.",
+      "immutable": "Can't be changed once the meetup exists.",
+      "not_in_group": "The group doesn't practise this sport.",
+      "group_required": "Only group meetups can be private.",
+      "group_private": "Meetups of a private group are private.",
+      "below_occupied": "There are already {occupied} places taken.",
+      "not_found": "We couldn't find it."
+    },
+    "wizard": {
+      "title": "New meetup",
+      "stepOf": "Step {current} of {total} · {name}",
+      "back": "Back",
+      "next": "Next",
+      "create": "Create meetup",
+      "created": "Meetup created! Share it with your people.",
+      "restored": "We've kept the draft you were working on.",
+      "groupMissing": "We couldn't open that group. You can create a personal meetup or choose another group.",
+      "fixErrors": "Check the highlighted fields.",
+      "discard": "Discard draft",
+      "discardTitle": "Discard this draft?",
+      "discardDescription": "Everything you've filled in will be lost.",
+      "discardConfirm": "Discard",
+      "discardCancel": "Keep editing"
+    },
+    "edit": {
+      "title": "Edit meetup",
+      "save": "Save changes",
+      "saved": "Changes saved.",
+      "noChanges": "Nothing has changed.",
+      "notEditable": "This meetup can no longer be edited: only scheduled meetups can be.",
+      "backToMeetup": "Back to the meetup",
+      "notifyHint": "If you change the day, time, town or meeting point, we'll let everyone signed up know."
+    },
+    "participantsPage": {
+      "title": "People going",
+      "tabsLabel": "Participants",
+      "tabs": {
+        "signed_up": "Signed up",
+        "waitlisted": "Waitlist"
+      },
+      "empty": {
+        "signed_up": "Nobody has signed up yet.",
+        "waitlisted": "Nobody is waiting."
+      },
+      "organiser": "Organiser",
+      "position": "#{position}",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "addedBy": "Comes with {name}",
+      "addedByUnknown": "Guest",
+      "removeGuest": "Remove {name}"
+    },
+    "attendance": {
+      "title": "Roll call",
+      "progress": "{done} of {total} checked",
+      "empty": "Nobody to check.",
+      "guest": "Guest",
+      "markLabel": "Attendance of {name}",
+      "statuses": {
+        "signed_up": "Not checked",
+        "present": "Present",
+        "no_show": "Didn't come",
+        "completed": "Completed",
+        "did_not_finish": "Didn't finish"
+      },
+      "blocked": {
+        "notManager": "Only the organiser and the group admins take the roll call.",
+        "disabled": "This group doesn't take attendance.",
+        "cancelled": "The meetup is cancelled.",
+        "window": "The roll call opens {before} h before the start and closes {after} h after it began."
+      }
+    },
+    "public": {
+      "metaTitle": "Running, trail and hiking meetups",
+      "metaDescription": "Find group runs, trail outings and hikes near you, by sport, level and pace.",
+      "detailMetaTitle": "Meetup",
+      "title": "Meetups near you",
+      "subtitle": "Group runs, trail outings and hikes at your pace. Sign in to join.",
+      "emptyBody": "There are no public meetups right now. Come back soon!",
+      "all": "All meetups",
+      "organiser": "Organised by {name}",
+      "ctaTitle": "Want to come along?",
+      "ctaTitleMeetup": "Going to “{title}”?",
+      "ctaText": "Sign in to join, bring a friend and chat with the group.",
+      "ctaJoin": "Sign in to join",
+      "ctaOpen": "Open in Rutamigo",
+      "ctaRegister": "Create an account"
+    },
+    "home": {
+      "title": "My next meetups",
+      "seeAll": "See all",
+      "empty": "You haven't signed up for any meetups yet.",
+      "find": "Find a meetup"
+    }
+  },
+  "notifications": {
+    "types": {
+      "meetup_participant_joined": "{status, select, waitlisted {{name} joined the waitlist for “{title}”} other {{name} signed up for “{title}”}}",
+      "meetup_waitlist_promoted": "A place freed up: you're in “{title}”!",
+      "meetup_updated": "“{title}” has changed. Check the day and the meeting point.",
+      "meetup_cancelled": "“{title}” is cancelled: {reason}",
+      "meetup_reactivated": "“{title}” is back on.",
+      "meetup_comment": "{reply, select, true {{name} replied to you in “{title}”} other {{name} commented on “{title}”}}"
     }
   }
 }

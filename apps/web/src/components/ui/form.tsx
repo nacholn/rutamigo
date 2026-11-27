@@ -4,7 +4,7 @@ import { forwardRef, useState, type ButtonHTMLAttributes, type InputHTMLAttribut
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { cn } from '@rutamigo/ui';
 
-type ButtonVariant = 'primary' | 'sun' | 'outline' | 'ghost';
+export type ButtonVariant = 'primary' | 'sun' | 'outline' | 'ghost';
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
@@ -13,6 +13,14 @@ const buttonStyles: Record<ButtonVariant, string> = {
   outline: 'border border-input bg-card text-foreground hover:bg-muted',
   ghost: 'text-foreground hover:bg-muted',
 };
+
+const buttonBase =
+  'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5';
+
+/** Button looks for a <Link> (never wrap a Button in a Link: interactive elements must not nest). */
+export function buttonClass(variant: ButtonVariant = 'primary', className?: string): string {
+  return cn(buttonBase, buttonStyles[variant], className);
+}
 
 /** 48px tall: comfortable to tap outdoors. `loading` disables it and shows a spinner. */
 export const Button = forwardRef<
@@ -23,11 +31,7 @@ export const Button = forwardRef<
     <button
       ref={ref}
       type={type}
-      className={cn(
-        'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5',
-        buttonStyles[variant],
-        className
-      )}
+      className={buttonClass(variant, className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}

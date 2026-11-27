@@ -153,7 +153,13 @@
     "retry": "Réessayer",
     "signOut": "Se déconnecter",
     "or": "ou",
-    "optional": "facultatif"
+    "optional": "facultatif",
+    "unsavedChanges": {
+      "title": "Quitter sans enregistrer ?",
+      "description": "Tu as des modifications non enregistrées. Si tu pars maintenant, elles seront perdues.",
+      "leave": "Quitter sans enregistrer",
+      "stay": "Continuer"
+    }
   },
   "auth": {
     "email": "E-mail",
@@ -308,14 +314,21 @@
       "about": "À propos de toi",
       "sports": "Sports",
       "save": "Enregistrer",
-      "saved": "Profil enregistré"
+      "saved": "Profil enregistré",
+      "unsaved": "Tu as des modifications non enregistrées"
     }
   },
   "private": {
     "nav": {
-      "home": "Accueil",
+      "explore": "Explorer",
+      "meetups": "Sorties",
+      "groups": "Groupes",
+      "chat": "Chat",
       "profile": "Profil",
-      "main": "Navigation principale"
+      "notifications": "Notifications",
+      "unread": "{count} non lus",
+      "main": "Navigation principale",
+      "contacts": "Contacts"
     },
     "home": {
       "greeting": "Salut, {name}",
@@ -331,6 +344,936 @@
     "error": {
       "title": "Nous n'avons pas pu charger ton compte",
       "text": "C'est peut-être la connexion. Réessaie dans un instant."
+    },
+    "soon": {
+      "heading": "Bientôt disponible",
+      "backToExplore": "Retour à Explorer",
+      "meetups": {
+        "title": "Sorties",
+        "body": "Ici, tu verras les sorties de tes sports près de chez toi et celles auxquelles tu t'inscris."
+      },
+      "groups": {
+        "title": "Groupes",
+        "body": "Très bientôt, tu pourras trouver des groupes près de chez toi et les rejoindre."
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "Discute avec ton groupe et avec les participants de chaque sortie. On y travaille."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "body": "On te préviendra des nouvelles sorties, des changements et des demandes d'amis."
+      }
+    }
+  },
+  "lists": {
+    "loadMore": "Charger plus",
+    "loadingMore": "Chargement…",
+    "loadMoreError": "Impossible de charger plus de résultats.",
+    "errorTitle": "Impossible de charger la liste",
+    "errorBody": "C'est peut-être la connexion. Réessaie dans un instant."
+  },
+  "filters": {
+    "close": "Fermer les filtres",
+    "clear": "Effacer",
+    "cancel": "Annuler",
+    "search": "Rechercher",
+    "sport": "Sport",
+    "discipline": "Discipline",
+    "disciplineHint": "Choisis d'abord un sport",
+    "level": "Niveau",
+    "municipality": "Commune",
+    "any": "Peu importe"
+  },
+  "social": {
+    "toast": {
+      "sent": "Demande envoyée",
+      "autoAccepted": "Vous êtes amis ! Cette personne te l'avait aussi demandé.",
+      "cancelled": "Demande annulée",
+      "accepted": "Vous êtes amis !",
+      "rejected": "Demande refusée",
+      "removed": "Vous n'êtes plus amis",
+      "blocked": "Personne bloquée",
+      "unblocked": "Personne débloquée"
+    },
+    "errors": {
+      "cooldown": "Cette personne a refusé ta demande récemment. Tu pourras redemander plus tard.",
+      "cooldownUntil": "Cette personne a refusé ta demande récemment. Tu pourras redemander à partir du {date}.",
+      "alreadyFriends": "Vous êtes déjà amis.",
+      "notAvailable": "Cette personne n'est plus disponible.",
+      "notPending": "Cette demande n'est plus en attente.",
+      "noProfile": "Complète ton profil avant d'ajouter des amis.",
+      "self": "Tu ne peux pas faire ça avec toi-même.",
+      "network": "Pas de connexion. Réessaie dans un instant.",
+      "generic": "Quelque chose n'a pas marché. Réessaie."
+    },
+    "relationship": {
+      "friends": "Ami",
+      "pending_incoming": "T'a fait une demande",
+      "pending_outgoing": "Demande envoyée"
+    },
+    "actions": {
+      "add": "Ajouter en ami",
+      "addNamed": "Ajouter {name} en ami",
+      "cancel": "Annuler la demande",
+      "accept": "Accepter",
+      "acceptNamed": "Accepter la demande de {name}",
+      "reject": "Refuser",
+      "rejectNamed": "Refuser la demande de {name}",
+      "cancelNamed": "Annuler la demande à {name}",
+      "message": "Envoyer un message",
+      "unblock": "Débloquer",
+      "unblockNamed": "Débloquer {name}",
+      "edit": "Modifier le profil",
+      "remove": "Retirer des amis",
+      "block": "Bloquer"
+    },
+    "profile": {
+      "friends": "{count, plural, =0 {Pas encore d'amis} one {# ami} other {# amis}}",
+      "memberSince": "Sur Rutamigo depuis {date}",
+      "about": "À propos",
+      "sports": "Sports",
+      "noSports": "Pas encore de sports choisis.",
+      "primary": "Principal",
+      "paceValue": "{pace} /km",
+      "speedValue": "{speed} km/h",
+      "you": "Voici comment les autres te voient.",
+      "incoming": "{name} veut être ton ami.",
+      "outgoing": "Demande envoyée. On te prévient dès qu'il y a une réponse.",
+      "blocked": "Tu as bloqué {name}. Vous ne verrez plus vos profils et ne pourrez plus vous écrire.",
+      "options": "Plus d'options",
+      "blockHint": "Cette personne ne te verra plus dans les recherches ni les listes, et ne pourra pas t'écrire. On ne le lui dira pas.",
+      "notAvailableTitle": "Cette personne n'est pas disponible",
+      "notAvailableBody": "Le compte a peut-être été fermé, ou le lien est incorrect.",
+      "findPeople": "Chercher des gens",
+      "errorTitle": "Impossible de charger ce profil",
+      "confirmRemove": {
+        "title": "Retirer {name} de tes amis ?",
+        "description": "Vous ne serez plus amis. Tu pourras renvoyer une demande quand tu veux.",
+        "confirm": "Retirer"
+      },
+      "confirmBlock": {
+        "title": "Bloquer {name} ?",
+        "description": "Vous ne serez plus amis et les demandes en attente seront supprimées. Cette personne ne te verra plus dans les recherches et ne pourra pas t'écrire. Débloquer ne rétablit pas l'amitié.",
+        "confirm": "Bloquer"
+      },
+      "cancel": "Annuler",
+      "viewPublic": "Voir mon profil public"
+    },
+    "contacts": {
+      "title": "Contacts",
+      "subtitle": "Tes amis, les demandes et les personnes que tu as bloquées.",
+      "link": "Mes contacts",
+      "linkHint": "Amis, demandes et personnes bloquées",
+      "tabsLabel": "Sections des contacts",
+      "tabs": {
+        "friends": "Amis",
+        "requests": "Demandes",
+        "blocked": "Bloqués"
+      },
+      "directionLabel": "Type de demande",
+      "received": "Reçues",
+      "sent": "Envoyées",
+      "searchLabel": "Chercher parmi tes amis",
+      "searchPlaceholder": "Nom",
+      "friendsEmpty": {
+        "title": "Pas encore d'amis ici",
+        "body": "Cherche des gens près de chez toi qui pratiquent tes sports et envoie-leur une demande."
+      },
+      "friendsSearchEmpty": {
+        "title": "Personne avec ce nom",
+        "body": "Essaie une autre partie du nom."
+      },
+      "receivedEmpty": {
+        "title": "Aucune demande",
+        "body": "Quand quelqu'un voudra être ton ami, ça apparaîtra ici."
+      },
+      "sentEmpty": {
+        "title": "Aucune demande envoyée",
+        "body": "Les demandes envoyées encore sans réponse apparaissent ici."
+      },
+      "blockedEmpty": {
+        "title": "Tu n'as bloqué personne",
+        "body": "Si tu bloques quelqu'un depuis son profil, il apparaîtra ici."
+      },
+      "findPeople": "Chercher des gens",
+      "blockedOn": "Bloqué le {date}",
+      "sentOn": "Envoyée le {date}",
+      "receivedOn": "Reçue le {date}"
+    },
+    "people": {
+      "title": "Gens",
+      "subtitle": "Trouve des gens qui courent, randonnent ou roulent près de chez toi.",
+      "filters": "Filtres",
+      "filtersTitle": "Chercher des gens",
+      "name": "Nom",
+      "namePlaceholder": "Par exemple, Ana",
+      "resultsLabel": "Résultats",
+      "removeFilter": "Retirer le filtre : {label}",
+      "empty": {
+        "title": "Nous n'avons trouvé personne",
+        "body": "Essaie avec moins de filtres ou une autre commune."
+      },
+      "contactsLink": "Mes contacts"
+    },
+    "explore": {
+      "peopleTitle": "Gens",
+      "peopleText": "Trouve des gens près de chez toi par sport et par commune, et faites-vous des amis.",
+      "peopleCta": "Chercher des gens",
+      "contactsCta": "Mes contacts"
+    }
+  },
+  "groups": {
+    "title": "Groupes",
+    "subtitle": "Ta bande pour courir, partir en trail ou randonner.",
+    "tabsLabel": "Sections des groupes",
+    "tabs": {
+      "mine": "Mes groupes",
+      "discover": "Découvrir"
+    },
+    "allLevels": "Tous niveaux",
+    "sportsTitle": "Sports",
+    "about": "À propos du groupe",
+    "website": "Site web",
+    "instagram": "Instagram",
+    "memberCount": "{count, plural, =0 {Aucun membre} one {# membre} other {# membres}}",
+    "distance": "à {km} km",
+    "status": {
+      "pending": "En attente",
+      "member": "Membre"
+    },
+    "roles": {
+      "owner": "Propriétaire",
+      "admin": "Admin",
+      "member": "Membre"
+    },
+    "types": {
+      "club": "Club",
+      "local": "Groupe local",
+      "general": "Groupe ouvert"
+    },
+    "visibility": {
+      "private": "Groupe privé"
+    },
+    "joinPolicy": {
+      "approval": "Validation requise"
+    },
+    "loadError": "Impossible de charger le groupe",
+    "manage": "Gérer",
+    "notFound": {
+      "title": "Ce groupe n'est pas disponible",
+      "body": "Il n'existe peut-être pas, il est privé ou il n'est plus actif.",
+      "action": "Découvrir des groupes"
+    },
+    "notice": {
+      "invited": "Tu as été invité·e dans ce groupe. Tu viens ?",
+      "pending": "Ta demande est envoyée. On te prévient dès qu'elle est acceptée.",
+      "member": "Tu en fais partie en tant que {role}."
+    },
+    "nextMeetup": {
+      "title": "Prochaine sortie",
+      "emptyTitle": "Aucune sortie en vue",
+      "emptyBody": "Quand le groupe prévoira sa prochaine sortie, tu la verras ici."
+    },
+    "meetups": {
+      "title": "Sorties du groupe",
+      "emptyTitle": "Pas d’autres sorties pour l’instant",
+      "emptyBody": "Les prochaines sorties du groupe apparaîtront ici."
+    },
+    "leave": {
+      "button": "Quitter le groupe",
+      "ownerHint": "Tu es propriétaire : pour partir, transfère d'abord la propriété à quelqu'un d'autre.",
+      "title": "Quitter {name} ?",
+      "description": "Tu ne verras plus ses sorties ni son chat. Tu pourras revenir quand tu veux.",
+      "descriptionPrivate": "C'est un groupe privé : il te faudra une nouvelle invitation pour revenir.",
+      "confirm": "Quitter",
+      "cancel": "Annuler",
+      "goToMembers": "Aller aux membres"
+    },
+    "actions": {
+      "join": "Rejoindre",
+      "request": "Demander à rejoindre",
+      "cancelRequest": "Annuler la demande",
+      "declineInvitation": "Refuser",
+      "acceptInvitation": "Accepter l'invitation",
+      "createMeetup": "Créer une sortie",
+      "chat": "Chat"
+    },
+    "membersCard": {
+      "title": "{count, plural, one {# membre} other {# membres}}",
+      "seeAll": "Voir tout",
+      "admins": "{count, plural, one {# admin} other {# admins}}",
+      "empty": "Personne pour l'instant. Sois le premier !",
+      "listLabel": "Quelques membres",
+      "pending": "{count, plural, one {# demande en attente} other {# demandes en attente}}"
+    },
+    "joinDialog": {
+      "title": "Rejoindre {name} ?",
+      "description": "Tu verras ses sorties et pourras discuter dans son chat.",
+      "confirm": "Rejoindre",
+      "requestTitle": "Demander à rejoindre {name} ?",
+      "requestDescription": "Les responsables du groupe examineront ta demande et on te préviendra.",
+      "requestConfirm": "Envoyer la demande",
+      "cancel": "Annuler",
+      "dontAskAgain": "Ne plus me demander"
+    },
+    "toast": {
+      "requested": "Demande envoyée",
+      "joined": "C'est fait, tu en fais partie !",
+      "left": "Tu as quitté le groupe",
+      "requestCancelled": "Demande annulée",
+      "invitationAccepted": "Tu fais partie du groupe !",
+      "invitationDeclined": "Invitation refusée"
+    },
+    "errors": {
+      "groupNotFound": "Ce groupe n'est plus disponible.",
+      "ownerMustTransfer": "Tu es propriétaire : transfère d'abord la propriété à un autre membre pour pouvoir partir.",
+      "ownerCannotLeave": "Tu es le seul membre et le propriétaire : tu ne peux pas partir. Écris-nous si tu veux fermer le groupe.",
+      "notManager": "Seuls les responsables du groupe peuvent faire cela.",
+      "notOwner": "Seul le propriétaire peut faire cela.",
+      "notAllowed": "Tu n'as pas le droit de faire cela.",
+      "memberNotFound": "Cette personne n'est plus dans le groupe.",
+      "notPending": "C'est déjà réglé. On a mis la liste à jour.",
+      "notActive": "Cette personne n'est pas encore membre active.",
+      "isOwner": "Le propriétaire ne peut pas être modifié ainsi.",
+      "self": "Tu ne peux pas le faire sur toi-même.",
+      "userNotAvailable": "Cette personne n'est pas disponible.",
+      "alreadyMember": "Déjà membre du groupe.",
+      "joinRequestPending": "Cette personne a déjà demandé à rejoindre : accepte-la dans Demandes.",
+      "invitationNotFound": "Cette invitation n'existe plus.",
+      "tooManySuggestions": "Tu as déjà {max} suggestions en attente. Attends qu'on les examine pour en envoyer une autre.",
+      "noProfile": "Complète ton profil avant de continuer.",
+      "network": "Pas de connexion. Réessaie dans un instant.",
+      "generic": "Un problème est survenu. Réessaie."
+    },
+    "mine": {
+      "title": "Mes groupes",
+      "empty": {
+        "title": "Tu n'es encore dans aucun groupe",
+        "body": "Cherche des groupes de ton sport près de chez toi et rejoins-les.",
+        "action": "Découvrir des groupes"
+      }
+    },
+    "invitations": {
+      "receivedTitle": "Invitations",
+      "invitedBy": "{name} t'invite",
+      "invited": "Tu as été invité·e",
+      "decline": "Refuser",
+      "accept": "Accepter",
+      "declineNamed": "Refuser l'invitation à {name}",
+      "acceptNamed": "Accepter l'invitation à {name}"
+    },
+    "discover": {
+      "resultsLabel": "Groupes trouvés",
+      "noResults": {
+        "title": "Aucun groupe ne correspond",
+        "body": "Essaie d'autres filtres ou suggère le groupe qui te manque."
+      },
+      "empty": {
+        "title": "Pas encore de groupes",
+        "body": "Il en manque un ? Suggère-le et on l'examinera."
+      }
+    },
+    "suggest": {
+      "cta": "Suggérer un groupe",
+      "title": "Suggérer un groupe",
+      "subtitle": "Dis-nous quel groupe manque. On l'examine et, s'il convient, on le crée avec toi aux commandes.",
+      "name": "Nom du groupe",
+      "namePlaceholder": "ex. Trail Sierra Norte",
+      "description": "Description",
+      "descriptionHint": "Ce que vous faites, quand vous sortez, pour qui. {max} caractères max.",
+      "sports": "Sports",
+      "type": "Type de groupe",
+      "typeHints": {
+        "club": "Un club avec sa propre organisation.",
+        "local": "Des gens d'une même commune.",
+        "general": "Ouvert à tous, sans commune fixe."
+      },
+      "municipality": "Commune",
+      "municipalityRequiredHint": "Un groupe local a besoin de sa commune.",
+      "reviewNote": "Tu peux avoir jusqu'à {max} suggestions en attente à la fois.",
+      "submit": "Envoyer la suggestion",
+      "sent": "Suggestion envoyée ! On te préviendra après l'avoir examinée.",
+      "fieldErrors": {
+        "name_required": "Donne un nom au groupe.",
+        "name_too_short": "Le nom est trop court (3 caractères min.).",
+        "name_too_long": "Le nom est trop long (120 caractères max.).",
+        "description_too_long": "La description est trop longue (2000 caractères max.).",
+        "description_invalid": "La description n'est pas valide.",
+        "sports_required": "Choisis au moins un sport.",
+        "sports_too_many": "Trop de sports.",
+        "sports_invalid": "Ce sport n'est pas au catalogue.",
+        "sports_duplicate": "Tu as répété un sport.",
+        "type_invalid": "Choisis un type de groupe.",
+        "municipalityId_required": "Choisis la commune du groupe.",
+        "municipalityId_invalid": "Cette commune n'est pas valide.",
+        "generic": "Vérifie ce champ."
+      }
+    },
+    "suggestions": {
+      "link": "Mes suggestions",
+      "title": "Mes suggestions",
+      "subtitle": "Les groupes que tu as proposés et où ils en sont. Tu peux en avoir {max} en attente à la fois.",
+      "empty": {
+        "title": "Tu n'as encore suggéré aucun groupe",
+        "body": "Le groupe de ta région manque ? Propose-le et on l'examinera.",
+        "action": "Suggérer un groupe"
+      },
+      "status": {
+        "pending": "En cours d'examen",
+        "approved": "Acceptée",
+        "rejected": "Refusée"
+      },
+      "sentOn": "Envoyée le {date}",
+      "adminNote": "Note de l'équipe :",
+      "goToGroup": "Aller au groupe"
+    },
+    "filters": {
+      "button": "Filtres",
+      "remove": "Retirer le filtre {label}",
+      "title": "Chercher des groupes",
+      "name": "Nom",
+      "namePlaceholder": "Nom du groupe",
+      "area": "Zone",
+      "areaHint": "Choisis d'abord une commune",
+      "areaTown": "Cette commune seulement",
+      "areaNear": "Près de cette commune",
+      "areaProvince": "Toute sa province",
+      "radius": "Distance",
+      "radiusKm": "Jusqu'à {km} km",
+      "chipNear": "À {km} km de {town}",
+      "chipProvince": "Province de {province}"
+    },
+    "members": {
+      "title": "Membres",
+      "tabsLabel": "Sections des membres",
+      "tabs": {
+        "active": "Membres",
+        "requests": "Demandes",
+        "invitations": "Inviter"
+      },
+      "activeEmpty": "Pas encore de membres",
+      "promote": "Nommer admin",
+      "promoteNamed": "Nommer {name} admin",
+      "demote": "Retirer admin",
+      "demoteNamed": "Retirer le rôle d'admin à {name}",
+      "transfer": "Transférer la propriété",
+      "transferNamed": "Transférer la propriété à {name}",
+      "remove": "Exclure",
+      "removeNamed": "Exclure {name} du groupe",
+      "cancel": "Annuler",
+      "confirmTransfer": {
+        "title": "Transférer la propriété à {name} ?",
+        "description": "Cette personne dirigera le groupe et tu deviendras admin. Impossible d'annuler depuis ici.",
+        "confirm": "Transférer la propriété"
+      },
+      "confirmRemove": {
+        "title": "Exclure {name} ?",
+        "description": "Cette personne quittera le groupe. Elle pourra redemander à le rejoindre.",
+        "confirm": "Exclure"
+      },
+      "requestsEmpty": {
+        "title": "Aucune demande",
+        "body": "Quand quelqu'un demandera à rejoindre, ça apparaîtra ici."
+      },
+      "requestedOn": "Demande du {date}",
+      "reject": "Refuser",
+      "rejectNamed": "Refuser la demande de {name}",
+      "approve": "Accepter",
+      "approveNamed": "Accepter la demande de {name}",
+      "inviteTitle": "Inviter des gens",
+      "inviteSearch": "Chercher des personnes",
+      "inviteHint": "Laisse vide pour voir tes amis.",
+      "invitePlaceholder": "Nom",
+      "inviteResults": "Personnes trouvées",
+      "inviteFriends": "Tes amis",
+      "inviteNoResults": "Personne ne porte ce nom",
+      "inviteNoFriends": "Tu n'as pas encore d'amis à inviter",
+      "invited": "{name} est déjà invité·e",
+      "inviteNamed": "Inviter {name}",
+      "pendingTitle": "Invitations en attente",
+      "pendingEmpty": "Aucune invitation en attente",
+      "invitedOn": "Envoyée le {date}",
+      "invitedByName": "par {name}",
+      "cancelInvitation": "Retirer",
+      "cancelInvitationNamed": "Retirer l'invitation à {name}",
+      "toast": {
+        "approve": "{name} fait partie du groupe",
+        "reject": "Demande de {name} refusée",
+        "promote": "{name} est maintenant admin",
+        "demote": "{name} n'est plus admin",
+        "transfer_ownership": "{name} dirige maintenant le groupe",
+        "remove": "{name} ne fait plus partie du groupe",
+        "invite": "Invitation envoyée à {name}",
+        "cancelInvitation": "Invitation retirée"
+      }
+    },
+    "public": {
+      "metaTitle": "Groupes de running, trail et randonnée",
+      "metaDescription": "Trouve des groupes de running, trail, randonnée et vélo près de chez toi et pars en sortie accompagné.",
+      "detailMetaTitle": "Groupe",
+      "title": "Des groupes près de chez toi",
+      "subtitle": "Cherche par sport, niveau et commune, et rejoins les gens avec qui tu vas sortir.",
+      "noResultsBody": "Essaie d'autres filtres ou une commune voisine.",
+      "emptyBody": "Les groupes publics arrivent très bientôt.",
+      "allGroups": "Tous les groupes",
+      "ctaTitle": "Tu viens ?",
+      "ctaTitleGroup": "Rejoins {name} sur Rutamigo",
+      "ctaText": "Crée ton compte gratuit, choisis tes sports et sors avec ton groupe.",
+      "ctaJoin": "Rejoindre sur Rutamigo",
+      "ctaOpen": "Ouvrir dans Rutamigo",
+      "ctaRegister": "Créer un compte"
+    }
+  },
+  "meetups": {
+    "title": "Sorties",
+    "subtitle": "Sors avec des gens à ton rythme, près de chez toi.",
+    "create": "Créer une sortie",
+    "tabsLabel": "Listes de sorties",
+    "tabs": {
+      "upcoming": "À venir",
+      "going": "J’y vais",
+      "organised": "J’organise",
+      "past": "Passées"
+    },
+    "status": {
+      "scheduled": "Prévue",
+      "in_progress": "En cours",
+      "finished": "Terminée",
+      "cancelled": "Annulée"
+    },
+    "myStatus": {
+      "organiser": "Tu organises",
+      "signed_up": "Tu y vas",
+      "waitlisted": "Sur liste d’attente"
+    },
+    "countdown": {
+      "minutes": "Dans {count} min",
+      "hours": "Dans {count} h",
+      "days": "{count, plural, one {Dans # jour} other {Dans # jours}}"
+    },
+    "capacity": {
+      "summary": "{occupied} places sur {capacity}",
+      "unlimited": "{occupied} inscrits",
+      "full": "Plus de places",
+      "seatsLeft": "{count, plural, one {Reste # place} other {Restent # places}}",
+      "meterLabel": "Places prises",
+      "signedUp": "{count} inscrits",
+      "guests": "{count, plural, one {# invité} other {# invités}}",
+      "waitlist": "{count} sur liste d’attente"
+    },
+    "card": {
+      "distance": "{km} km",
+      "elevation": "+{m} m",
+      "pace": "{value} /km",
+      "speed": "{value} km/h",
+      "personal": "Sortie perso",
+      "away": "À {km} km",
+      "recurring": "Récurrente"
+    },
+    "dayHeader": {
+      "relative": "{relative} · {date}",
+      "today": "Aujourd’hui",
+      "tomorrow": "Demain",
+      "yesterday": "Hier"
+    },
+    "filters": {
+      "button": "Filtres",
+      "title": "Chercher des sorties",
+      "remove": "Retirer le filtre {label}",
+      "area": "Zone",
+      "areaHint": "Choisis d’abord une commune",
+      "areaTown": "Cette commune",
+      "areaNear": "À proximité",
+      "areaProvince": "Toute la province",
+      "radius": "Rayon",
+      "radiusKm": "{km} km",
+      "chipNear": "{town} + {km} km",
+      "chipProvince": "Province de {province}",
+      "from": "Du",
+      "to": "Au",
+      "chipFrom": "À partir du {date}",
+      "chipTo": "Jusqu’au {date}"
+    },
+    "empty": {
+      "noResults": {
+        "title": "Aucune sortie avec ces filtres",
+        "body": "Essaie un autre jour, une zone plus large ou un autre sport."
+      },
+      "upcoming": {
+        "title": "Pas encore de sorties",
+        "body": "Rejoins un groupe pour voir ses sorties, ou crée la tienne.",
+        "action": "Explorer les groupes"
+      },
+      "going": {
+        "title": "Tu n’es inscrit à rien",
+        "body": "Trouve une sortie qui te va et inscris-toi.",
+        "action": "Voir les sorties à venir"
+      },
+      "organised": {
+        "title": "Tu n’as organisé aucune sortie",
+        "body": "Choisis un jour, un lieu et un rythme : les gens viendront."
+      },
+      "past": {
+        "title": "Aucune sortie passée",
+        "body": "Les sorties auxquelles tu es allé apparaîtront ici."
+      }
+    },
+    "errors": {
+      "notFound": "Cette sortie n’est plus disponible.",
+      "organizerCannotLeave": "Tu organises cette sortie : tu ne peux pas la quitter, mais tu peux l’annuler.",
+      "full": "Il ne reste plus de places.",
+      "guestLimit": "Tu as atteint la limite d’invités.",
+      "tooEarly": "C’est trop tôt : on peut démarrer au plus 2 heures avant.",
+      "inPast": "L’heure de départ est passée : impossible de la réactiver.",
+      "cancelled": "Cette sortie est annulée.",
+      "closed": "Les inscriptions à cette sortie sont fermées.",
+      "finished": "Cette sortie est déjà terminée.",
+      "notEditable": "Cette sortie ne peut plus être modifiée.",
+      "notCancellable": "Seules les sorties prévues peuvent être annulées.",
+      "notCancelled": "Cette sortie n’est pas annulée.",
+      "windowClosed": "L’appel est fermé pour le moment.",
+      "participantWaitlisted": "Cette personne est sur liste d’attente et n’a pas de place.",
+      "attendanceDisabled": "Ce groupe ne fait pas l’appel.",
+      "membershipRequired": "Seuls les membres actifs du groupe peuvent le faire.",
+      "notParticipant": "Seuls les participants et les membres du groupe peuvent le faire.",
+      "notAllowed": "Tu ne peux pas faire ça.",
+      "notManager": "Seuls l’organisateur et les admins du groupe peuvent le faire.",
+      "noProfile": "Complète d’abord ton profil.",
+      "gone": "Ça n’existe plus.",
+      "invalid": "Certaines données ne sont pas valides.",
+      "network": "Pas de connexion. Réessaie dans un instant.",
+      "generic": "Une erreur est survenue. Réessaie.",
+      "groupUnavailable": "Impossible de charger ce groupe."
+    },
+    "toast": {
+      "joined": "Tu es inscrit ! À bientôt.",
+      "waitlisted": "C’est complet : tu es numéro {position} sur la liste d’attente.",
+      "left": "Tu as quitté la sortie.",
+      "leftWaitlist": "Tu as quitté la liste d’attente.",
+      "guestAdded": "Invité ajouté.",
+      "guestRemoved": "Invité retiré.",
+      "cancelled": "Sortie annulée. Nous prévenons tout le monde.",
+      "reactivated": "La sortie est de nouveau prévue.",
+      "started": "C’est parti ! Profitez-en.",
+      "finished": "Sortie terminée. Bravo !"
+    },
+    "actions": {
+      "join": "Je viens",
+      "joinWaitlist": "M’inscrire sur liste d’attente",
+      "leave": "Me désinscrire",
+      "leaveWaitlist": "Quitter la liste d’attente",
+      "addGuest": "Ajouter un invité",
+      "manage": "Gérer",
+      "edit": "Modifier",
+      "start": "On part",
+      "finish": "Terminer",
+      "attendance": "Faire l’appel",
+      "cancel": "Annuler la sortie",
+      "reactivate": "Réactiver",
+      "waitlistPosition": "Tu es numéro {position} sur la liste d’attente",
+      "state": {
+        "cancelled": "Cette sortie est annulée.",
+        "finished": "Cette sortie est terminée.",
+        "inProgress": "Cette sortie est en cours.",
+        "closed": "Les inscriptions sont fermées."
+      }
+    },
+    "dialogs": {
+      "cancel": "Annuler"
+    },
+    "joinDialog": {
+      "title": "Rejoindre « {title} » ?",
+      "description": "L’organisateur saura que tu viens. Si tu ne peux plus, désinscris-toi pour libérer ta place.",
+      "waitlistTitle": "T’inscrire sur la liste d’attente de « {title} » ?",
+      "waitlistDescription": "C’est complet pour l’instant. Si une place se libère, elle est pour toi et on te prévient.",
+      "dontAskAgain": "Ne plus me demander"
+    },
+    "leaveDialog": {
+      "title": "Quitter cette sortie ?",
+      "description": "Ta place passe à la personne suivante sur la liste d’attente. Tes invités partent avec toi.",
+      "waitlistTitle": "Quitter la liste d’attente ?",
+      "waitlistDescription": "Tu perdras ta place dans la file."
+    },
+    "guestDialog": {
+      "title": "Ajouter un invité",
+      "description": "Quelqu’un sans compte qui vient avec toi. Il prend une place ; tu peux en amener jusqu’à {max}.",
+      "name": "Nom de l’invité",
+      "confirm": "Ajouter l’invité"
+    },
+    "cancelDialog": {
+      "title": "Annuler cette sortie ?",
+      "description": "Toutes les personnes inscrites recevront un avis avec le motif. Tu peux la réactiver tant qu’elle n’a pas commencé.",
+      "reason": "Motif",
+      "reasonHint": "Au moins {min} caractères. Par exemple : alerte orage.",
+      "confirm": "Annuler la sortie",
+      "keep": "La garder"
+    },
+    "reactivateDialog": {
+      "title": "Réactiver cette sortie ?",
+      "description": "Elle redevient prévue et nous prévenons les inscrits."
+    },
+    "notFound": {
+      "title": "Cette sortie n’est pas disponible",
+      "body": "Elle est peut-être privée, d’un groupe dont tu ne fais pas partie, ou n’existe plus.",
+      "action": "Voir les sorties"
+    },
+    "detail": {
+      "title": "Sortie",
+      "loadError": "Impossible de charger la sortie",
+      "private": "Groupe uniquement",
+      "zoneNote": "{time} heure locale ({zone})",
+      "progressLabel": "Progression",
+      "cancelledTitle": "Annulée",
+      "cancelledReason": "Motif : {reason}",
+      "membersOnly": "Seuls les membres du groupe peuvent s’inscrire à cette sortie.",
+      "description": "À propos de la sortie",
+      "meetingPoint": "Point de rendez-vous",
+      "townCentre": "Centre de {town}",
+      "openMap": "Ouvrir sur la carte",
+      "route": "Parcours",
+      "places": "Places",
+      "participants": "{count, plural, one {# personne inscrite} other {# personnes inscrites}}",
+      "participantsLabel": "Personnes inscrites",
+      "seeAll": "Tout voir",
+      "noParticipants": "Personne ne s’est encore inscrit.",
+      "more": "{count} de plus",
+      "guestsLine": "{count, plural, one {Invité} other {Invités}} : {names}",
+      "organiser": "Organisateur",
+      "you": "Toi",
+      "organiserHidden": "Non disponible",
+      "group": "Groupe",
+      "personal": "Sortie perso, sans groupe",
+      "links": "Liens",
+      "link": {
+        "strava": "Strava",
+        "instagram": "Instagram",
+        "facebook": "Facebook"
+      },
+      "stats": {
+        "distance": "Distance",
+        "distanceValue": "{km} km",
+        "elevation": "Dénivelé",
+        "elevationValue": "+{m} m",
+        "duration": "Durée",
+        "durationValue": "{hours} h {minutes} min",
+        "pace": "Allure",
+        "paceValue": "{value} /km",
+        "speed": "Vitesse",
+        "speedValue": "{value} km/h",
+        "level": "Niveau",
+        "anyLevel": "Tous niveaux",
+        "attributes": "Bon à savoir"
+      }
+    },
+    "comments": {
+      "title": "Commentaires",
+      "loading": "Chargement des commentaires…",
+      "retry": "Réessayer",
+      "empty": "Pas encore de commentaires. Dis bonjour !",
+      "loadMore": "Charger plus de commentaires",
+      "label": "Ton commentaire",
+      "placeholder": "Pose une question sur le parcours, propose du covoiturage…",
+      "send": "Envoyer",
+      "reply": "Répondre",
+      "replyTo": "Répondre à {name}",
+      "replyingTo": "Réponse à {name}",
+      "cancelReply": "Annuler la réponse",
+      "inReplyTo": "À {name} :",
+      "delete": "Supprimer",
+      "deleted": "Commentaire supprimé.",
+      "deleteTitle": "Supprimer ce commentaire ?",
+      "deleteDescription": "C’est définitif. Les réponses restent.",
+      "deleteConfirm": "Supprimer",
+      "cancel": "Annuler",
+      "cannotComment": "Seuls les participants et les membres du groupe peuvent commenter.",
+      "errors": {
+        "required": "Écris quelque chose d’abord.",
+        "tooLong": "Au plus {max} caractères.",
+        "replyGone": "Ce commentaire n’existe plus. Ton texte est toujours là."
+      }
+    },
+    "form": {
+      "steps": {
+        "basics": "Quand et où",
+        "details": "Détails",
+        "plan": "Parcours et allure",
+        "summary": "Résumé"
+      },
+      "readOnly": "Impossible à modifier une fois la sortie créée.",
+      "group": "Groupe",
+      "groupHint": "Seuls les membres du groupe créent ses sorties.",
+      "personal": "Sortie perso (sans groupe)",
+      "personalHint": "Ouverte à tous, jusqu’à {max} personnes.",
+      "sport": "Sport",
+      "sportFromGroup": "Seulement les sports du groupe.",
+      "chooseSport": "Choisis un sport",
+      "discipline": "Discipline",
+      "disciplineAny": "Pas de discipline précise",
+      "date": "Jour",
+      "time": "Heure",
+      "timezone": "Fuseau horaire : {zone}",
+      "municipality": "Commune",
+      "title": "Titre",
+      "titlePlaceholder": "Footing tranquille du samedi au parc",
+      "description": "Description",
+      "descriptionPlaceholder": "Parcours, pauses, quoi apporter…",
+      "meetingPoint": "Point de rendez-vous",
+      "meetingPointPlaceholder": "Fontaine de la grand-place",
+      "meetingPointHint": "Laisse vide pour se retrouver au centre de la commune.",
+      "useLocation": "Ajouter ma position exacte",
+      "locating": "Localisation…",
+      "locationAdded": "Position exacte enregistrée ({lat}, {lng})",
+      "removeLocation": "Retirer la position",
+      "locationError": "Impossible d’obtenir ta position.",
+      "links": "Liens",
+      "stravaUrl": "Strava",
+      "instagramUrl": "Instagram",
+      "facebookUrl": "Facebook",
+      "distance": "Distance (km)",
+      "elevation": "Dénivelé positif (m)",
+      "duration": "Durée estimée",
+      "hours": "Heures",
+      "minutes": "Minutes",
+      "level": "Niveau",
+      "levelAny": "Tous niveaux",
+      "paceMin": "Allure la plus rapide (min/km)",
+      "paceMax": "Allure la plus lente (min/km)",
+      "paceHint": "Par exemple 5:30",
+      "speedMin": "Vitesse la plus lente (km/h)",
+      "speedMax": "Vitesse la plus rapide (km/h)",
+      "speedHint": "Par exemple 25",
+      "attributes": "Bon à savoir",
+      "maxParticipants": "Places",
+      "maxParticipantsHint": "Jusqu’à {max}, invités compris.",
+      "visibility": "Qui peut la voir",
+      "visibilityPublic": "Tout le monde",
+      "visibilityPrivate": "Membres du groupe uniquement",
+      "visibilityForcedPrivate": "Le groupe est privé, la sortie aussi.",
+      "visibilityForcedPublic": "Les sorties perso sont toujours publiques.",
+      "when": "Quand",
+      "townCentre": "Centre de la commune",
+      "plan": "Programme",
+      "summaryDistance": "{km} km",
+      "summaryElevation": "+{m} m",
+      "summaryDuration": "{hours} h {minutes} min",
+      "summaryPace": "{value} /km",
+      "summarySpeed": "{value} km/h",
+      "editField": "Modifier : {field}"
+    },
+    "fieldErrors": {
+      "required": "Ce champ est obligatoire.",
+      "invalid": "Ce n’est pas valide.",
+      "too_short": "Trop court (au moins 3 caractères).",
+      "too_long": "Trop long.",
+      "too_many": "{max, plural, =0 {C’est trop.} other {Au plus #.}}",
+      "past": "Ce moment est déjà passé.",
+      "too_far": "Au plus un an à l’avance.",
+      "mismatch": "Cette discipline appartient à un autre sport.",
+      "out_of_range": "Hors de la plage habituelle de ce sport.",
+      "range": "La plage est inversée.",
+      "not_applicable": "Ce sport ne l’utilise pas.",
+      "immutable": "Impossible à modifier une fois la sortie créée.",
+      "not_in_group": "Le groupe ne pratique pas ce sport.",
+      "group_required": "Seules les sorties de groupe peuvent être privées.",
+      "group_private": "Les sorties d’un groupe privé sont privées.",
+      "below_occupied": "Il y a déjà {occupied} places prises.",
+      "not_found": "Introuvable."
+    },
+    "wizard": {
+      "title": "Nouvelle sortie",
+      "stepOf": "Étape {current} sur {total} · {name}",
+      "back": "Retour",
+      "next": "Suivant",
+      "create": "Créer la sortie",
+      "created": "Sortie créée ! Partage-la avec tes proches.",
+      "restored": "Nous avons gardé le brouillon sur lequel tu travaillais.",
+      "groupMissing": "Impossible d’ouvrir ce groupe. Tu peux créer une sortie perso ou choisir un autre groupe.",
+      "fixErrors": "Vérifie les champs signalés.",
+      "discard": "Jeter le brouillon",
+      "discardTitle": "Jeter ce brouillon ?",
+      "discardDescription": "Tout ce que tu as rempli sera perdu.",
+      "discardConfirm": "Jeter",
+      "discardCancel": "Continuer"
+    },
+    "edit": {
+      "title": "Modifier la sortie",
+      "save": "Enregistrer",
+      "saved": "Modifications enregistrées.",
+      "noChanges": "Rien n’a changé.",
+      "notEditable": "Cette sortie ne peut plus être modifiée : seules les sorties prévues le peuvent.",
+      "backToMeetup": "Retour à la sortie",
+      "notifyHint": "Si tu changes le jour, l’heure, la commune ou le point de rendez-vous, nous prévenons les inscrits."
+    },
+    "participantsPage": {
+      "title": "Personnes inscrites",
+      "tabsLabel": "Participants",
+      "tabs": {
+        "signed_up": "Inscrits",
+        "waitlisted": "Liste d’attente"
+      },
+      "empty": {
+        "signed_up": "Personne ne s’est encore inscrit.",
+        "waitlisted": "Personne n’attend."
+      },
+      "organiser": "Organisateur",
+      "position": "n° {position}",
+      "guests": "{count, plural, one {# invité} other {# invités}}",
+      "addedBy": "Vient avec {name}",
+      "addedByUnknown": "Invité",
+      "removeGuest": "Retirer {name}"
+    },
+    "attendance": {
+      "title": "Faire l’appel",
+      "progress": "{done} sur {total} vérifiés",
+      "empty": "Personne à appeler.",
+      "guest": "Invité",
+      "markLabel": "Présence de {name}",
+      "statuses": {
+        "signed_up": "Non vérifié",
+        "present": "Présent",
+        "no_show": "Absent",
+        "completed": "A terminé",
+        "did_not_finish": "N’a pas terminé"
+      },
+      "blocked": {
+        "notManager": "Seuls l’organisateur et les admins du groupe font l’appel.",
+        "disabled": "Ce groupe ne fait pas l’appel.",
+        "cancelled": "La sortie est annulée.",
+        "window": "L’appel ouvre {before} h avant le départ et ferme {after} h après le début."
+      }
+    },
+    "public": {
+      "metaTitle": "Sorties running, trail et randonnée",
+      "metaDescription": "Trouve des sorties running, trail et randonnée près de chez toi, par sport, niveau et allure.",
+      "detailMetaTitle": "Sortie",
+      "title": "Sorties près de chez toi",
+      "subtitle": "Running, trail et randonnée à ton rythme. Connecte-toi pour t’inscrire.",
+      "emptyBody": "Aucune sortie publique pour l’instant. Reviens bientôt !",
+      "all": "Toutes les sorties",
+      "organiser": "Organisée par {name}",
+      "ctaTitle": "Tu viens ?",
+      "ctaTitleMeetup": "Tu vas à « {title} » ?",
+      "ctaText": "Connecte-toi pour t’inscrire, amener quelqu’un et parler avec le groupe.",
+      "ctaJoin": "Se connecter pour s’inscrire",
+      "ctaOpen": "Ouvrir dans Rutamigo",
+      "ctaRegister": "Créer un compte"
+    },
+    "home": {
+      "title": "Mes prochaines sorties",
+      "seeAll": "Tout voir",
+      "empty": "Tu n’es encore inscrit à aucune sortie.",
+      "find": "Trouver une sortie"
+    }
+  },
+  "notifications": {
+    "types": {
+      "meetup_participant_joined": "{status, select, waitlisted {{name} est sur la liste d’attente de « {title} »} other {{name} s’est inscrit à « {title} »}}",
+      "meetup_waitlist_promoted": "Une place s’est libérée : tu vas à « {title} » !",
+      "meetup_updated": "« {title} » a changé. Vérifie le jour et le point de rendez-vous.",
+      "meetup_cancelled": "« {title} » est annulée : {reason}",
+      "meetup_reactivated": "« {title} » est de nouveau prévue.",
+      "meetup_comment": "{reply, select, true {{name} t’a répondu dans « {title} »} other {{name} a commenté « {title} »}}"
     }
   }
 }

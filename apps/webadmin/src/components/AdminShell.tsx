@@ -3,13 +3,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, LogOut, MapPin, Mountain, Users, type LucideIcon } from 'lucide-react';
+import { Lightbulb, LayoutDashboard, LogOut, MapPin, Mountain, Users, UsersRound, type LucideIcon } from 'lucide-react';
 import { LogoMark, cn } from '@rutamigo/ui';
 import { getSession, isAuthenticated, logout } from '@/lib/auth';
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/', label: 'Panel', icon: LayoutDashboard },
   { href: '/users', label: 'Usuarios', icon: Users },
+  { href: '/groups', label: 'Grupos', icon: UsersRound },
+  { href: '/group-suggestions', label: 'Sugerencias', icon: Lightbulb },
   { href: '/sports', label: 'Deportes', icon: Mountain },
   { href: '/municipalities', label: 'Municipios', icon: MapPin },
 ];

@@ -9,7 +9,8 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
       {children}
-      <Toaster position="top-center" richColors />
+      {/* Top of the z scale (theme.css), above dialogs and the tab bar. */}
+      <Toaster position="top-center" richColors style={{ zIndex: 'var(--ra-z-toast)' }} />
     </AuthProvider>
   );
 }

@@ -10,6 +10,10 @@ Supabase: `profiles.user_id` es `auth.users.id`, y casi todas las FK de personas
 | `1800100000000_groups-and-routes` | `groups`, `group_sports`, `group_members`, `group_images`, `routes`, `route_sports`, `route_images`, `group_routes` |
 | `1800200000000_meetups` | `meetups`, `meetup_participants`, `meetup_guests`, `meetup_images`, `meetup_comments` |
 | `1800300000000_cycling-and-sport-attributes` | Ciclismo (`data/sports-cycling.json`), métrica `speed`, CHECKs de ritmo 60–1200, `attributes jsonb` en `profile_sports` y `meetups` |
+| `1800400000000_social-and-notifications` | `notifications.title`/`message` opcionales y `data jsonb`; `friend_requests.responded_at`; índices keyset de solicitudes pendientes, periodo de espera y bloqueos |
+| `1800500000000_groups-membership` | `groups.show_join_confirmation` / `member_count` / `is_active`; `group_members.requested_at` / `approved_by`, un solo owner por grupo e índices; `group_suggestions`, `group_invitations` |
+| `1800600000000_meetups-participation` | `meetup_participants.status` (`signed_up \| waitlisted`) + `waitlisted_at` (lista de espera); índices de la cola, de contadores por estado, keyset `meetups (starts_at, id)` y `meetup_comments (meetup_id, created_at, id)` |
+| `1800700000000_meetup-series` | `meetup_series` (plantilla + regla semanal de las citas fijas); `meetups.series_id` / `series_occurrence_date` / `series_detached` con UNIQUE `(series_id, series_occurrence_date)` |
 
 Una migración ya aplicada **nunca se edita**: los cambios van en una migración nueva.
 
@@ -74,8 +78,16 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
 - **profile_sports**: PK `(user_id, sport)`, `level`, `discipline_slugs[]`, `pace_sec_per_km`,
   `attributes jsonb` (objeto; preguntas de perfil del deporte), `is_primary` (como mucho uno por usuario, mediante un índice único parcial).
 - **friend_requests**: solo puede haber una pendiente por par y dirección (índice único
-  parcial); las contestadas se conservan como historial.
-- **friendships** y **blocked_users**: PK compuesta, sin relaciones consigo mismo.
+  parcial); las contestadas se conservan como historial. `responded_at` se rellena al aceptar o
+  rechazar (CHECK: `pending` ⇔ `responded_at IS NULL`) y marca el periodo de espera de 30 días
+  tras un rechazo. Cancelar una pendiente borra la fila. Índices parciales
+  `(addressee_id, created_at DESC, id DESC)` y `(requester_id, created_at DESC, id DESC)` para las
+  pendientes y `(requester_id, addressee_id, created_at DESC)` para las contestadas.
+- **friendships**: una fila por dirección (A→B y B→A), PK compuesta, sin relaciones consigo
+  mismo.
+- **blocked_users**: PK compuesta `(blocker_id, blocked_id)`, sin relaciones consigo mismo;
+  índice `(blocker_id, created_at DESC, blocked_id DESC)` para la lista de bloqueados.
+  Ver [FEATURE_SOCIAL.md](../features/FEATURE_SOCIAL.md).
 
 ### Grupos
 - **groups**:
@@ -84,11 +96,29 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   - `visibility`, `join_policy` (`open | approval`);
   - `max_meetup_participants` (aforo por defecto de sus citas, 49);
   - `attendance_enabled`, `sexes[]` (NULL = abierto a todos), enlaces, `created_by`.
+  - Desde `1800500000000`: `show_join_confirmation` (`always | ask | none`, por defecto `ask`),
+    `member_count` (miembros activos; el backend lo **recalcula** en la misma transacción de cada
+    cambio, con la fila del grupo bloqueada) e `is_active` (borrado lógico desde el panel).
+    Índice parcial `(name, id) WHERE is_active` para la búsqueda por nombre.
 - **group_sports**: PK `(group_id, sport)`, `levels[]` (vacío = todos), `discipline_slugs[]`,
   `is_primary`.
 - **group_members**: PK `(group_id, user_id)`, `role` (`owner | admin | member`), `status`
-  (`active | pending`).
+  (`active | pending`), `joined_at`, `requested_at` (solicitud en grupos `approval`),
+  `approved_by`. **Como mucho un owner por grupo** (índice único parcial
+  `group_members_one_owner_idx`); una fila `pending` solo puede ser `member` (CHECK). Índices
+  `(group_id, status, role)` y `(user_id, status)`.
+- **group_suggestions**: `user_id`, `name`, `description`, `sports[]` (no vacío; los slugs se
+  validan en código contra el catálogo), `type`, `municipality_id` (obligatorio si `local`),
+  `status` (`pending | approved | rejected`; `pending` ⇔ `reviewed_at IS NULL`), `admin_note`,
+  `created_group_id`, `reviewed_by`, `reviewed_at`. Índices `(status, created_at)` y
+  `(user_id, created_at DESC, id DESC)`.
+- **group_invitations**: `group_id`, `inviter_id` (SET NULL), `invitee_id`, `status`
+  (`pending | accepted | declined | cancelled`; `pending` ⇔ `responded_at IS NULL`). Una pendiente
+  por `(group_id, invitee_id)` (índice único parcial) e índices keyset de pendientes por invitado
+  y por grupo.
 - **group_images**, **group_routes**.
+
+  Ver [FEATURE_GROUPS.md](../features/FEATURE_GROUPS.md).
 
 ### Rutas
 - **routes**:
@@ -114,16 +144,39 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
     `auto_closed_at`, `cancelled_at`, `cancellation_reason` y `cancelled_by`
     (`cancelled` ⇔ `cancelled_at`);
   - URLs sociales (Instagram, Facebook, Strava).
-  - Índices `(sport, starts_at)`, `(municipality_id, starts_at)`, `(group_id, starts_at)` y uno
-    parcial de próximas citas.
+  - Índices `(sport, starts_at)`, `(municipality_id, starts_at)`, `(group_id, starts_at)`, uno
+    parcial de próximas citas y `(starts_at, id)` para el keyset de las listas (`1800600000000`).
 - **meetup_participants**: PK `(meetup_id, user_id)`, `attendance_status`
   (`signed_up | present | no_show | completed | did_not_finish`) y marcas de recordatorio.
+  Desde `1800600000000`: `status` (`signed_up` = con plaza, `waitlisted` = en cola; por defecto
+  `signed_up`) y `waitlisted_at` (orden de la cola; CHECK `waitlisted` ⇔ `waitlisted_at`). Los de
+  la cola **no ocupan plaza**; el backend promociona al más antiguo en la misma transacción que
+  libera una plaza, con la fila de la cita bloqueada. Índices `(meetup_id, status)` y parcial
+  `(meetup_id, waitlisted_at, user_id) WHERE status = 'waitlisted'`.
 - **meetup_guests**: acompañantes sin cuenta; cuentan para el aforo.
-- **meetup_images**, **meetup_comments** (con `reply_to_id`).
+- **meetup_images**, **meetup_comments** (con `reply_to_id`; índice keyset
+  `(meetup_id, created_at, id)`).
+- **meetup_series** (`1800700000000`, citas fijas): `group_id` (NOT NULL, CASCADE), `created_by`
+  (organizador de las ocurrencias); plantilla con las mismas columnas y CHECKs que `meetups`
+  (FK compuesta `(sport, discipline)`, ritmo, punto de encuentro, `attributes` objeto…); regla
+  `frequency` (`weekly`), `interval_weeks` 1–4, `weekdays smallint[]` (ISO 1–7, no vacío),
+  `local_time time`, `timezone`, `starts_on date`, `ends_on date` (≥ `starts_on`),
+  `horizon_days` 7–60; `is_active` ⇔ `paused_at IS NULL`; `last_generated_at` (no actualiza
+  `updated_at`: el trigger tiene `WHEN`). Índices `(group_id, created_at, id)` y parcial de activas.
+  Borrarla desvincula sus citas (trigger `BEFORE DELETE`).
+- **meetups** desde `1800700000000`: `series_id` (FK), `series_occurrence_date date`
+  (CHECK: los dos o ninguno), `series_detached` (editada sola). UNIQUE `(series_id,
+  series_occurrence_date)` (los NULL nunca chocan) para que la generación sea idempotente con
+  `ON CONFLICT DO NOTHING`; índice parcial `(series_id, starts_at)`.
+
+  Ver [FEATURE_MEETUPS.md](../features/FEATURE_MEETUPS.md) y
+  [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md).
 
 ### Sistema
 - **notifications**: `type` libre (sin CHECK, así un tipo nuevo no necesita migración), `actor_id`,
-  `related_type` / `related_id`, `action_url` y estado de lectura.
+  `related_type` / `related_id` (indexados), `action_url`, `data jsonb` (objeto) y estado de
+  lectura. Desde `1800400000000` solo se guardan el tipo y las referencias: `title` y `message`
+  son opcionales y la web pinta el texto traducido a partir del tipo.
 - **push_subscriptions**: `platform` (`web | android | ios`). `endpoint` guarda el endpoint de
   Web Push o el token nativo; las claves `p256dh` y `auth` son obligatorias solo en web.
 

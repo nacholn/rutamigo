@@ -44,3 +44,38 @@ export const municipalityRow = (overrides: Record<string, unknown> = {}) => ({
   longitude: '-8.712447',
   ...overrides,
 });
+
+export const THIRD_USER_ID = '33333333-3333-4333-8333-333333333333';
+export const REQUEST_ID = '44444444-4444-4444-8444-444444444444';
+
+/** Bearer header for handlers wrapped in the real withAuth (getUser is mocked per test). */
+export const authHeaders = { authorization: 'Bearer token', 'content-type': 'application/json' };
+
+export interface FakeResult {
+  rows?: unknown[];
+  rowCount?: number;
+}
+
+/**
+ * Fake `query` for vi.mocked(query) / a transaction client: `handler` answers each statement
+ * by what it is (undefined → no rows). rowCount defaults to the number of rows.
+ */
+export function fakeDb(handler: (sql: string, params: unknown[]) => FakeResult | undefined) {
+  return async (sql: string, params: unknown[] = []) => {
+    const result = handler(sql, params) ?? {};
+    const rows = result.rows ?? [];
+    return { rows, rowCount: result.rowCount ?? rows.length } as never;
+  };
+}
+
+/** A UserSummary row as USER_SUMMARY_COLUMNS selects it. */
+export const summaryRow = (userId: string, name: string, overrides: Record<string, unknown> = {}) => ({
+  user_id: userId,
+  name,
+  avatar_path_base: null,
+  municipality_id: '36057',
+  municipality_name: 'Vigo',
+  province_name: 'Pontevedra',
+  primary_sport: 'trail',
+  ...overrides,
+});

@@ -23,7 +23,7 @@ export function MunicipalityPicker({
   onChange,
   aria,
 }: {
-  value: Municipality | null;
+  value: Pick<Municipality, 'id' | 'name' | 'provinceName'> | null;
   onChange: (municipality: Municipality | null) => void;
   aria: FieldAria;
 }) {

@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { ChevronRight, Contact, Eye } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   PROFILE_BIO_MAX_LENGTH,
@@ -14,11 +16,16 @@ import {
   type SupportedLocale,
 } from '@rutamigo/config';
 import { toast } from '@rutamigo/ui';
+import { PageSubfooter } from '@/components/layout/ShellSlots';
+import { NavBadge, NavBadgeLabel } from '@/components/layout/private-nav';
 import { MunicipalityPicker } from '@/components/profile/MunicipalityPicker';
 import { SportPreferencesEditor } from '@/components/profile/SportPreferencesEditor';
 import { Button, Field, TextArea, TextInput, inputClass } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
+import { useShellBadges } from '@/contexts/ShellBadgesContext';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { privateApi } from '@/lib/api';
+import { formSnapshot } from '@/lib/formSnapshot';
 import { profileErrorFromApi, profileErrorKey } from '@/lib/profile-form';
 import { switchLocalePath } from '@/lib/utils';
 
@@ -31,7 +38,51 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Profile settings: PATCH /api/private/me with the whole form. */
+const FORM_ID = 'profile-settings-form';
+
+/** Contacts (with the friend-request badge) and how others see you, above the form. */
+function ProfileLinks({ userId }: { userId: string }) {
+  const t = useTranslations('social');
+  const locale = useLocale();
+  const { badges } = useShellBadges();
+  const row =
+    'flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 font-bold shadow-card transition-colors hover:bg-muted';
+  return (
+    <nav aria-label={t('contacts.title')} className="mt-6 grid gap-3 sm:grid-cols-2">
+      <Link href={`/${locale}/private/contacts`} className={row}>
+        <Contact className="size-5 shrink-0 text-primary" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block">{t('contacts.link')}</span>
+          <span className="block truncate text-sm font-normal text-muted-foreground">{t('contacts.linkHint')}</span>
+        </span>
+        <NavBadge count={badges.friendRequests} />
+        <NavBadgeLabel count={badges.friendRequests} />
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
+      <Link href={`/${locale}/private/users/${userId}`} className={row}>
+        <Eye className="size-5 shrink-0 text-secondary" aria-hidden="true" />
+        <span className="min-w-0 flex-1">{t('profile.viewPublic')}</span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
+    </nav>
+  );
+}
+
+/** What the form edits, in a comparable shape (formSnapshot). */
+function formValues(profile: Profile) {
+  return {
+    name: profile.name,
+    bio: profile.bio ?? '',
+    municipalityId: profile.municipality?.id ?? null,
+    locale: profile.locale,
+    sports: profile.sports,
+  };
+}
+
+/**
+ * Profile settings: PATCH /api/private/me with the whole form. Unsaved edits (sports editor
+ * included) are guarded: leaving asks first. Save lives in the shell's subfooter.
+ */
 export default function ProfileSettingsPage() {
   const { profile } = useAuth();
   // PrivateShell only renders pages once the profile is loaded.
@@ -53,6 +104,12 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [sports, setSports] = useState<ProfileSport[]>(profile.sports);
   const [error, setError] = useState<ProfileFieldError | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // After a save `profile` is the saved one, so the snapshot moves with it.
+  const savedSnapshot = useMemo(() => formSnapshot(formValues(profile)), [profile]);
+  const dirty =
+    formSnapshot({ name, bio, municipalityId: municipality?.id ?? null, locale, sports }) !== savedSnapshot;
+  useUnsavedChanges(dirty);
 
   const message = (field: ProfileFieldError['field']) =>
     error?.field === field ? t(profileErrorKey(error)) : null;
@@ -77,8 +134,15 @@ function ProfileForm({ profile }: { profile: Profile }) {
       return;
     }
 
+    // The form takes what the server stored, so it is clean again.
+    setName(res.data.name);
+    setBio(res.data.bio ?? '');
+    setMunicipality(res.data.municipality);
+    setLocale(res.data.locale);
+    setSports(res.data.sports);
     setProfile(res.data);
     toast.success(t('settings.saved'));
+    // Plain router on purpose: the guard has not seen the clean state yet in this tick.
     if (res.data.locale !== currentLocale) router.replace(switchLocalePath(pathname, res.data.locale));
   };
 
@@ -87,7 +151,9 @@ function ProfileForm({ profile }: { profile: Profile }) {
       <h1 className="text-3xl font-black sm:text-4xl">{t('settings.title')}</h1>
       <p className="mt-2 text-muted-foreground">{t('settings.subtitle')}</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
+      <ProfileLinks userId={profile.userId} />
+
+      <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
         <Section title={t('settings.about')}>
           <Field id="name" label={t('fields.name')} error={message('name')}>
             {(aria) => (
@@ -150,12 +216,16 @@ function ProfileForm({ profile }: { profile: Profile }) {
           </Field>
         </Section>
 
-        <div className="sticky bottom-0 -mx-4 border-t border-border bg-background/95 px-4 py-4 backdrop-blur pb-safe sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-          <Button type="submit" variant="sun" loading={saving} className="w-full sm:w-auto">
-            {t('settings.save')}
-          </Button>
-        </div>
       </form>
+
+      <PageSubfooter>
+        <p className="mr-auto hidden text-sm font-semibold text-muted-foreground sm:block" aria-live="polite">
+          {dirty ? t('settings.unsaved') : ''}
+        </p>
+        <Button type="submit" form={FORM_ID} variant="sun" loading={saving} className="w-full sm:w-auto">
+          {t('settings.save')}
+        </Button>
+      </PageSubfooter>
     </div>
   );
 }

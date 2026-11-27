@@ -90,6 +90,15 @@ o fotos).
 - `ra-rise`: entrada escalonada.
 - Todo se desactiva con `prefers-reduced-motion`.
 
+## Maquetación y capas
+
+- Alturas del shell como variables (`--ra-header-h`, `--ra-subheader-h`, `--ra-bottom-nav-h` con
+  `env(safe-area-inset-bottom)`, `--ra-subfooter-h`) y utilidades `h-header`, `top-sticky`,
+  `bottom-nav-offset`, `pb-shell-bottom`. Nunca píxeles mágicos.
+- Escala de capas: `z-subheader` < `z-header` < `z-subfooter` < `z-nav` < `z-overlay` <
+  `z-dialog` < `z-toast`. Los diálogos siempre por encima de la barra de pestañas.
+- Detalle en `docs/features/FEATURE_APP_SHELL.md`.
+
 ## Dónde se toca
 
 - **Solo** en `packages/ui/src/theme.css`, que contiene los tokens HSL/hex, el modo oscuro

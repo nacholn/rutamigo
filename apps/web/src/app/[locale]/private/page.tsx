@@ -1,11 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarDays, MapPin, Pencil, UsersRound } from 'lucide-react';
+import { Contact, MapPin, Pencil, Search, UserRoundSearch, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatPace } from '@rutamigo/config';
 import { SportBadge } from '@rutamigo/ui';
+import { NavBadge, NavBadgeLabel } from '@/components/layout/private-nav';
+import { MyNextMeetups } from '@/components/meetups/MyNextMeetups';
+import { buttonClass } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
+import { useShellBadges } from '@/contexts/ShellBadgesContext';
 import { firstName } from '@/lib/utils';
 
 /** Private home. Groups and meetups arrive in phases 2 and 3. */
@@ -14,8 +18,10 @@ export default function PrivateHomePage() {
   const profileT = useTranslations('profile');
   const sportsT = useTranslations('sports');
   const levelsT = useTranslations('levels');
+  const socialT = useTranslations('social.explore');
   const locale = useLocale();
   const { profile } = useAuth();
+  const { badges } = useShellBadges();
   if (!profile) return null; // PrivateShell only renders us with a profile
 
   const town = profile.municipality?.name ?? '';
@@ -64,11 +70,40 @@ export default function PrivateHomePage() {
         </ul>
       </section>
 
+      <section
+        aria-labelledby="explore-people"
+        className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 shadow-card sm:flex-row sm:items-center"
+      >
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary" aria-hidden="true">
+          <UserRoundSearch className="size-7" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="explore-people" className="text-xl font-extrabold">
+            {socialT('peopleTitle')}
+          </h2>
+          <p className="mt-1 text-muted-foreground">{socialT('peopleText')}</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <Link href={`/${locale}/private/people`} className={buttonClass('sun')}>
+            <Search aria-hidden="true" />
+            {socialT('peopleCta')}
+          </Link>
+          <Link
+            href={`/${locale}/private/contacts`}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
+          >
+            <Contact className="size-4" aria-hidden="true" />
+            {socialT('contactsCta')}
+            <NavBadge count={badges.friendRequests} />
+            <NavBadgeLabel count={badges.friendRequests} />
+          </Link>
+        </div>
+      </section>
+
+      <MyNextMeetups />
+
       <section className="grid gap-4 sm:grid-cols-2">
-        {[
-          { icon: UsersRound, title: t('groupsTitle'), text: t('groupsText') },
-          { icon: CalendarDays, title: t('meetupsTitle'), text: t('meetupsText') },
-        ].map(({ icon: Icon, title, text }) => (
+        {[{ icon: UsersRound, title: t('groupsTitle'), text: t('groupsText') }].map(({ icon: Icon, title, text }) => (
           <article key={title} className="rounded-2xl border border-dashed border-input p-6">
             <div className="flex items-center justify-between gap-3">
               <span className="flex size-11 items-center justify-center rounded-xl bg-secondary-soft text-secondary">

@@ -105,8 +105,63 @@
   );
 
   --radius: 1rem;
-  --header-height: 4.25rem;
-  --bottom-nav-height: 4.5rem;
+
+  /*
+   * App shell layout (docs/features/FEATURE_APP_SHELL.md). Every fixed/sticky offset derives
+   * from these: never hard-code px paddings for the header, tab bar or subfooter.
+   */
+  --ra-header-h: 4.25rem;
+  --ra-subheader-h: 3.5rem;
+  --ra-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The mobile tab bar includes the iPhone home-indicator area. */
+  --ra-bottom-nav-h: calc(4rem + var(--ra-safe-bottom));
+  --ra-subfooter-h: 4.5rem;
+  /* Room the tab bar takes at the bottom: 0 on desktop and while the virtual keyboard is open. */
+  --ra-nav-offset: var(--ra-bottom-nav-h);
+
+  /* z-index scale (utilities z-subheader … z-toast). Dialogs always sit above the shell. */
+  --ra-z-subheader: 20;
+  --ra-z-header: 30;
+  --ra-z-subfooter: 35;
+  --ra-z-nav: 40;
+  --ra-z-overlay: 50;
+  --ra-z-dialog: 60;
+  --ra-z-toast: 70;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --ra-nav-offset: 0px;
+  }
+}
+
+/* Toggled on <html> by the private shell when the on-screen keyboard is up (visualViewport). */
+html.ra-keyboard-open {
+  --ra-nav-offset: 0px;
+}
+
+html.ra-keyboard-open [data-ra-bottom-nav] {
+  display: none;
+}
+
+/*
+ * The private shell root (data-ra-shell) says which slots are filled, and the offsets that
+ * depend on them are computed there: sticky content sits under header + subheader, and the
+ * page bottom clears tab bar + subfooter.
+ */
+[data-ra-shell] {
+  --ra-subheader-offset: 0px;
+  --ra-subfooter-offset: 0px;
+  --ra-sticky-top: calc(var(--ra-header-h) + var(--ra-subheader-offset));
+  --ra-shell-bottom: calc(var(--ra-nav-offset) + var(--ra-subfooter-offset) + 2rem);
+}
+
+[data-ra-shell][data-ra-subheader] {
+  --ra-subheader-offset: var(--ra-subheader-h);
+}
+
+[data-ra-shell][data-ra-subfooter] {
+  --ra-subfooter-offset: var(--ra-subfooter-h);
 }
 
 .dark {
@@ -229,8 +284,15 @@
   --text-base: 1rem;
   --text-base--line-height: 1.6;
 
-  --spacing-header: var(--header-height);
-  --spacing-bottom-nav: var(--bottom-nav-height);
+  /* top-header, h-subheader, h-bottom-nav, min-h-subfooter, bottom-nav-offset, top-sticky,
+     pb-shell-bottom… (values above). */
+  --spacing-header: var(--ra-header-h);
+  --spacing-subheader: var(--ra-subheader-h);
+  --spacing-bottom-nav: var(--ra-bottom-nav-h);
+  --spacing-subfooter: var(--ra-subfooter-h);
+  --spacing-nav-offset: var(--ra-nav-offset);
+  --spacing-sticky: var(--ra-sticky-top);
+  --spacing-shell-bottom: var(--ra-shell-bottom);
 
   --shadow-card: 0 1px 2px rgb(27 16 53 / 0.04), 0 10px 28px -14px rgb(27 16 53 / 0.18);
   --shadow-raised: 0 2px 6px rgb(27 16 53 / 0.06), 0 22px 48px -20px rgb(108 60 240 / 0.35);
@@ -267,4 +329,33 @@
 
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* z-index scale: z-subheader < z-header < z-subfooter < z-nav < z-overlay < z-dialog < z-toast. */
+@utility z-subheader {
+  z-index: var(--ra-z-subheader);
+}
+
+@utility z-header {
+  z-index: var(--ra-z-header);
+}
+
+@utility z-subfooter {
+  z-index: var(--ra-z-subfooter);
+}
+
+@utility z-nav {
+  z-index: var(--ra-z-nav);
+}
+
+@utility z-overlay {
+  z-index: var(--ra-z-overlay);
+}
+
+@utility z-dialog {
+  z-index: var(--ra-z-dialog);
+}
+
+@utility z-toast {
+  z-index: var(--ra-z-toast);
 }

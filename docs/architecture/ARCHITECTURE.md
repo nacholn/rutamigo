@@ -22,6 +22,23 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
   - `sports.ts`: catálogo;
   - `profile.ts`: perfil con municipio y deportes; alta (onboarding) y edición;
   - `admin-users.ts`: listado de usuarios y bloqueo para el panel.
+  - `blocks.ts`: bloqueo central (`blockedEitherWaySql`, `isBlockedEitherWay`, `getBlockState`);
+    toda consulta que liste personas lo usa;
+  - `friends.ts`, `users.ts`: solicitudes, amistades, buscador y perfil público;
+  - `notifications.ts`: `createNotification` / `notify` (solo inserta tipo y referencias);
+  - `pagination.ts`: `parsePagination` (offset) y paginación por cursor (`parseCursorParams`,
+    `toCursorPage`, `CursorPage<T>`).
+  - `groups.ts`, `group-members.ts`, `group-invitations.ts`, `group-suggestions.ts`,
+    `admin-groups.ts`, `group-api.ts`: grupos (lectura y visibilidad, membresía, invitaciones,
+    sugerencias, alta solo desde el panel). Ver [FEATURE_GROUPS.md](../features/FEATURE_GROUPS.md).
+  - `meetups.ts`, `meetup-participation.ts`, `meetup-lifecycle.ts`, `meetup-comments.ts`,
+    `meetup-auto-close.ts`, `meetup-notify.ts`, `meetup-errors.ts`, `meetup-api.ts`: citas
+    (visibilidad y permisos, RSVP con lista de espera, invitados, ciclo de vida, asistencia,
+    comentarios y `closeOverdueMeetups` para el worker). Ver
+    [FEATURE_MEETUPS.md](../features/FEATURE_MEETUPS.md).
+  - `meetup-series.ts`, `meetup-series-api.ts`: citas fijas (series semanales dentro de un
+    grupo, generación idempotente `generateSeriesOccurrences` para el worker, edición "esta y
+    las siguientes"). Ver [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md).
 - **CORS** en `src/middleware.ts` + `src/lib/cors.ts`: orígenes de la lista y subdominios
   https de `DOMAIN`.
 
@@ -35,11 +52,30 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
 | `GET /api/private/me` | private | Perfil propio con municipio y deportes (404 `no_profile` antes del onboarding) |
 | `POST /api/private/me` | private | Onboarding: crea el perfil (nombre, municipio, deportes, condiciones) |
 | `PATCH /api/private/me` | private | Ajustes del perfil (nombre, bio, municipio, idioma, deportes) |
+| `GET·POST /api/private/friend-requests` · `PATCH·DELETE /api/private/friend-requests/:requestId` · `GET /api/private/friend-requests/count` | private | Solicitudes de amistad (ver [FEATURE_SOCIAL.md](../features/FEATURE_SOCIAL.md)) |
+| `GET /api/private/friends?userId=&q=` · `DELETE /api/private/friends/:userId` | private | Amigos (los míos o los de un amigo) |
+| `GET·POST /api/private/blocks` · `DELETE /api/private/blocks/:userId` | private | Bloqueos |
+| `GET /api/private/users?q=&sport=&municipalityId=` · `GET /api/private/users/:userId/overview` | private | Buscador de personas y perfil público con la relación |
+| `GET /api/public/groups` · `GET /api/public/groups/:slug` | public | Grupos públicos (búsqueda y detalle sin miembros) |
+| `GET /api/private/groups?q=&sport=&discipline=&level=&municipalityId=&provinceCode=&near=&radiusKm=&mine=` | private | Buscador de grupos con mi membresía |
+| `GET /api/private/groups/:idOrSlug/overview` | private | Detalle, primeros miembros, contadores y mi invitación |
+| `GET·POST·DELETE /api/private/groups/:id/members` · `PATCH·DELETE /api/private/groups/:id/members/:userId` | private | Miembros, unirse, salir, aprobar, roles, transferir, expulsar |
+| `GET·POST /api/private/groups/:id/invitations` · `GET /api/private/group-invitations` · `PATCH·DELETE /api/private/group-invitations/:id` | private | Invitaciones a grupos |
+| `GET·POST /api/private/group-suggestions` | private | Sugerir un grupo (máx. 3 pendientes) y ver las mías |
+| `GET /api/public/meetups` · `GET /api/public/meetups/:idOrSlug` | public | Citas públicas (búsqueda y detalle sin participantes) |
+| `GET·POST /api/private/meetups` · `GET·PATCH /api/private/meetups/:idOrSlug` | private | Buscador de citas (filtros, `going`, `organized`), alta con el organizador apuntado, detalle con permisos y edición (ver [FEATURE_MEETUPS.md](../features/FEATURE_MEETUPS.md)) |
+| `PUT·DELETE /api/private/meetups/:id/rsvp` · `GET …/participants` · `POST …/guests` · `DELETE …/guests/:guestId` | private | Apuntarse (o lista de espera) y salir, participantes, invitados |
+| `POST /api/private/meetups/:id/{cancel,reactivate,start,finish}` · `PATCH …/attendance` | private | Ciclo de vida y asistencia (organizador y admins del grupo) |
+| `GET·POST /api/private/meetups/:id/comments` · `DELETE …/comments/:commentId` | private | Comentarios paginados y respuestas |
+| `GET·POST /api/private/meetup-series` · `GET·PATCH /api/private/meetup-series/:id` · `POST …/{pause,resume,end}` | private | Citas fijas: alta (owner/admin del grupo), lista del grupo, detalle con próximas ocurrencias, edición `scope: future`, pausar/reanudar/terminar (ver [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md)) |
 | `POST /api/webadmin/auth/login` · `POST /api/webadmin/auth/refresh` | webadmin | Sesión del panel |
 | `GET /api/webadmin/sports` | webadmin | Catálogo completo, también lo inactivo |
 | `GET /api/webadmin/municipalities` | webadmin | Mismo buscador que el público |
 | `GET /api/webadmin/users?search=&status=` | webadmin | Usuarios paginados con municipio, deportes y estado |
 | `PATCH /api/webadmin/users/:userId` | webadmin | `{ isActive }`: bloquear o desbloquear una cuenta |
+| `GET /api/webadmin/group-suggestions` · `GET·PATCH /api/webadmin/group-suggestions/:id` | webadmin | Revisar sugerencias (aprobar crea el grupo con su owner en una transacción) |
+| `GET·POST /api/webadmin/groups` · `GET·PATCH·DELETE /api/webadmin/groups/:id` | webadmin | Grupos: alta con owner, edición, borrado lógico |
+| `GET·PATCH /api/webadmin/groups/:id/members` | webadmin | Miembros y cambio de rol / owner |
 
 ## Web (`apps/web`)
 
@@ -64,9 +100,14 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
 - **`@rutamigo/config`**:
   - locales y `localize`;
   - deportes, modalidades, niveles y ritmo (`formatPace`, `parsePace`, `isValidPace`);
-  - citas (estados, asistencia, aforo);
+  - citas (`meetups.ts`: estados, asistencia, aforo, lista de espera, zonas horarias, tipos de la
+    API; `meetup-payload.ts`: `parseMeetupPayload` y validadores compartidos con el asistente);
+  - citas fijas (`meetup-series.ts`: `nextOccurrences` con cambio de hora, `parseSeriesPayload`,
+    `describeRule`, tipos de la API);
   - municipios (`normalizeSearch`, `isMunicipalityId`, `boundingBox`, `haversineKm`);
   - reglas del perfil (`parseProfilePayload`, `parseProfileSports`), compartidas por web y backend;
+  - grupos (`groups.ts`): tipos, límites, `canManageMember` (matriz de roles), `parseGroupPayload`,
+    `parseGroupSuggestionPayload`, `slugifyGroupName`;
   - tipos de la API.
 - **`@rutamigo/ui`**: `Logo`, `LogoMark`, `SportBadge`, `ConfirmDialog`, `InfoDialog`, `toast`,
   `cn` y `theme.css`.
