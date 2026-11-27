@@ -9,6 +9,7 @@ Supabase: `profiles.user_id` es `auth.users.id`, y casi todas las FK de personas
 | `1800000000000_initial-schema` | Extensiones, `municipalities`, `sports`, `sport_disciplines`, `profiles`, `profile_sports`, grafo social, `notifications`, `push_subscriptions` |
 | `1800100000000_groups-and-routes` | `groups`, `group_sports`, `group_members`, `group_images`, `routes`, `route_sports`, `route_images`, `group_routes` |
 | `1800200000000_meetups` | `meetups`, `meetup_participants`, `meetup_guests`, `meetup_images`, `meetup_comments` |
+| `1800300000000_cycling-and-sport-attributes` | Ciclismo (`data/sports-cycling.json`), métrica `speed`, CHECKs de ritmo 60–1200, `attributes jsonb` en `profile_sports` y `meetups` |
 
 Una migración ya aplicada **nunca se edita**: los cambios van en una migración nueva.
 
@@ -30,20 +31,30 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
      `normalizeSearch` existe en `@rutamigo/config` y en el script de generación, y un test
      comprueba que ambas copias son idénticas y que coinciden con el CSV.
 2. **Multideporte por catálogo.**
-   - `sports` (running, trail, trekking) y `sport_disciplines` (13 modalidades) se siembran
-     desde `apps/backend/data/sports.json`, con nombres traducidos en JSONB (`{es, en, fr}`).
+   - `sports` (running, trail, trekking, cycling) y `sport_disciplines` (19 modalidades) se
+     siembran desde `apps/backend/data/sports.json` (migración inicial) y `data/sports-<slug>.json`
+     (un archivo por deporte añadido después, sembrado por su propia migración), con nombres
+     traducidos en JSONB (`{es, en, fr}`). `sports.json` no se toca: es de una migración aplicada.
+   - En ciclismo **la modalidad es el tipo de bici** (`road, mtb, e_mtb, gravel, enduro, urban`),
+     como en Bicicita.
    - El **slug es la clave primaria**, así que filtrar por deporte no necesita join.
    - Una cita guarda `(sport, discipline)` y una **FK compuesta** a
      `sport_disciplines(sport, slug)` impide, por ejemplo, un "running + ultra".
    - Perfiles, grupos y rutas pueden tener **varios deportes** mediante tablas puente
      (`profile_sports`, `group_sports`, `route_sports`), cada una con datos propios del deporte:
      nivel, modalidades, ritmo y tiempo estimado.
-   - Un test comprueba que `sports.json` coincide con `SPORT_SLUGS` y `SPORT_DISCIPLINES` de
-     `@rutamigo/config`.
+   - Las **preguntas propias de cada deporte** (¿no-drop?, ¿se admiten perros?) van en
+     `attributes jsonb` y se validan con `SPORT_ATTRIBUTES` de `@rutamigo/config`. Ver
+     [FEATURE_SPORT_ATTRIBUTES.md](../features/FEATURE_SPORT_ATTRIBUTES.md).
+   - Un test comprueba que las semillas (`sports.json` + `sports-*.json`) coinciden con
+     `SPORT_SLUGS` y `SPORT_DISCIPLINES` de `@rutamigo/config`, y que cada `sports-*.json` lo
+     siembra alguna migración.
 3. **Fechas en `timestamptz`.** `meetups.starts_at` + `timezone` (IANA). Bicicita guardaba
    DATE + TIME y perdía un día al este de UTC.
-4. **Ritmo en segundos por km** (`integer`, entre 120 y 1200). `formatPace` y `parsePace` están
-   en `@rutamigo/config`.
+4. **Ritmo en segundos por km** (`integer`). La BD solo comprueba la envolvente 60–1200; el rango
+   de cada deporte está en `PACE_BOUNDS` (running/trail 120–1200, ciclismo 60–720 = 5–60 km/h).
+   Ciclismo (`primary_metric = 'speed'`) guarda igual s/km y la web lo muestra en km/h
+   (`paceToSpeedKmh`, `parseSpeed`). `formatPace` y `parsePace` están en `@rutamigo/config`.
 5. **Niveles comunes** a todos los deportes: `beginner | intermediate | advanced`.
 
 ## Tablas
@@ -52,7 +63,7 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
 - **municipalities**: `id char(5)`, `name`, `search_name`, `province_code`, `province_name`,
   `latitude`, `longitude`.
 - **sports**: `slug` (PK), `name jsonb`, `color`, `icon` (lucide), `primary_metric`
-  (`pace | duration`), `display_order`, `is_active`.
+  (`pace | duration | speed`), `display_order`, `is_active`.
 - **sport_disciplines**: PK `(sport, slug)`, `name jsonb`, `display_order`, `is_active`.
 
 ### Personas
@@ -61,7 +72,7 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   (si es `false`, `withAuth` responde 403), `notification_preferences`, `accepted_terms_at`,
   `last_login_at` y `last_seen_at` (los actualiza `withAuth`).
 - **profile_sports**: PK `(user_id, sport)`, `level`, `discipline_slugs[]`, `pace_sec_per_km`,
-  `is_primary` (como mucho uno por usuario, mediante un índice único parcial).
+  `attributes jsonb` (objeto; preguntas de perfil del deporte), `is_primary` (como mucho uno por usuario, mediante un índice único parcial).
 - **friend_requests**: solo puede haber una pendiente por par y dirección (índice único
   parcial); las contestadas se conservan como historial.
 - **friendships** y **blocked_users**: PK compuesta, sin relaciones consigo mismo.
@@ -97,6 +108,7 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   - `municipality_id` + `meeting_point_name` / `meeting_latitude` / `meeting_longitude`;
   - `distance_km`, `elevation_gain_m`, `estimated_minutes`, `level`;
   - `pace_min_sec_per_km` ≤ `pace_max_sec_per_km`;
+  - `attributes jsonb` (objeto; preguntas de cita del deporte, índice GIN para filtrar con `@>`);
   - `max_participants`, `visibility`;
   - `status` (`scheduled | in_progress | finished | cancelled`) con `started_at`, `finished_at`,
     `auto_closed_at`, `cancelled_at`, `cancellation_reason` y `cancelled_by`

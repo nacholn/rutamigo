@@ -1,4 +1,5 @@
 import type { LocalizedText, SupportedLocale } from './constants';
+import type { SportAttributes } from './sport-attributes';
 import type { DisciplineSlug, Level, PrimaryMetric, SportSlug } from './sports';
 
 /**
@@ -52,7 +53,10 @@ export interface ProfileSport {
   sport: SportSlug;
   level: Level;
   disciplines: DisciplineSlug[];
+  /** Pace in s/km for pace and speed sports (cycling shows it as km/h); null for duration ones. */
   paceSecPerKm: number | null;
+  /** Answers to the sport's profile questions (see SPORT_ATTRIBUTES). */
+  attributes: SportAttributes;
   isPrimary: boolean;
 }
 

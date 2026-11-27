@@ -57,8 +57,10 @@ npm run release -- patch            # bump every package.json (one product versi
    never a free-text city. Exact coordinates are optional. Read it only through
    `apps/backend/src/lib/municipalities.ts`.
 7. **Sports = catalogue.** Use `SPORT_SLUGS`, `SPORT_DISCIPLINES`, `LEVELS` from `@rutamigo/config`;
-   the DB seed is `apps/backend/data/sports.json` (a test keeps both in sync). A meetup has
-   exactly one sport; groups/routes/profiles can have several (bridge tables).
+   the DB seed is `apps/backend/data/sports.json` + one `sports-<slug>.json` per sport added later
+   (each seeded by its own migration; a test keeps them in sync). A meetup has exactly one sport;
+   groups/routes/profiles can have several (bridge tables). Sport-specific questions go in
+   `SPORT_ATTRIBUTES` + the `attributes jsonb` columns, never in new columns.
 8. **Design tokens only** (`packages/ui/src/theme.css`): `bg-primary`, `bg-sun`,
    `text-sport-trail-strong`, `bg-gradient-route`… Never hex in components. Never white on Sun.
    Palette: Sun · Coral · Berry · Grape · Ink · Paper (see `docs/guides/BRAND.md`).

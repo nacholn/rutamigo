@@ -28,6 +28,7 @@ interface ProfileRow {
     level: ProfileSport['level'];
     discipline_slugs: ProfileSport['disciplines'];
     pace_sec_per_km: number | null;
+    attributes: ProfileSport['attributes'] | null;
     is_primary: boolean;
   }[];
 }
@@ -51,6 +52,7 @@ export function toProfile(row: ProfileRow): Profile {
       level: s.level,
       disciplines: s.discipline_slugs,
       paceSecPerKm: s.pace_sec_per_km,
+      attributes: s.attributes ?? {},
       isPrimary: s.is_primary,
     })),
     lastLoginAt: iso(row.last_login_at),
@@ -70,7 +72,8 @@ export async function getProfileByUserId(userId: string): Promise<Profile | null
               (SELECT json_agg(json_build_object(
                         'sport', ps.sport, 'level', ps.level,
                         'discipline_slugs', ps.discipline_slugs,
-                        'pace_sec_per_km', ps.pace_sec_per_km, 'is_primary', ps.is_primary)
+                        'pace_sec_per_km', ps.pace_sec_per_km, 'attributes', ps.attributes,
+                        'is_primary', ps.is_primary)
                       ORDER BY ps.is_primary DESC, ps.sport)
                FROM profile_sports ps WHERE ps.user_id = p.user_id),
               '[]'
@@ -82,7 +85,7 @@ export async function getProfileByUserId(userId: string): Promise<Profile | null
   return result.rows[0] ? toProfile(result.rows[0]) : null;
 }
 
-/** Replaces every sport of the user (at most 3 rows, already validated by parseProfileSports). */
+/** Replaces every sport of the user (one row per sport, already validated by parseProfileSports). */
 export async function replaceProfileSports(
   client: Queryable,
   userId: string,
@@ -91,9 +94,9 @@ export async function replaceProfileSports(
   await client.query('DELETE FROM profile_sports WHERE user_id = $1', [userId]);
   for (const s of sports) {
     await client.query(
-      `INSERT INTO profile_sports (user_id, sport, level, discipline_slugs, pace_sec_per_km, is_primary)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [userId, s.sport, s.level, s.disciplines, s.paceSecPerKm, s.isPrimary]
+      `INSERT INTO profile_sports (user_id, sport, level, discipline_slugs, pace_sec_per_km, attributes, is_primary)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+      [userId, s.sport, s.level, s.disciplines, s.paceSecPerKm, JSON.stringify(s.attributes ?? {}), s.isPrimary]
     );
   }
 }

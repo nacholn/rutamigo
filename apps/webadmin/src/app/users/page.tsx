@@ -10,7 +10,7 @@ import { USERS_PAGE_SIZE, usersQuery } from '@/lib/users';
 import { Button, Field, PageTitle, Panel, Pill, TextInput, inputClass } from '@/components/ui';
 
 const PAGE_SIZE = USERS_PAGE_SIZE;
-const SPORT_LABEL: Record<SportSlug, string> = { running: 'Running', trail: 'Trail', trekking: 'Trekking' };
+const SPORT_LABEL: Record<SportSlug, string> = { running: 'Running', trail: 'Trail', trekking: 'Trekking', cycling: 'Ciclismo' };
 const STATUS_LABEL: Record<AdminUserStatus, string> = { all: 'Todos', active: 'Activos', blocked: 'Bloqueados' };
 
 const dateFormat = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });

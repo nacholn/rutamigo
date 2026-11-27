@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Rutamigo — Running, trail y trekking en grupo cerca de ti",
-    "description": "Encuentra grupos y citas de running, trail y trekking en tu municipio. Elige tu deporte, tu nivel y tu ritmo, y sal a la ruta con gente como tú."
+    "title": "Rutamigo — Running, trail, trekking y ciclismo en grupo cerca de ti",
+    "description": "Encuentra grupos y citas de running, trail, trekking y ciclismo en tu municipio. Elige tu deporte, tu nivel y tu ritmo, y sal a la ruta con gente como tú."
   },
   "nav": {
     "sports": "Deportes",
@@ -55,20 +55,54 @@
       "tagline": "Rutas a pie, travesías y alta montaña sin prisas.",
       "metric": "Por duración"
     },
+    "cycling": {
+      "name": "Ciclismo",
+      "tagline": "Carretera, MTB, gravel o ciudad: salidas en grupo sobre dos ruedas.",
+      "metric": "Por velocidad (km/h)"
+    },
     "disciplines": {
-      "road": "Asfalto",
-      "track": "Pista",
-      "cross_country": "Cross",
-      "urban": "Urbano",
-      "short": "Trail corto",
-      "marathon": "Maratón de montaña",
-      "ultra": "Ultra trail",
-      "vertical": "Kilómetro vertical",
-      "skyrunning": "Skyrunning",
-      "hiking": "Senderismo",
-      "mountain": "Alta montaña",
-      "long_distance": "Travesía",
-      "nordic_walking": "Marcha nórdica"
+      "running": {
+        "road": "Asfalto",
+        "track": "Pista",
+        "cross_country": "Cross",
+        "urban": "Urbano"
+      },
+      "trail": {
+        "short": "Trail corto",
+        "marathon": "Maratón de montaña",
+        "ultra": "Ultra trail",
+        "vertical": "Kilómetro vertical",
+        "skyrunning": "Skyrunning"
+      },
+      "trekking": {
+        "hiking": "Senderismo",
+        "mountain": "Alta montaña",
+        "long_distance": "Travesía",
+        "nordic_walking": "Marcha nórdica"
+      },
+      "cycling": {
+        "road": "Carretera",
+        "mtb": "MTB",
+        "e_mtb": "E-MTB",
+        "gravel": "Gravel",
+        "enduro": "Enduro",
+        "urban": "Urbana"
+      }
+    },
+    "attributes": {
+      "running": {
+        "stroller_friendly": "Apta para carritos"
+      },
+      "trail": {
+        "poles_allowed": "Se permiten bastones"
+      },
+      "trekking": {
+        "dog_friendly": "Se admiten perros",
+        "circular": "Ruta circular"
+      },
+      "cycling": {
+        "no_drop": "Nadie se queda atrás (no-drop)"
+      }
     }
   },
   "how": {
@@ -94,7 +128,7 @@
     "button": "Avísame del lanzamiento"
   },
   "footer": {
-    "tagline": "Running, trail y trekking en grupo.",
+    "tagline": "Running, trail, trekking y ciclismo en grupo.",
     "rights": "Todos los derechos reservados."
   },
   "languages": {
@@ -206,7 +240,7 @@
     },
     "sports": {
       "title": "¿Qué practicas?",
-      "text": "Elige hasta 3 deportes, tu nivel y tu ritmo habitual. Podrás cambiarlo cuando quieras."
+      "text": "Elige tus deportes, tu nivel y tu ritmo habitual. Podrás cambiarlo cuando quieras."
     },
     "confirm": {
       "title": "Todo listo",
@@ -246,6 +280,8 @@
       "disciplines": "Modalidades",
       "pace": "Ritmo habitual",
       "paceHint": "min/km, por ejemplo 5:30",
+      "speed": "Velocidad media habitual (km/h)",
+      "speedHint": "Opcional. Por ejemplo 25 o 27,5.",
       "primary": "Principal",
       "makePrimary": "Marcar como principal",
       "paceValue": "{pace} /km"
@@ -255,9 +291,10 @@
       "invalid": "Revisa este dato.",
       "too_short": "Demasiado corto.",
       "too_long": "Demasiado largo.",
-      "too_many": "Elige como mucho 3 deportes.",
+      "too_many": "Elige como mucho 4 deportes.",
       "duplicate": "Ese deporte está repetido.",
-      "pace": "Escribe el ritmo como 5:30 (entre 2:00 y 20:00 min/km).",
+      "pace": "Revisa el ritmo o la velocidad: 5:30 (min/km) o 25 (km/h).",
+      "attributes": "Revisa las preguntas de este deporte.",
       "primary": "Marca solo un deporte principal.",
       "sportsRequired": "Elige al menos un deporte.",
       "municipalityRequired": "Elige tu municipio de la lista.",

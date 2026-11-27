@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Rutamigo — Course, trail et randonnée en groupe près de chez vous",
-    "description": "Trouvez des groupes et des sorties de course à pied, de trail et de randonnée dans votre commune. Choisissez votre sport, votre niveau et votre allure, et partez avec des gens comme vous."
+    "title": "Rutamigo — Course, trail, randonnée et vélo en groupe près de chez vous",
+    "description": "Trouvez des groupes et des sorties de course à pied, de trail, de randonnée et de vélo dans votre commune. Choisissez votre sport, votre niveau et votre allure, et partez avec des gens comme vous."
   },
   "nav": {
     "sports": "Sports",
@@ -55,20 +55,54 @@
       "tagline": "Balades, itinérances et haute montagne, sans se presser.",
       "metric": "À la durée"
     },
+    "cycling": {
+      "name": "Cyclisme",
+      "tagline": "Route, VTT, gravel ou ville : des sorties en groupe à vélo.",
+      "metric": "À la vitesse (km/h)"
+    },
     "disciplines": {
-      "road": "Route",
-      "track": "Piste",
-      "cross_country": "Cross-country",
-      "urban": "Urbain",
-      "short": "Trail court",
-      "marathon": "Marathon de montagne",
-      "ultra": "Ultra-trail",
-      "vertical": "Kilomètre vertical",
-      "skyrunning": "Skyrunning",
-      "hiking": "Randonnée pédestre",
-      "mountain": "Haute montagne",
-      "long_distance": "Itinérance",
-      "nordic_walking": "Marche nordique"
+      "running": {
+        "road": "Route",
+        "track": "Piste",
+        "cross_country": "Cross-country",
+        "urban": "Urbain"
+      },
+      "trail": {
+        "short": "Trail court",
+        "marathon": "Marathon de montagne",
+        "ultra": "Ultra-trail",
+        "vertical": "Kilomètre vertical",
+        "skyrunning": "Skyrunning"
+      },
+      "trekking": {
+        "hiking": "Randonnée pédestre",
+        "mountain": "Haute montagne",
+        "long_distance": "Itinérance",
+        "nordic_walking": "Marche nordique"
+      },
+      "cycling": {
+        "road": "Route",
+        "mtb": "VTT",
+        "e_mtb": "VTTAE",
+        "gravel": "Gravel",
+        "enduro": "Enduro",
+        "urban": "Urbain"
+      }
+    },
+    "attributes": {
+      "running": {
+        "stroller_friendly": "Accessible aux poussettes"
+      },
+      "trail": {
+        "poles_allowed": "Bâtons autorisés"
+      },
+      "trekking": {
+        "dog_friendly": "Chiens acceptés",
+        "circular": "Boucle"
+      },
+      "cycling": {
+        "no_drop": "Personne ne reste derrière (no-drop)"
+      }
     }
   },
   "how": {
@@ -94,7 +128,7 @@
     "button": "Prévenez-moi du lancement"
   },
   "footer": {
-    "tagline": "Course, trail et randonnée en groupe.",
+    "tagline": "Course, trail, randonnée et vélo en groupe.",
     "rights": "Tous droits réservés."
   },
   "languages": {
@@ -206,7 +240,7 @@
     },
     "sports": {
       "title": "Que pratiques-tu ?",
-      "text": "Choisis jusqu'à 3 sports, ton niveau et ton allure habituelle. Tu pourras les changer quand tu veux."
+      "text": "Choisis tes sports, ton niveau et ton allure habituelle. Tu pourras les changer quand tu veux."
     },
     "confirm": {
       "title": "Tout est prêt",
@@ -246,6 +280,8 @@
       "disciplines": "Disciplines",
       "pace": "Allure habituelle",
       "paceHint": "min/km, par exemple 5:30",
+      "speed": "Vitesse moyenne habituelle (km/h)",
+      "speedHint": "Facultatif. Par exemple 25 ou 27,5.",
       "primary": "Principal",
       "makePrimary": "En faire mon sport principal",
       "paceValue": "{pace} /km"
@@ -255,9 +291,10 @@
       "invalid": "Vérifie cette donnée.",
       "too_short": "Trop court.",
       "too_long": "Trop long.",
-      "too_many": "Choisis 3 sports au maximum.",
+      "too_many": "Choisis 4 sports au maximum.",
       "duplicate": "Ce sport est en double.",
-      "pace": "Écris l'allure comme 5:30 (entre 2:00 et 20:00 min/km).",
+      "pace": "Vérifie l'allure ou la vitesse : 5:30 (min/km) ou 25 (km/h).",
+      "attributes": "Vérifie les questions de ce sport.",
       "primary": "Marque un seul sport principal.",
       "sportsRequired": "Choisis au moins un sport.",
       "municipalityRequired": "Choisis ta commune dans la liste.",

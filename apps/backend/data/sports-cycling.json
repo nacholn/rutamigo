@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "cycling",
+    "name": { "es": "Ciclismo", "en": "Cycling", "fr": "Cyclisme" },
+    "color": "#FF9F0A",
+    "icon": "bike",
+    "primary_metric": "speed",
+    "disciplines": [
+      { "slug": "road", "name": { "es": "Carretera", "en": "Road", "fr": "Route" } },
+      { "slug": "mtb", "name": { "es": "MTB", "en": "Mountain bike", "fr": "VTT" } },
+      { "slug": "e_mtb", "name": { "es": "E-MTB", "en": "E-MTB", "fr": "VTTAE" } },
+      { "slug": "gravel", "name": { "es": "Gravel", "en": "Gravel", "fr": "Gravel" } },
+      { "slug": "enduro", "name": { "es": "Enduro", "en": "Enduro", "fr": "Enduro" } },
+      { "slug": "urban", "name": { "es": "Urbana", "en": "Urban", "fr": "Urbain" } }
+    ]
+  }
+]

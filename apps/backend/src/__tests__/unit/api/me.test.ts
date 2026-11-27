@@ -34,6 +34,7 @@ const profileRow = {
       level: 'intermediate',
       discipline_slugs: ['road'],
       pace_sec_per_km: 330,
+      attributes: {},
       is_primary: true,
     },
   ],
@@ -130,7 +131,7 @@ describe('POST /api/private/me', () => {
     const sportInsert = client.query.mock.calls.find(([sql]) =>
       String(sql).includes('INSERT INTO profile_sports')
     );
-    expect(sportInsert?.[1]).toEqual([USER_ID, 'running', 'intermediate', ['road'], 330, true]);
+    expect(sportInsert?.[1]).toEqual([USER_ID, 'running', 'intermediate', ['road'], 330, '{}', true]);
   });
 
   it('answers 409 when the profile already exists', async () => {
@@ -181,7 +182,7 @@ describe('PATCH /api/private/me', () => {
     const sqls = client.query.mock.calls.map(([sql]) => String(sql));
     expect(sqls[0]).toContain('FOR UPDATE');
     expect(sqls[1]).toContain('DELETE FROM profile_sports');
-    expect(client.query.mock.calls[2][1]).toEqual([USER_ID, 'trekking', 'advanced', ['mountain'], null, true]);
+    expect(client.query.mock.calls[2][1]).toEqual([USER_ID, 'trekking', 'advanced', ['mountain'], null, '{}', true]);
   });
 
   it('answers 400 when there is nothing to update and 404 without profile', async () => {

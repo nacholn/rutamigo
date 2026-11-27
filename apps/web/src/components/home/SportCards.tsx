@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Backpack, Footprints, Mountain, type LucideIcon } from 'lucide-react';
+import { Backpack, Bike, Footprints, Mountain, type LucideIcon } from 'lucide-react';
 import { SPORT_DISCIPLINES, SPORT_SLUGS, type SportSlug } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
 
@@ -7,6 +7,7 @@ const ICONS: Record<SportSlug, LucideIcon> = {
   running: Footprints,
   trail: Mountain,
   trekking: Backpack,
+  cycling: Bike,
 };
 
 /** Literal classes per sport so Tailwind can see them. */
@@ -29,6 +30,12 @@ const STYLE: Record<SportSlug, { bar: string; icon: string; chip: string; glow: 
     chip: 'bg-sport-trekking-soft text-sport-trekking-strong',
     glow: 'group-hover:shadow-[0_24px_60px_-24px_var(--sport-trekking)]',
   },
+  cycling: {
+    bar: 'bg-sport-cycling',
+    icon: 'bg-sport-cycling text-ink',
+    chip: 'bg-sport-cycling-soft text-sport-cycling-strong',
+    glow: 'group-hover:shadow-[0_24px_60px_-24px_var(--sport-cycling)]',
+  },
 };
 
 export async function SportCards() {
@@ -42,7 +49,7 @@ export async function SportCards() {
           <p className="mt-4 text-lg text-muted-foreground">{t('subtitle')}</p>
         </div>
 
-        <ul className="mt-14 grid gap-6 md:grid-cols-3">
+        <ul className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {SPORT_SLUGS.map((sport) => {
             const Icon = ICONS[sport];
             const s = STYLE[sport];
@@ -73,7 +80,7 @@ export async function SportCards() {
                     <ul className="flex flex-wrap gap-2">
                       {SPORT_DISCIPLINES[sport].map((d) => (
                         <li key={d} className={cn('rounded-full px-3 py-1 text-xs font-bold', s.chip)}>
-                          {t(`disciplines.${d}`)}
+                          {t(`disciplines.${sport}.${d}`)}
                         </li>
                       ))}
                     </ul>

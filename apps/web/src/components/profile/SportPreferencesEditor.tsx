@@ -9,9 +9,14 @@ import {
   SPORT_PRIMARY_METRIC,
   SPORT_SLUGS,
   formatPace,
+  getSportAttributes,
+  hasPace,
+  paceToSpeedKmh,
   parsePace,
+  parseSpeed,
   type DisciplineSlug,
   type ProfileSport,
+  type SportAttributeValue,
   type SportSlug,
 } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
@@ -35,12 +40,23 @@ const TONE: Record<SportSlug, { selected: string; chip: string; dot: string }> =
     chip: 'border-sport-trekking bg-sport-trekking-soft text-sport-trekking-strong',
     dot: 'bg-sport-trekking',
   },
+  cycling: {
+    selected: 'border-sport-cycling bg-sport-cycling-soft',
+    chip: 'border-sport-cycling bg-sport-cycling-soft text-sport-cycling-strong',
+    dot: 'bg-sport-cycling',
+  },
 };
 
 const DEFAULT_LEVEL = 'intermediate';
 
+/** How the stored s/km is written in the input: "5:30" (pace) or "25.7" (speed, km/h). */
+function formatDraft(sport: SportSlug, secPerKm: number): string {
+  return SPORT_PRIMARY_METRIC[sport] === 'speed' ? String(paceToSpeedKmh(secPerKm)) : formatPace(secPerKm);
+}
+
 /**
- * The sports a person practises, each with level, disciplines and (running, trail) usual pace.
+ * The sports a person practises, each with level, disciplines, usual pace (running, trail) or
+ * speed (cycling, km/h) and the sport's own profile questions (SPORT_ATTRIBUTES).
  * Value-controlled: `onChange` gets the whole new list. A pace that cannot be read yet is sent
  * as INVALID_PACE_DRAFT, so the shared validation flags it on submit.
  * `error` shows under the sport at `index`, or under the legend when it has no index.
@@ -60,7 +76,7 @@ export function SportPreferencesEditor({
   const baseId = useId();
   const [paceDrafts, setPaceDrafts] = useState<Partial<Record<SportSlug, string>>>(() =>
     Object.fromEntries(
-      value.filter((s) => s.paceSecPerKm).map((s) => [s.sport, formatPace(s.paceSecPerKm!)])
+      value.filter((s) => s.paceSecPerKm).map((s) => [s.sport, formatDraft(s.sport, s.paceSecPerKm!)])
     )
   );
 
@@ -78,7 +94,14 @@ export function SportPreferencesEditor({
     } else {
       onChange([
         ...value,
-        { sport, level: DEFAULT_LEVEL, disciplines: [], paceSecPerKm: null, isPrimary: value.length === 0 },
+        {
+          sport,
+          level: DEFAULT_LEVEL,
+          disciplines: [],
+          paceSecPerKm: null,
+          attributes: {},
+          isPrimary: value.length === 0,
+        },
       ]);
     }
   };
@@ -93,8 +116,15 @@ export function SportPreferencesEditor({
 
   const changePace = (sport: SportSlug, text: string) => {
     setPaceDrafts((drafts) => ({ ...drafts, [sport]: text }));
-    const paceSecPerKm = text.trim() ? (parsePace(text) ?? INVALID_PACE_DRAFT) : null;
+    const parsed = SPORT_PRIMARY_METRIC[sport] === 'speed' ? parseSpeed(sport, text) : parsePace(text);
+    const paceSecPerKm = text.trim() ? (parsed ?? INVALID_PACE_DRAFT) : null;
     update(sport, { paceSecPerKm });
+  };
+
+  const changeAttribute = (sport: SportSlug, key: string, next: SportAttributeValue | null) => {
+    const rest = { ...(find(sport)!.attributes ?? {}) };
+    delete rest[key];
+    update(sport, { attributes: next === null ? rest : { ...rest, [key]: next } });
   };
 
   const makePrimary = (sport: SportSlug) =>
@@ -206,34 +236,79 @@ export function SportPreferencesEditor({
                               on ? tone.chip : 'border-input bg-card hover:bg-muted'
                             )}
                           >
-                            {sportsT(`disciplines.${discipline}`)}
+                            {sportsT(`disciplines.${sport}.${discipline}`)}
                           </button>
                         );
                       })}
                     </div>
                   </fieldset>
 
-                  {SPORT_PRIMARY_METRIC[sport] === 'pace' && (
+                  {hasPace(sport) && (
                     <div className="space-y-1.5">
                       <label htmlFor={`${id}-pace`} className="block text-sm font-bold">
-                        {t('pace')}
+                        {SPORT_PRIMARY_METRIC[sport] === 'speed' ? t('speed') : t('pace')}
                       </label>
                       <input
                         id={`${id}-pace`}
                         type="text"
                         inputMode="decimal"
                         autoComplete="off"
-                        placeholder="5:30"
+                        placeholder={SPORT_PRIMARY_METRIC[sport] === 'speed' ? '25' : '5:30'}
                         value={paceDrafts[sport] ?? ''}
                         onChange={(e) => changePace(sport, e.target.value)}
                         aria-describedby={`${id}-pace-hint`}
                         className={cn(inputClass, 'w-32 tabular')}
                       />
                       <p id={`${id}-pace-hint`} className="text-sm text-muted-foreground">
-                        {t('paceHint')}
+                        {SPORT_PRIMARY_METRIC[sport] === 'speed' ? t('speedHint') : t('paceHint')}
                       </p>
                     </div>
                   )}
+
+                  {getSportAttributes(sport, 'profile').map((attr) => {
+                    const current = selected.attributes?.[attr.key];
+                    const label = sportsT(`attributes.${sport}.${attr.key}`);
+                    if (attr.type === 'boolean') {
+                      return (
+                        <label
+                          key={attr.key}
+                          className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={current === true}
+                            onChange={(e) => changeAttribute(sport, attr.key, e.target.checked ? true : null)}
+                            className="size-5 accent-ink"
+                          />
+                          {label}
+                        </label>
+                      );
+                    }
+                    return (
+                      <fieldset key={attr.key}>
+                        <legend className="text-sm font-bold">{label}</legend>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {attr.options.map((option) => {
+                            const on = current === option;
+                            return (
+                              <button
+                                key={option}
+                                type="button"
+                                aria-pressed={on}
+                                onClick={() => changeAttribute(sport, attr.key, on ? null : option)}
+                                className={cn(
+                                  'min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors',
+                                  on ? tone.chip : 'border-input bg-card hover:bg-muted'
+                                )}
+                              >
+                                {sportsT(`attributes.${sport}.${attr.key}_options.${option}`)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    );
+                  })}
 
                   {value.length > 1 && !selected.isPrimary && (
                     <button

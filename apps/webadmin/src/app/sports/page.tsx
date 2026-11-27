@@ -9,6 +9,7 @@ import { PageTitle, Panel, Pill } from '@/components/ui';
 const METRIC_LABEL: Record<Sport['primaryMetric'], string> = {
   pace: 'Ritmo (min/km)',
   duration: 'Duración',
+  speed: 'Velocidad (km/h)',
 };
 
 export default function SportsPage() {

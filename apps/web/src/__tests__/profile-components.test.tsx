@@ -37,7 +37,14 @@ describe('SportPreferencesEditor', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Trail/ }));
     expect(onChange).toHaveBeenLastCalledWith([
-      { sport: 'trail', level: 'intermediate', disciplines: [], paceSecPerKm: null, isPrimary: true },
+      {
+        sport: 'trail',
+        level: 'intermediate',
+        disciplines: [],
+        paceSecPerKm: null,
+        attributes: {},
+        isPrimary: true,
+      },
     ]);
 
     fireEvent.click(screen.getByRole('radio', { name: 'Avanzado' }));
@@ -45,7 +52,14 @@ describe('SportPreferencesEditor', () => {
     fireEvent.change(screen.getByLabelText('Ritmo habitual'), { target: { value: '6:15' } });
 
     expect(onChange).toHaveBeenLastCalledWith([
-      { sport: 'trail', level: 'advanced', disciplines: ['ultra'], paceSecPerKm: 375, isPrimary: true },
+      {
+        sport: 'trail',
+        level: 'advanced',
+        disciplines: ['ultra'],
+        paceSecPerKm: 375,
+        attributes: {},
+        isPrimary: true,
+      },
     ]);
   });
 
@@ -59,6 +73,44 @@ describe('SportPreferencesEditor', () => {
     expect(onChange.mock.lastCall?.[0][0].paceSecPerKm).toBe(INVALID_PACE_DRAFT);
     fireEvent.change(pace, { target: { value: '' } });
     expect(onChange.mock.lastCall?.[0][0].paceSecPerKm).toBeNull();
+  });
+
+  it('asks cyclists for bike type (e-MTB included) and speed in km/h', () => {
+    const onChange = vi.fn();
+    render(<SportsHarness onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: /Ciclismo/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'E-MTB' }));
+    fireEvent.change(screen.getByLabelText('Velocidad media habitual (km/h)'), { target: { value: '25' } });
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+
+    expect(onChange).toHaveBeenLastCalledWith([
+      {
+        sport: 'cycling',
+        level: 'intermediate',
+        disciplines: ['e_mtb'],
+        paceSecPerKm: 144,
+        attributes: {},
+        isPrimary: true,
+      },
+    ]);
+
+    fireEvent.change(screen.getByLabelText('Velocidad media habitual (km/h)'), { target: { value: '5:30' } });
+    expect(onChange.mock.lastCall?.[0][0].paceSecPerKm).toBe(INVALID_PACE_DRAFT);
+  });
+
+  it('shows the stored cycling pace as km/h', () => {
+    render(
+      withIntl(
+        <SportPreferencesEditor
+          value={[
+            { sport: 'cycling', level: 'advanced', disciplines: [], paceSecPerKm: 120, attributes: {}, isPrimary: true },
+          ]}
+          onChange={vi.fn()}
+        />
+      )
+    );
+    expect(screen.getByLabelText('Velocidad media habitual (km/h)')).toHaveValue('30');
   });
 
   it('does not ask for a pace in trekking', () => {
@@ -87,7 +139,9 @@ describe('SportPreferencesEditor', () => {
     render(
       withIntl(
         <SportPreferencesEditor
-          value={[{ sport: 'running', level: 'beginner', disciplines: [], paceSecPerKm: 0, isPrimary: true }]}
+          value={[
+            { sport: 'running', level: 'beginner', disciplines: [], paceSecPerKm: 0, attributes: {}, isPrimary: true },
+          ]}
           onChange={vi.fn()}
           error={{ message: 'Ritmo raro', index: 0 }}
         />

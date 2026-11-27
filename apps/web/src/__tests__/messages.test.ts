@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SPORT_DISCIPLINES, SPORT_SLUGS, SUPPORTED_LOCALES } from '@rutamigo/config';
+import { SPORT_ATTRIBUTES, SPORT_DISCIPLINES, SPORT_SLUGS, SUPPORTED_LOCALES } from '@rutamigo/config';
 import es from '@/messages/es.json';
 import en from '@/messages/en.json';
 import fr from '@/messages/fr.json';
@@ -26,10 +26,26 @@ describe('translations', () => {
   });
 
   it('names every sport and discipline of the catalogue', () => {
+    const disciplines = es.sports.disciplines as Record<string, Record<string, string>>;
     for (const sport of SPORT_SLUGS) {
       expect(es.sports[sport].name).toBeTruthy();
       for (const d of SPORT_DISCIPLINES[sport]) {
-        expect((es.sports.disciplines as Record<string, string>)[d], d).toBeTruthy();
+        expect(disciplines[sport]?.[d], `${sport}.${d}`).toBeTruthy();
+      }
+    }
+  });
+
+  it('labels every sport attribute and option', () => {
+    const labels = es.sports.attributes as Record<string, Record<string, unknown>>;
+    for (const sport of SPORT_SLUGS) {
+      for (const attr of SPORT_ATTRIBUTES[sport]) {
+        expect(labels[sport]?.[attr.key], `${sport}.${attr.key}`).toBeTruthy();
+        if (attr.type === 'enum') {
+          const options = labels[sport]?.[`${attr.key}_options`] as Record<string, string> | undefined;
+          for (const option of attr.options) {
+            expect(options?.[option], `${sport}.${attr.key}.${option}`).toBeTruthy();
+          }
+        }
       }
     }
   });

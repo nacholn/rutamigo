@@ -16,3 +16,4 @@
 ## Funcionalidades
 Una página `features/FEATURE_<NOMBRE>.md` por funcionalidad, a medida que se implementen.
 - [FEATURE_ACCOUNTS.md](features/FEATURE_ACCOUNTS.md): registro, login (email y Google), onboarding, ajustes de perfil y bloqueo.
+- [FEATURE_SPORT_ATTRIBUTES.md](features/FEATURE_SPORT_ATTRIBUTES.md): ciclismo, velocidad en km/h y preguntas propias de cada deporte.

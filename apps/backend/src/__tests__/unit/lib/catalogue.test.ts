@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -86,15 +86,26 @@ describe('municipality ids and geo', () => {
 });
 
 describe('sports catalogue', () => {
-  const seed = JSON.parse(readFileSync(path.join(DATA, 'sports.json'), 'utf8')) as {
+  // sports.json is the initial migration's seed; later sports come in sports-<slug>.json files
+  // seeded by their own migrations (an applied migration's data is never edited).
+  type SeedSport = {
     slug: string;
     primary_metric: string;
     name: Record<string, string>;
     disciplines: { slug: string; name: Record<string, string> }[];
-  }[];
+  };
+  const seedFiles = [
+    'sports.json',
+    ...readdirSync(DATA)
+      .filter((f) => /^sports-[a-z_]+\.json$/.test(f))
+      .sort(),
+  ];
+  const seed = seedFiles.flatMap(
+    (f) => JSON.parse(readFileSync(path.join(DATA, f), 'utf8')) as SeedSport[]
+  );
 
   it('seeds exactly the sports and disciplines @rutamigo/config knows', () => {
-    expect(seed.map((s) => s.slug)).toEqual([...SPORT_SLUGS]);
+    expect(seed.map((s) => s.slug).sort()).toEqual([...SPORT_SLUGS].sort());
     for (const sport of seed) {
       const slug = sport.slug as (typeof SPORT_SLUGS)[number];
       expect(sport.disciplines.map((d) => d.slug)).toEqual([...SPORT_DISCIPLINES[slug]]);
@@ -108,6 +119,13 @@ describe('sports catalogue', () => {
         expect(Object.keys(item.name).sort()).toEqual(['en', 'es', 'fr']);
       }
     }
+  });
+
+  it('seeds every later sport from a migration', () => {
+    const migrations = readdirSync(path.resolve(DATA, '../migrations'))
+      .map((f) => readFileSync(path.resolve(DATA, '../migrations', f), 'utf8'))
+      .join('\n');
+    for (const f of seedFiles.slice(1)) expect(migrations).toContain(`'${f}'`);
   });
 
   it('accepts only the disciplines of the given sport', () => {

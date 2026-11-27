@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Rutamigo — Group running, trail and hiking near you",
-    "description": "Find running, trail and hiking groups and meetups in your town. Pick your sport, your level and your pace, and hit the trail with people like you."
+    "title": "Rutamigo — Group running, trail, hiking and cycling near you",
+    "description": "Find running, trail, hiking and cycling groups and meetups in your town. Pick your sport, your level and your pace, and hit the trail with people like you."
   },
   "nav": {
     "sports": "Sports",
@@ -55,20 +55,54 @@
       "tagline": "Walks, long-distance treks and high mountains, no rush.",
       "metric": "By duration"
     },
+    "cycling": {
+      "name": "Cycling",
+      "tagline": "Road, MTB, gravel or city: group rides on two wheels.",
+      "metric": "By speed (km/h)"
+    },
     "disciplines": {
-      "road": "Road",
-      "track": "Track",
-      "cross_country": "Cross country",
-      "urban": "Urban",
-      "short": "Short trail",
-      "marathon": "Mountain marathon",
-      "ultra": "Ultra trail",
-      "vertical": "Vertical kilometre",
-      "skyrunning": "Skyrunning",
-      "hiking": "Hiking",
-      "mountain": "Mountaineering",
-      "long_distance": "Long-distance trek",
-      "nordic_walking": "Nordic walking"
+      "running": {
+        "road": "Road",
+        "track": "Track",
+        "cross_country": "Cross country",
+        "urban": "Urban"
+      },
+      "trail": {
+        "short": "Short trail",
+        "marathon": "Mountain marathon",
+        "ultra": "Ultra trail",
+        "vertical": "Vertical kilometre",
+        "skyrunning": "Skyrunning"
+      },
+      "trekking": {
+        "hiking": "Hiking",
+        "mountain": "Mountaineering",
+        "long_distance": "Long-distance trek",
+        "nordic_walking": "Nordic walking"
+      },
+      "cycling": {
+        "road": "Road",
+        "mtb": "MTB",
+        "e_mtb": "E-MTB",
+        "gravel": "Gravel",
+        "enduro": "Enduro",
+        "urban": "Urban"
+      }
+    },
+    "attributes": {
+      "running": {
+        "stroller_friendly": "Stroller friendly"
+      },
+      "trail": {
+        "poles_allowed": "Poles allowed"
+      },
+      "trekking": {
+        "dog_friendly": "Dogs welcome",
+        "circular": "Loop route"
+      },
+      "cycling": {
+        "no_drop": "No-drop ride"
+      }
     }
   },
   "how": {
@@ -94,7 +128,7 @@
     "button": "Tell me when it launches"
   },
   "footer": {
-    "tagline": "Group running, trail and hiking.",
+    "tagline": "Group running, trail, hiking and cycling.",
     "rights": "All rights reserved."
   },
   "languages": {
@@ -206,7 +240,7 @@
     },
     "sports": {
       "title": "What do you do?",
-      "text": "Pick up to 3 sports, your level and your usual pace. You can change it any time."
+      "text": "Pick your sports, your level and your usual pace. You can change it any time."
     },
     "confirm": {
       "title": "All set",
@@ -246,6 +280,8 @@
       "disciplines": "Disciplines",
       "pace": "Usual pace",
       "paceHint": "min/km, for example 5:30",
+      "speed": "Usual average speed (km/h)",
+      "speedHint": "Optional. For example 25 or 27.5.",
       "primary": "Main",
       "makePrimary": "Make it my main sport",
       "paceValue": "{pace} /km"
@@ -255,9 +291,10 @@
       "invalid": "Please check this.",
       "too_short": "Too short.",
       "too_long": "Too long.",
-      "too_many": "Pick 3 sports at most.",
+      "too_many": "Choose 4 sports at most.",
       "duplicate": "That sport is repeated.",
-      "pace": "Write the pace like 5:30 (between 2:00 and 20:00 min/km).",
+      "pace": "Check the pace or speed: 5:30 (min/km) or 25 (km/h).",
+      "attributes": "Check the questions for this sport.",
       "primary": "Mark only one main sport.",
       "sportsRequired": "Pick at least one sport.",
       "municipalityRequired": "Choose your town from the list.",

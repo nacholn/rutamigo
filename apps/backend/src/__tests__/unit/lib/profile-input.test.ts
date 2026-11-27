@@ -8,6 +8,7 @@ import {
 
 const running = { sport: 'running', level: 'intermediate', disciplines: ['road'], paceSecPerKm: 330 };
 const trekking = { sport: 'trekking', level: 'beginner', disciplines: ['hiking'] };
+const cycling = { sport: 'cycling', level: 'advanced', disciplines: ['road', 'e_mtb'] };
 
 describe('parseProfileName', () => {
   it('trims and collapses spaces', () => {
@@ -51,7 +52,7 @@ describe('parseProfileSports', () => {
 
   it('rejects empty lists, unknown sports, repeats and two primaries', () => {
     expect(parseProfileSports([])).toMatchObject({ ok: false, code: 'required' });
-    expect(parseProfileSports([{ ...running, sport: 'cycling' }])).toMatchObject({
+    expect(parseProfileSports([{ ...running, sport: 'swimming' }])).toMatchObject({
       ok: false,
       code: 'invalid',
       index: 0,
@@ -78,6 +79,36 @@ describe('parseProfileSports', () => {
     expect(parseProfileSports([{ ...running, paceSecPerKm: 330.5 }])).toMatchObject({
       code: 'pace',
     });
+  });
+
+  it('accepts cycling speeds a runner could never reach, inside the cycling range', () => {
+    // 35 km/h ≈ 103 s/km: valid for cycling, impossible for running.
+    const fast = parseProfileSports([{ ...cycling, paceSecPerKm: 103 }]);
+    expect(fast.ok && fast.value[0]).toMatchObject({ paceSecPerKm: 103, disciplines: ['road', 'e_mtb'] });
+    expect(parseProfileSports([{ ...running, paceSecPerKm: 103 }])).toMatchObject({ code: 'pace' });
+    // 3 km/h = 1200 s/km is a walk, not a bike ride.
+    expect(parseProfileSports([{ ...cycling, paceSecPerKm: 1200 }])).toMatchObject({ code: 'pace' });
+  });
+
+  it('stores no attributes by default and rejects unknown or meetup-only ones', () => {
+    expect(parseProfileSports([cycling])).toMatchObject({ ok: true, value: [{ attributes: {} }] });
+    expect(parseProfileSports([{ ...cycling, attributes: {} }])).toMatchObject({ ok: true });
+    expect(parseProfileSports([{ ...cycling, attributes: { no_drop: true } }])).toMatchObject({
+      ok: false,
+      code: 'attributes',
+      index: 0,
+    });
+    expect(parseProfileSports([{ ...cycling, attributes: { ebike: true } }])).toMatchObject({
+      code: 'attributes',
+    });
+    expect(parseProfileSports([{ ...cycling, attributes: 'no_drop' }])).toMatchObject({
+      code: 'attributes',
+    });
+  });
+
+  it('allows every sport of the catalogue at once', () => {
+    const all = parseProfileSports([running, trekking, cycling, { ...trekking, sport: 'trail', disciplines: [] }]);
+    expect(all.ok && all.value).toHaveLength(4);
   });
 });
 

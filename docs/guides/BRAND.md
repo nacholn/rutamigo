@@ -62,6 +62,7 @@ sobre claro) y `-soft` (fondo).
 | Running | `#FF4A1C` | `#C2300A` | `#FFE7DF` |
 | Trail | `#19C37D` | `#0E7A4C` | `#DCF7EA` |
 | Trekking | `#1E9BFF` | `#0B63B5` | `#DFF0FF` |
+| Ciclismo | `#FF9F0A` | `#A35400` | `#FFF0D6` |
 
 Componente: `<SportBadge sport="trail">Trail</SportBadge>` (`variant="solid"` sobre fondos oscuros
 o fotos).

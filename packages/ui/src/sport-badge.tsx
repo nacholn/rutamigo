@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from './utils';
 
-export type SportTone = 'running' | 'trail' | 'trekking';
+export type SportTone = 'running' | 'trail' | 'trekking' | 'cycling';
 
 /** Literal class names so Tailwind finds them (see @source in each app globals.css). */
 const TONES: Record<SportTone, { soft: string; solid: string; dot: string }> = {
@@ -19,6 +19,11 @@ const TONES: Record<SportTone, { soft: string; solid: string; dot: string }> = {
     soft: 'bg-sport-trekking-soft text-sport-trekking-strong',
     solid: 'bg-sport-trekking text-ink',
     dot: 'bg-sport-trekking',
+  },
+  cycling: {
+    soft: 'bg-sport-cycling-soft text-sport-cycling-strong',
+    solid: 'bg-sport-cycling text-ink',
+    dot: 'bg-sport-cycling',
   },
 };
 

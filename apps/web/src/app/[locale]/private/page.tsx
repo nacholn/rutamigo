@@ -56,7 +56,7 @@ export default function PrivateHomePage() {
               )}
               {s.disciplines.length > 0 && (
                 <p className="text-sm text-muted-foreground">
-                  {s.disciplines.map((d) => sportsT(`disciplines.${d}`)).join(' · ')}
+                  {s.disciplines.map((d) => sportsT(`disciplines.${s.sport}.${d}`)).join(' · ')}
                 </p>
               )}
             </li>

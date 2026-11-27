@@ -1,11 +1,12 @@
 import { isSupportedLocale, type SupportedLocale } from './constants';
 import { isMunicipalityId } from './municipalities';
+import { parseSportAttributes } from './sport-attributes';
 import {
-  SPORT_PRIMARY_METRIC,
   SPORT_SLUGS,
+  hasPace,
   isLevel,
   isSportSlug,
-  isValidPace,
+  isValidPaceFor,
   parseDisciplines,
   type SportSlug,
 } from './sports';
@@ -31,6 +32,7 @@ export type ProfileErrorCode =
   | 'too_many'
   | 'duplicate'
   | 'pace'
+  | 'attributes'
   | 'primary';
 
 export interface ProfileFieldError {
@@ -76,9 +78,10 @@ export function parseProfileBio(value: unknown): ProfileParseResult<string | nul
 }
 
 /**
- * The sports a person practises: 1 to 3, no repeats, a valid level, disciplines of that sport
- * and, for pace sports (running, trail), an optional pace in s/km. Duration sports (trekking)
- * never store a pace. Exactly one is primary: none marked → the first one; two marked → error.
+ * The sports a person practises: 1 to all of them, no repeats, a valid level, disciplines of
+ * that sport, for pace and speed sports (running, trail, cycling) an optional pace in s/km inside
+ * that sport's range, and the answers to its profile questions. Duration sports (trekking) never
+ * store a pace. Exactly one is primary: none marked → the first one; two marked → error.
  */
 export function parseProfileSports(value: unknown): ProfileParseResult<ProfileSport[]> {
   if (!Array.isArray(value) || value.length === 0) return invalid('sports', 'required');
@@ -102,12 +105,22 @@ export function parseProfileSports(value: unknown): ProfileParseResult<ProfileSp
     if (!disciplines) return invalid('sports', 'invalid', index);
 
     let paceSecPerKm: number | null = null;
-    if (SPORT_PRIMARY_METRIC[sport] === 'pace' && item.paceSecPerKm !== null && item.paceSecPerKm !== undefined) {
-      if (!isValidPace(item.paceSecPerKm)) return invalid('sports', 'pace', index);
+    if (hasPace(sport) && item.paceSecPerKm !== null && item.paceSecPerKm !== undefined) {
+      if (!isValidPaceFor(sport, item.paceSecPerKm)) return invalid('sports', 'pace', index);
       paceSecPerKm = item.paceSecPerKm;
     }
 
-    sports.push({ sport, level: item.level, disciplines, paceSecPerKm, isPrimary: item.isPrimary === true });
+    const attributes = parseSportAttributes(sport, 'profile', item.attributes);
+    if (!attributes) return invalid('sports', 'attributes', index);
+
+    sports.push({
+      sport,
+      level: item.level,
+      disciplines,
+      paceSecPerKm,
+      attributes,
+      isPrimary: item.isPrimary === true,
+    });
   }
 
   const primaries = sports.filter((s) => s.isPrimary).length;

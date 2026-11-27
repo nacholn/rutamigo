@@ -84,6 +84,9 @@
   --sport-trekking: #1e9bff;
   --sport-trekking-strong: #0b63b5;
   --sport-trekking-soft: #dff0ff;
+  --sport-cycling: #ff9f0a;
+  --sport-cycling-strong: #a35400;
+  --sport-cycling-soft: #fff0d6;
 
   /* The "route" gradient (a sunset, same as the logo squircle): Sun → Coral → Berry → Grape. */
   --gradient-route: linear-gradient(
@@ -155,6 +158,8 @@
   --sport-trail-soft: #0f2e22;
   --sport-trekking-strong: #5cb8ff;
   --sport-trekking-soft: #0d2540;
+  --sport-cycling-strong: #ffb84d;
+  --sport-cycling-soft: #3a2608;
 }
 
 @theme inline {
@@ -207,6 +212,9 @@
   --color-sport-trekking: var(--sport-trekking);
   --color-sport-trekking-strong: var(--sport-trekking-strong);
   --color-sport-trekking-soft: var(--sport-trekking-soft);
+  --color-sport-cycling: var(--sport-cycling);
+  --color-sport-cycling-strong: var(--sport-cycling-strong);
+  --color-sport-cycling-soft: var(--sport-cycling-soft);
 
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);
