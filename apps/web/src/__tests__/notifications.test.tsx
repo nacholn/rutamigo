@@ -21,7 +21,9 @@ import {
   notificationHref,
   notificationSection,
   notificationText,
+  messageCount,
   othersCount,
+  reminderWhen,
   preferencesErrorType,
   preferencesPatch,
   visibleNotificationCategories,
@@ -75,6 +77,10 @@ const SAMPLE_DATA: Record<NotificationType, Record<string, unknown>> = {
   meetup_cancelled: { ...MEETUP, reason: 'Lluvia fuerte' },
   meetup_reactivated: MEETUP,
   meetup_comment: { ...MEETUP, commentId: 'c1', reply: true },
+  meetup_reminder: { ...MEETUP, window: '24h', timezone: 'Europe/Madrid' },
+  message: { conversationId: 'c1' },
+  group_message: { conversationId: 'c2', ...GROUP },
+  meetup_message: { conversationId: 'c3', ...MEETUP },
 };
 
 function item(overrides: Partial<NotificationItem> = {}): NotificationItem {
@@ -168,6 +174,34 @@ describe('notification text', () => {
     expect(cancelled({ reason: null })).toBe('«Tirada larga» se ha cancelado');
   });
 
+  it('renders reminders with the window, weekday and time in the meetup zone', () => {
+    const reminder = (window: string, locale: 'es' | 'en' | 'fr' = 'es') =>
+      notificationText(
+        translator(locale),
+        item({ type: 'meetup_reminder', actor: null, data: { ...MEETUP, window, timezone: 'Europe/Madrid' } }),
+        locale
+      );
+    // 2026-12-05T08:00Z = Saturday 09:00 in Madrid.
+    expect(reminder('24h')).toBe('Recordatorio: «Tirada larga» es el sábado a las 09:00');
+    expect(reminder('2h')).toBe('«Tirada larga» empieza en menos de 2 horas, a las 09:00');
+    expect(reminder('24h', 'en')).toBe('Reminder: “Tirada larga” is on Saturday at 09:00');
+    expect(reminder('2h', 'fr')).toBe('« Tirada larga » commence dans moins de 2 heures, à 09:00');
+    expect(reminderWhen('nope', 'Europe/Madrid', 'es')).toEqual({ day: '—', time: '—' });
+    expect(reminderWhen(MEETUP.startsAt, 'Not/AZone', 'es').time).toMatch(/^\d{2}:\d{2}$/);
+  });
+
+  it('counts collapsed chat messages per conversation', () => {
+    const t = translator('es');
+    const msg = (type: 'message' | 'group_message' | 'meetup_message', count?: number) =>
+      notificationText(t, item({ type, data: { ...SAMPLE_DATA[type], ...(count ? { count } : {}) } }), 'es');
+    expect(msg('message')).toBe('Ana García te ha enviado un mensaje');
+    expect(msg('message', 3)).toBe('Ana García te ha enviado 3 mensajes');
+    expect(msg('group_message')).toBe('Ana García ha escrito en «Trail Madrid»');
+    expect(msg('group_message', 4)).toBe('4 mensajes nuevos en «Trail Madrid»');
+    expect(msg('meetup_message', 2)).toBe('2 mensajes nuevos en el chat de «Tirada larga»');
+    expect(messageCount({ count: 'x' })).toBe(1);
+  });
+
   it('labels every type and visible category in the settings', () => {
     for (const locale of SUPPORTED_LOCALES) {
       const prefs = MESSAGES[locale].notifications.preferences as { types: Record<string, string>; categories: Record<string, string> };
@@ -225,7 +259,7 @@ describe('notification helpers', () => {
     expect(preferencesPatch(NOTIFICATION_DEFAULTS, NOTIFICATION_DEFAULTS)).toEqual({});
     expect(preferencesErrorType({ field: 'meetup_comment.push', code: 'not_boolean' })).toBe('meetup_comment');
     expect(preferencesErrorType({ field: 'body', code: 'invalid_body' })).toBeNull();
-    expect(visibleNotificationCategories().map((c) => c.id)).not.toContain('messages');
+    expect(visibleNotificationCategories().map((c) => c.id)).toEqual(['social', 'groups', 'meetups', 'messages']);
   });
 });
 
@@ -359,7 +393,7 @@ describe('NotificationsView', () => {
     // Hold the DELETE to see the optimistic state first.
     const base = api.getMockImplementation()!;
     api.mockImplementation(((path: string, init?: RequestInit) =>
-      init?.method === 'DELETE' ? new Promise((r) => (resolve = r)) : base(path as never, init)) as typeof privateApi);
+      init?.method === 'DELETE' ? new Promise<ApiResult<unknown>>((r) => (resolve = r)) : base(path as never, init)) as typeof privateApi);
 
     render(wrap(<NotificationsView now={NOW} timeZone={ZONE} />));
     const rows = await screen.findAllByTestId('notification-row');
@@ -398,7 +432,7 @@ describe('NotificationBadgeSync', () => {
 });
 
 describe('NotificationPreferencesForm', () => {
-  it('hides empty categories and sends only the toggled channel', async () => {
+  it('shows every category (messages included) and sends only the toggled channel', async () => {
     routeApi({
       'GET /api/private/notification-preferences': () => ok(NOTIFICATION_DEFAULTS),
       'PATCH /api/private/notification-preferences': (init) => {
@@ -409,7 +443,8 @@ describe('NotificationPreferencesForm', () => {
     render(wrap(<NotificationPreferencesForm />));
     expect(await screen.findByRole('heading', { name: 'Contactos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Citas' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Mensajes' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mensajes' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'En la app: Mensajes privados' })).toBeChecked();
     expect(screen.queryByText(/^Email$/)).not.toBeInTheDocument();
 
     const push = screen.getByRole('switch', { name: 'Push: Solicitudes de amistad' });

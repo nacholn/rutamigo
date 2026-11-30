@@ -57,6 +57,33 @@ describe('parseCursorParams', () => {
   });
 });
 
+describe('sort tag (`s`)', () => {
+  it('is only encoded when present, so default-sort cursors are unchanged', () => {
+    expect(encodeCursor({ k: 'Ana', id: USER_ID })).toBe(b64({ k: 'Ana', id: USER_ID }));
+    const tagged = encodeCursor({ k: '12:Ana', id: USER_ID, s: 'members' });
+    expect(decodeCursor(tagged, 'text')).toEqual({ k: '12:Ana', id: USER_ID, s: 'members' });
+  });
+
+  it('rejects a malformed tag', () => {
+    expect(decodeCursor(b64({ k: 'Ana', id: USER_ID, s: 5 }), 'text')).toBeNull();
+    expect(decodeCursor(b64({ k: 'Ana', id: USER_ID, s: 'DROP TABLE' }), 'text')).toBeNull();
+  });
+
+  it('parseCursorParams only accepts the cursor of the requested sort', () => {
+    const tagged = encodeCursor({ k: '12:Ana', id: USER_ID, s: 'members' });
+    const plain = encodeCursor({ k: 'Ana', id: USER_ID });
+    const params = (cursor: string) => new URLSearchParams({ cursor });
+    expect(parseCursorParams(params(tagged), { kind: 'text', sort: 'members' })?.cursor).toEqual({
+      k: '12:Ana',
+      id: USER_ID,
+      s: 'members',
+    });
+    expect(parseCursorParams(params(plain), { kind: 'text', sort: 'members' })).toBeNull();
+    expect(parseCursorParams(params(tagged), { kind: 'text' })).toBeNull();
+    expect(parseCursorParams(params(plain), { kind: 'text' })?.cursor).toEqual({ k: 'Ana', id: USER_ID });
+  });
+});
+
 describe('toCursorPage', () => {
   const rows = [1, 2, 3].map((n) => ({ n, id: USER_ID }));
   const page = (limit: number) =>

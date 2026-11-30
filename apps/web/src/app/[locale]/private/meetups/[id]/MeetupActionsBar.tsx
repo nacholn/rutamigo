@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Flag,
   LogOut,
+  MessageCircle,
   Pencil,
   Play,
   RotateCcw,
@@ -27,10 +28,11 @@ import {
 } from '@rutamigo/config';
 import { ConfirmDialog, cn } from '@rutamigo/ui';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
-import { Button, TextArea, TextInput } from '@/components/ui/form';
+import { Button, TextArea, TextInput, buttonClass } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
 import { useJoinConfirmation } from '@/hooks/useGroupMembership';
 import { useMeetupActions } from '@/hooks/useMeetupActions';
+import { entityChatPath } from '@/lib/chat';
 import {
   guestsLeftFor,
   meetupManageActions,
@@ -43,6 +45,16 @@ import {
 export const MEETUP_JOIN_SKIP_KEY = 'meetup_join_skip_confirm';
 
 const barButton = 'flex-1 px-4 text-sm sm:flex-none sm:px-6 sm:text-base';
+
+/**
+ * Whether the viewer is in the meetup's chat (FEATURE_CHAT.md): organiser, signed up or on the
+ * waitlist, or owner / admin of its group.
+ */
+export function inMeetupChat(meetup: MeetupDetail): boolean {
+  if (meetup.isOrganizer || meetup.myStatus !== null) return true;
+  const membership = meetup.group?.membership;
+  return membership?.status === 'active' && (membership.role === 'owner' || membership.role === 'admin');
+}
 
 /**
  * The meetup page's subfooter: the one sign-up action the state allows (join / join the
@@ -70,6 +82,7 @@ export function MeetupActionsBar({
   const manage = meetupManageActions(meetup, now);
   const guestsLeft = guestsLeftFor(meetup, user?.id ?? null, MEETUP_MAX_GUESTS_PER_PARTICIPANT);
   const href = privateMeetupPath(locale, meetup.id);
+  const chatHref = entityChatPath(locale, meetup.conversationId, { kind: 'meetup', meetupId: meetup.id }, inMeetupChat(meetup));
 
   const [dialog, setDialog] = useState<'leave' | 'guest' | 'cancel' | 'reactivate' | null>(null);
   const [guestName, setGuestName] = useState('');
@@ -106,6 +119,16 @@ export function MeetupActionsBar({
   return (
     <>
       <PageSubfooter>
+        {chatHref && (
+          <Link
+            href={chatHref}
+            aria-label={t('actions.chat')}
+            className={buttonClass('outline', 'w-12 shrink-0 px-0 sm:w-auto sm:px-6')}
+          >
+            <MessageCircle aria-hidden="true" />
+            <span className="hidden sm:inline">{t('actions.chat')}</span>
+          </Link>
+        )}
         {waitlisted && meetup.myWaitlistPosition !== null && (
           <p className="mr-auto text-sm font-bold tabular">{t('actions.waitlistPosition', { position: meetup.myWaitlistPosition })}</p>
         )}

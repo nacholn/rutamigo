@@ -29,7 +29,9 @@
       "pace": "6:30–7:15 /km",
       "going": "apuntados",
       "seats": "Quedan 6 plazas"
-    }
+    },
+    "ctaSignedIn": "Ir a mis citas",
+    "ctaOnboarding": "Terminar mi perfil"
   },
   "facts": {
     "sports": "deportes y {disciplines} modalidades",
@@ -124,8 +126,31 @@
   },
   "cta": {
     "title": "La próxima cita empieza aquí",
-    "text": "Rutamigo está en marcha. Muy pronto podrás crear tu grupo y tus primeras citas.",
-    "button": "Avísame del lanzamiento"
+    "text": "Encuentra tu grupo, apúntate a la próxima cita y sal a la ruta con gente de tu nivel.",
+    "button": "Crear mi cuenta",
+    "buttonSignedIn": "Ir a mis citas",
+    "buttonOnboarding": "Terminar mi perfil"
+  },
+  "home": {
+    "meetups": {
+      "title": "Próximas citas",
+      "subtitle": "Quedadas abiertas a todo el mundo. Elige una y apúntate.",
+      "seeAll": "Ver todas las citas",
+      "seatsLeft": "{count, plural, one {Queda # plaza} other {Quedan # plazas}}",
+      "full": "Completa · lista de espera",
+      "noLimit": "Plazas libres"
+    },
+    "groups": {
+      "title": "Grupos populares",
+      "subtitle": "Grupos de running, trail y montaña que quedan cada semana.",
+      "seeAll": "Ver todos los grupos"
+    },
+    "sportLinks": {
+      "meetups": "Citas",
+      "groups": "Grupos",
+      "meetupsLabel": "Citas de {sport}",
+      "groupsLabel": "Grupos de {sport}"
+    }
   },
   "footer": {
     "tagline": "Running, trail, trekking y ciclismo en grupo.",
@@ -333,37 +358,39 @@
     "home": {
       "greeting": "Hola, {name}",
       "subtitle": "Esto es lo que se mueve cerca de {town}.",
+      "subtitleNoTown": "Añade tu municipio para ver lo que se mueve cerca.",
       "yourSports": "Tus deportes",
       "editProfile": "Editar perfil",
-      "soon": "Próximamente",
-      "groupsTitle": "Grupos",
-      "groupsText": "Muy pronto podrás buscar grupos de tu zona y unirte.",
-      "meetupsTitle": "Citas",
-      "meetupsText": "Las citas llegan justo después de los grupos."
+      "noTown": {
+        "text": "Añade tu municipio al perfil y te enseñamos citas y grupos cerca de ti.",
+        "cta": "Añadir mi municipio"
+      },
+      "nearby": {
+        "title": "Citas para ti",
+        "seeAll": "Ver todas",
+        "empty": "Aún no hay citas de tus deportes cerca. ¿Organizas tú la primera?",
+        "create": "Crear una cita",
+        "search": "Buscar citas",
+        "fromGroups": "De tus grupos",
+        "nearTown": "Cerca de {town}"
+      },
+      "groupsForYou": {
+        "title": "Grupos para ti",
+        "seeAll": "Ver todos",
+        "empty": "No hemos encontrado grupos nuevos de tus deportes cerca.",
+        "search": "Buscar grupos",
+        "suggest": "Sugerir un grupo"
+      },
+      "notifications": {
+        "title": "Notificaciones sin leer",
+        "seeAll": "Ver todas",
+        "empty": "Estás al día: no tienes notificaciones sin leer.",
+        "all": "Ver notificaciones"
+      }
     },
     "error": {
       "title": "No hemos podido cargar tu cuenta",
       "text": "Puede ser la conexión. Vuelve a intentarlo en un momento."
-    },
-    "soon": {
-      "heading": "Muy pronto",
-      "backToExplore": "Volver a Explorar",
-      "meetups": {
-        "title": "Citas",
-        "body": "Aquí verás las citas de tus deportes cerca de ti y a las que te apuntes."
-      },
-      "groups": {
-        "title": "Grupos",
-        "body": "Pronto podrás encontrar grupos de tu zona y unirte a ellos."
-      },
-      "chat": {
-        "title": "Chat",
-        "body": "Habla con tu grupo y con la gente de cada cita. Lo estamos preparando."
-      },
-      "notifications": {
-        "title": "Notificaciones",
-        "body": "Te avisaremos de citas nuevas, cambios y solicitudes de amistad."
-      }
     }
   },
   "lists": {
@@ -672,6 +699,11 @@
       "empty": {
         "title": "Todavía no hay grupos",
         "body": "¿Echas en falta uno? Sugiérelo y lo revisamos."
+      },
+      "sort": {
+        "label": "Ordenar por",
+        "name": "Nombre",
+        "members": "Más miembros"
       }
     },
     "suggest": {
@@ -893,7 +925,8 @@
       "from": "Desde",
       "to": "Hasta",
       "chipFrom": "Desde el {date}",
-      "chipTo": "Hasta el {date}"
+      "chipTo": "Hasta el {date}",
+      "myGroups": "Mis grupos"
     },
     "empty": {
       "noResults": {
@@ -917,6 +950,11 @@
       "past": {
         "title": "No hay citas pasadas",
         "body": "Aquí verás las citas a las que fuiste."
+      },
+      "myGroups": {
+        "title": "No hay citas en tus grupos",
+        "body": "Cuando tus grupos programen citas, aparecerán aquí. Descubre más grupos para tener más planes.",
+        "action": "Explorar grupos"
       }
     },
     "errors": {
@@ -977,7 +1015,8 @@
         "finished": "Esta cita ha terminado.",
         "inProgress": "Esta cita está en marcha.",
         "closed": "Las inscripciones están cerradas."
-      }
+      },
+      "chat": "Chat"
     },
     "dialogs": {
       "cancel": "Cancelar"
@@ -1031,7 +1070,6 @@
       "meetingPoint": "Punto de encuentro",
       "townCentre": "Centro de {town}",
       "openMap": "Abrir en el mapa",
-      "route": "Ruta",
       "places": "Plazas",
       "participants": "{count, plural, one {Va # persona} other {Van # personas}}",
       "participantsLabel": "Gente que va",
@@ -1322,7 +1360,11 @@
       "meetup_updated": "{hasChanges, select, true {«{title}» ha cambiado: {changes}} other {«{title}» ha cambiado. Revisa los detalles.}}",
       "meetup_cancelled": "{reasonCode, select, series_changed {«{title}» se ha cancelado porque su serie ha cambiado} series_ended {«{title}» se ha cancelado porque su serie ha terminado} reason {«{title}» se ha cancelado: {reason}} other {«{title}» se ha cancelado}}",
       "meetup_reactivated": "«{title}» vuelve a estar en pie",
-      "meetup_comment": "{reply, select, true {{actor} te ha respondido en «{title}»} other {{actor} ha comentado en «{title}»}}"
+      "meetup_comment": "{reply, select, true {{actor} te ha respondido en «{title}»} other {{actor} ha comentado en «{title}»}}",
+      "meetup_reminder": "{window, select, 2h {«{title}» empieza en menos de 2 horas, a las {time}} other {Recordatorio: «{title}» es el {day} a las {time}}}",
+      "message": "{count, plural, one {{actor} te ha enviado un mensaje} other {{actor} te ha enviado # mensajes}}",
+      "group_message": "{count, plural, one {{actor} ha escrito en «{group}»} other {# mensajes nuevos en «{group}»}}",
+      "meetup_message": "{count, plural, one {{actor} ha escrito en el chat de «{title}»} other {# mensajes nuevos en el chat de «{title}»}}"
     },
     "preferences": {
       "title": "Notificaciones",
@@ -1333,7 +1375,7 @@
         "inApp": "En la app",
         "push": "Push"
       },
-      "pushNote": "Las notificaciones push llegarán pronto: tu elección se guarda y se aplicará entonces.",
+      "pushNote": "Push solo llega a los dispositivos donde actives las notificaciones (aquí abajo). Estos interruptores eligen qué avisos te llegan por push.",
       "emailNote": "Los avisos por email todavía no están disponibles.",
       "toggle": "{channel}: {type}",
       "categories": {
@@ -1356,7 +1398,11 @@
         "meetup_updated": "Cambios en tus citas",
         "meetup_cancelled": "Citas canceladas",
         "meetup_reactivated": "Citas que vuelven a estar en pie",
-        "meetup_comment": "Comentarios en tus citas"
+        "meetup_comment": "Comentarios en tus citas",
+        "meetup_reminder": "Recordatorios antes de tus citas",
+        "message": "Mensajes privados",
+        "group_message": "Mensajes en el chat de tus grupos",
+        "meetup_message": "Mensajes en el chat de tus citas"
       },
       "save": "Guardar cambios",
       "saved": "Preferencias guardadas",
@@ -1568,6 +1614,595 @@
       "emptyManager": "Crea una cita y activa «Repetir cada semana».",
       "next": "Próxima: {when}",
       "noNext": "Sin próximas citas"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "subtitle": "Tus amigos, tus grupos y la gente de cada cita.",
+    "filters": {
+      "label": "Filtrar conversaciones",
+      "all": "Todas",
+      "dm": "Amigos",
+      "group": "Grupos",
+      "meetup": "Citas"
+    },
+    "list": {
+      "label": "Conversaciones",
+      "unread": "{count} sin leer",
+      "muted": "Silenciada",
+      "unknown": "Cuenta no disponible",
+      "empty": {
+        "title": "Aún no tienes conversaciones",
+        "body": "Escribe a tus amigos o únete a un grupo para hablar con su gente.",
+        "findFriends": "Buscar gente",
+        "exploreGroups": "Explorar grupos"
+      },
+      "emptyFiltered": {
+        "dm": "Todavía no has hablado con ningún amigo.",
+        "group": "Los chats de tus grupos aparecerán aquí.",
+        "meetup": "Los chats de las citas a las que te apuntes aparecerán aquí."
+      }
+    },
+    "preview": {
+      "none": "Aún no hay mensajes",
+      "you": "Tú: {text}",
+      "from": "{name}: {text}",
+      "photo": "Foto",
+      "hidden": "Mensaje oculto",
+      "deleted": "Mensaje eliminado",
+      "member_joined": "{name} se ha unido",
+      "member_left": "{name} ha salido",
+      "meetup_cancelled": "Cita cancelada",
+      "meetup_reactivated": "Cita reactivada"
+    },
+    "system": {
+      "someone": "Alguien",
+      "member_joined": "{name} se ha unido al grupo",
+      "member_left": "{name} ha salido del grupo",
+      "meetup_cancelled": "La cita se ha cancelado",
+      "meetup_cancelledReason": "La cita se ha cancelado: «{reason}»",
+      "meetup_reactivated": "La cita vuelve a estar en marcha",
+      "hidden": "Aviso sobre una persona bloqueada"
+    },
+    "open": {
+      "opening": "Abriendo el chat…",
+      "title": "No hemos podido abrir el chat",
+      "backToList": "Ver mis chats",
+      "errors": {
+        "not_friends": "Solo puedes escribir a tus amigos. Envíale una solicitud de amistad primero.",
+        "user_not_available": "Esta persona no está disponible.",
+        "no_profile": "Completa tu perfil para poder chatear.",
+        "conversation_not_found": "No encontramos este chat. Puede que no seas miembro.",
+        "network": "Sin conexión. Revisa tu red y vuelve a intentarlo.",
+        "generic": "Algo ha fallado. Vuelve a intentarlo."
+      }
+    },
+    "thread": {
+      "backToList": "Volver a los chats",
+      "members": "{count, plural, one {# miembro} other {# miembros}}",
+      "online": "En línea",
+      "viewProfile": "Ver perfil",
+      "viewGroup": "Ver grupo",
+      "viewMeetup": "Ver cita",
+      "log": "Mensajes",
+      "loadOlder": "Cargar mensajes anteriores",
+      "loadingOlder": "Cargando mensajes anteriores…",
+      "olderError": "No hemos podido cargar los mensajes anteriores.",
+      "start": "Aquí empieza la conversación",
+      "empty": "Aún no hay mensajes. ¡Rompe el hielo!",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "jumpToLatest": "Ir a los mensajes nuevos",
+      "quoteNotLoaded": "Sube para ver el mensaje original.",
+      "notFound": {
+        "title": "Este chat no está disponible",
+        "body": "Puede que ya no seas miembro o que la conversación ya no exista."
+      },
+      "error": "No hemos podido cargar el chat."
+    },
+    "mute": {
+      "menu": "Silenciar chat",
+      "title": "Silenciar notificaciones",
+      "options": {
+        "1h": "Durante 1 hora",
+        "8h": "Durante 8 horas",
+        "1d": "Durante 1 día",
+        "forever": "Hasta que lo vuelva a activar"
+      },
+      "unmute": "Activar notificaciones",
+      "mutedUntil": "Silenciado hasta {time}",
+      "mutedForever": "Silenciado",
+      "saved": "Chat silenciado",
+      "unmuted": "Notificaciones activadas",
+      "error": "No hemos podido cambiarlo. Vuelve a intentarlo."
+    },
+    "message": {
+      "you": "Tú",
+      "unknownSender": "Cuenta no disponible",
+      "hidden": "Mensaje de una persona bloqueada",
+      "deleted": "Mensaje eliminado",
+      "edited": "editado",
+      "photo": "Foto",
+      "photoAlt": "Foto enviada por {name}",
+      "openPhoto": "Ver la foto a pantalla completa",
+      "photos": "Fotos del chat",
+      "replyTo": "Respuesta a {name}. Ir al mensaje original",
+      "replyGone": "Mensaje no disponible",
+      "actions": "Acciones del mensaje",
+      "reply": "Responder",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "close": "Cerrar",
+      "sending": "Enviando…",
+      "failed": "No se ha enviado",
+      "retry": "Reintentar",
+      "discard": "Descartar",
+      "sentBy": "{name}, {time}"
+    },
+    "reactions": {
+      "picker": "Reaccionar",
+      "add": "Reaccionar con {emoji}",
+      "summary": "{emoji}: {count, plural, one {# reacción} other {# reacciones}}",
+      "error": "No hemos podido guardar la reacción."
+    },
+    "edit": {
+      "editing": "Editando el mensaje",
+      "cancel": "Cancelar edición",
+      "save": "Guardar",
+      "windowClosed": "Ya no se puede editar: solo durante los {minutes} minutos siguientes a enviarlo.",
+      "error": "No hemos podido guardar el cambio."
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar el mensaje?",
+      "description": "Se borrará para todos. No se puede deshacer.",
+      "moderatorDescription": "Vas a borrar el mensaje de otra persona para todo el chat.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar",
+      "error": "No hemos podido eliminar el mensaje."
+    },
+    "composer": {
+      "label": "Mensaje",
+      "placeholder": "Escribe un mensaje…",
+      "captionPlaceholder": "Añade un pie de foto…",
+      "hint": "Intro para enviar, Mayús + Intro para saltar de línea.",
+      "send": "Enviar",
+      "attach": "Añadir una foto",
+      "removePhoto": "Quitar la foto",
+      "photoPreview": "Foto lista para enviar",
+      "counter": "{count} de {max} caracteres",
+      "replyingTo": "Respondiendo a {name}",
+      "cancelReply": "Cancelar respuesta"
+    },
+    "errors": {
+      "rateLimited": "Vas muy rápido. Espera {seconds} s y vuelve a intentarlo.",
+      "readOnly": "Ya no puedes escribir en este chat.",
+      "tooLong": "El mensaje es demasiado largo (máximo {max} caracteres).",
+      "replyGone": "El mensaje al que respondías ya no está disponible.",
+      "network": "Sin conexión. Revisa tu red.",
+      "generic": "No se ha podido enviar."
+    },
+    "readOnly": {
+      "not_friends": "Ya no sois amigos: puedes leer el historial, pero no escribir.",
+      "user_not_available": "Esta cuenta ya no está disponible: no puedes escribir.",
+      "meetup_cancelled": "La cita está cancelada: el chat queda en solo lectura.",
+      "read_only": "Este chat es de solo lectura."
+    },
+    "typing": {
+      "one": "{name} está escribiendo…",
+      "two": "{first} y {second} están escribiendo…",
+      "many": "Varias personas están escribiendo…",
+      "someone": "Alguien está escribiendo…"
+    }
+  },
+  "rankings": {
+    "title": "Rankings",
+    "subtitle": "Quién sale más este mes. Ir juntos es lo que más suma.",
+    "categories": {
+      "label": "Tipo de ranking",
+      "general": "Interacción",
+      "organizers": "Organización"
+    },
+    "sportFilter": "Deporte",
+    "allSports": "Todos",
+    "period": {
+      "label": "Mes",
+      "current": "Este mes",
+      "closed": "{month} · cerrado"
+    },
+    "status": {
+      "updated": "Actualizado {when}",
+      "final": "Mes cerrado: posiciones definitivas",
+      "pending": "Aún sin calcular"
+    },
+    "podium": "Podio",
+    "list": "Clasificación",
+    "rowLabel": "Posición {rank}: {name}, {points}",
+    "rowLabelMe": "Posición {rank}: tú, {points}",
+    "points": "{count, plural, one {# punto} other {# puntos}}",
+    "you": "Tú",
+    "empty": {
+      "title": "Aún no hay nadie en este ranking",
+      "body": "Cuando la gente vaya a citas este mes, aparecerá aquí. ¿Te apuntas a una?",
+      "bodyFinal": "Ese mes nadie llegó a entrar en este ranking.",
+      "cta": "Buscar citas"
+    },
+    "errorTitle": "No hemos podido cargar el ranking",
+    "me": {
+      "title": "Tu mes",
+      "rank": "N.º {rank}",
+      "notRanked": "Aún sin posición",
+      "notRankedFinal": "Sin posición ese mes",
+      "toNext": "{count, plural, one {# punto} other {# puntos}} para subir un puesto",
+      "leader": "¡Vas en cabeza!",
+      "onPodium": "Estás en el podio",
+      "podiumGap": "{count, plural, one {# punto} other {# puntos}} para el podio",
+      "hint": {
+        "general": "Para tener posición, ve al menos a una cita este mes y entra en la app algún día.",
+        "organizers": "Para tener posición, organiza una cita que se celebre con al menos otra persona y entra en la app algún día.",
+        "noPoints": "Cumples los requisitos: suma puntos este mes para aparecer.",
+        "generalCount": "Para tener posición, ve al menos a {meetups, plural, =1 {una cita} other {# citas}} este mes{days, plural, =0 {.} =1 { y entra en la app al menos un día.} other { y entra en la app al menos # días.}}",
+        "organizersCount": "Para tener posición, organiza al menos {meetups, plural, =1 {una cita que se celebre} other {# citas que se celebren}} con al menos otra persona{days, plural, =0 {.} =1 { y entra en la app al menos un día.} other { y entra en la app al menos # días.}}"
+      },
+      "excluded": "Tu cuenta no participa en los rankings, así que no aparece en las clasificaciones ni gana medallas.",
+      "breakdown": {
+        "show": "Ver cómo sumas",
+        "hide": "Ocultar desglose",
+        "title": "Cómo sumas este mes",
+        "signal": "Qué",
+        "count": "Cantidad",
+        "points": "Puntos",
+        "onlyAll": "Solo en Todos",
+        "onlyAllNote": "Amistades, grupos y días activos solo suman en el ranking de todos los deportes.",
+        "capNote": "Cada cosa cuenta hasta un máximo al mes; las penalizaciones restan.",
+        "total": "Total"
+      }
+    },
+    "signals": {
+      "meetupAttended": "Citas con asistencia confirmada",
+      "meetupJoined": "Citas en las que tenías plaza",
+      "meetupSignup": "Plazas en citas de otras personas",
+      "noShow": "No presentado",
+      "comment": "Comentarios en citas",
+      "photo": "Fotos de citas",
+      "friendship": "Amistades nuevas",
+      "groupJoined": "Grupos a los que te uniste",
+      "activeDay": "Días activos en la app",
+      "meetupHeld": "Citas organizadas celebradas",
+      "participant": "Participantes en tus citas",
+      "seriesOccurrence": "Citas fijas celebradas",
+      "lateCancellation": "Cancelaciones de última hora"
+    },
+    "teaser": {
+      "title": "Rankings",
+      "ranked": "Vas n.º {rank} este mes",
+      "rankedBody": "Llevas {points}. Sigue saliendo para subir.",
+      "unranked": "Mira quién sale más este mes y súbete al podio.",
+      "cta": "Ver rankings"
+    },
+    "badges": {
+      "title": "Medallas",
+      "places": {
+        "gold": "Oro",
+        "silver": "Plata",
+        "bronze": "Bronce"
+      },
+      "label": "{place}: {category} · {sport} · {month}",
+      "labelAll": "{place}: {category} · {month}"
+    },
+    "link": "Rankings",
+    "linkHint": "Tu posición del mes y tus medallas"
+  },
+  "routes": {
+    "title": "Rutas",
+    "subtitle": "Recorridos para correr, hacer trail o caminar. Elige uno y queda para hacerlo en grupo.",
+    "create": "Nueva ruta",
+    "tabsLabel": "Secciones de rutas",
+    "tabs": {
+      "explore": "Explorar",
+      "mine": "Mis rutas"
+    },
+    "resultsLabel": "Rutas encontradas",
+    "empty": {
+      "noResults": {
+        "title": "Ninguna ruta con esos filtros",
+        "body": "Prueba con otro municipio, más radio u otra distancia."
+      },
+      "mine": {
+        "title": "Aún no has subido rutas",
+        "body": "Sube un GPX o describe una ruta a mano y úsala en tus citas."
+      },
+      "explore": {
+        "title": "Todavía no hay rutas",
+        "body": "Estrena la zona: sube la primera ruta."
+      }
+    },
+    "filters": {
+      "button": "Filtros",
+      "title": "Buscar rutas",
+      "name": "Nombre",
+      "namePlaceholder": "Vuelta al embalse…",
+      "sport": "Deporte",
+      "any": "Cualquiera",
+      "municipality": "Municipio de salida",
+      "radius": "Alrededor",
+      "radiusHint": "Elige antes un municipio.",
+      "radiusTown": "Solo ese municipio",
+      "radiusKm": "A {km} km",
+      "distanceMin": "Desde (km)",
+      "distanceMax": "Hasta (km)",
+      "remove": "Quitar filtro: {label}",
+      "chipNear": "{town} · {km} km",
+      "chipMin": "Desde {km} km",
+      "chipMax": "Hasta {km} km"
+    },
+    "card": {
+      "distance": "{km} km",
+      "gain": "+{m} m",
+      "loss": "−{m} m",
+      "away": "a {km} km",
+      "circular": "Circular",
+      "unpublished": "No publicada"
+    },
+    "routeType": {
+      "circular": "Circular",
+      "point_to_point": "De punto a punto",
+      "out_and_back": "Ida y vuelta"
+    },
+    "terrain": {
+      "asphalt": "Asfalto",
+      "dirt_track": "Pista",
+      "trail": "Sendero",
+      "technical": "Técnico",
+      "rock": "Roca",
+      "snow": "Nieve",
+      "sand": "Arena",
+      "mixed": "Mixto"
+    },
+    "stats": {
+      "distance": "Distancia",
+      "gain": "Desnivel +",
+      "loss": "Desnivel −",
+      "maxAltitude": "Altitud máx.",
+      "minAltitude": "Altitud mín.",
+      "difficulty": "Dificultad",
+      "points": "Puntos del track",
+      "terrain": "Tipo y terreno",
+      "km": "{value} km",
+      "m": "{value} m"
+    },
+    "estimates": {
+      "title": "Tiempo estimado",
+      "none": "Sin estimación",
+      "manual": "Indicado por quien la subió",
+      "auto": "Calculado"
+    },
+    "map": {
+      "label": "Mapa de la ruta: {title}",
+      "start": "Salida",
+      "finish": "Llegada"
+    },
+    "detail": {
+      "title": "Ruta",
+      "loadError": "No hemos podido cargar la ruta.",
+      "sports": "Deportes",
+      "unpublished": "Esta ruta no está publicada: solo la ves tú y quienes gestionan sus grupos.",
+      "edit": "Editar",
+      "description": "Descripción",
+      "track": "Track",
+      "download": "Descargar GPX",
+      "noGpx": "Ruta sin track: la distancia y el desnivel se indicaron a mano.",
+      "link": "Más información",
+      "creator": "Creada por",
+      "you": "Tú",
+      "creatorHidden": "Perfil no disponible",
+      "meetups": "{count, plural, =0 {Aún no se ha usado en ninguna cita} one {Usada en # cita} other {Usada en # citas}}",
+      "groups": "Grupos con esta ruta",
+      "noGroups": "Ningún grupo la tiene todavía.",
+      "delete": "Borrar ruta",
+      "createMeetup": "Crear una cita con esta ruta"
+    },
+    "delete": {
+      "title": "¿Borrar la ruta?",
+      "description": "Se borrarán la ruta, su track y sus fotos. No se puede deshacer.",
+      "descriptionInUse": "Esta ruta se usa en {count, plural, one {# cita} other {# citas}}: dejará de aparecer, pero esas citas se mantienen.",
+      "confirm": "Borrar",
+      "cancel": "Cancelar",
+      "soft": "Ruta retirada. Las citas que la usaban se mantienen.",
+      "hard": "Ruta borrada."
+    },
+    "photos": {
+      "title": "Fotos",
+      "titleCount": "Fotos ({count})",
+      "label": "Fotos de la ruta",
+      "empty": "Aún no hay fotos de esta ruta.",
+      "uploaded": "{count, plural, one {Foto subida} other {# fotos subidas}}",
+      "deleted": "Foto borrada",
+      "delete": "Borrar foto",
+      "deleteTitle": "¿Borrar esta foto?",
+      "deleteDescription": "Dejará de verse en la ruta.",
+      "cancel": "Cancelar",
+      "loadError": "No hemos podido cargar las fotos."
+    },
+    "form": {
+      "newTitle": "Nueva ruta",
+      "editTitle": "Editar ruta",
+      "trackTitle": "Recorrido",
+      "sourceLabel": "Cómo creas la ruta",
+      "sourceGpx": "Subir GPX",
+      "sourceManual": "Ruta manual",
+      "sourceManualHint": "Sin archivo: indica tú la distancia, el desnivel y el municipio de salida.",
+      "gpx": "Archivo GPX",
+      "gpxCurrent": "GPX actual: {name}",
+      "gpxReplace": "Cambiar GPX",
+      "gpxPick": "Elegir GPX",
+      "gpxSelected": "{name}",
+      "gpxRemove": "Quitar el archivo",
+      "gpxReplaceHint": "Si subes otro GPX, se recalculan la distancia, el desnivel y el mapa.",
+      "gpxHint": "Un archivo .gpx de hasta {mb} MB. Calculamos la distancia, el desnivel y el mapa.",
+      "gpxUnnamed": "track.gpx",
+      "statsTitle": "Distancia y desnivel",
+      "statsFromGpx": "Salen del GPX: no se escriben a mano.",
+      "distance": "Distancia (km)",
+      "gain": "Desnivel positivo (m)",
+      "loss": "Desnivel negativo (m)",
+      "maxAltitude": "Altitud máxima (m)",
+      "basicsTitle": "Datos de la ruta",
+      "title": "Nombre",
+      "titlePlaceholder": "Vuelta al embalse",
+      "sports": "Deportes",
+      "sportsHint": "Elige de 1 a {max}.",
+      "municipality": "Municipio de salida",
+      "municipalityGpxHint": "Si no lo eliges, usamos el más cercano a la salida del GPX.",
+      "difficulty": "Dificultad",
+      "notSet": "Sin indicar",
+      "routeType": "Tipo de ruta",
+      "routeTypeGpxHint": "Sin indicar, lo deducimos del GPX (circular o de punto a punto).",
+      "terrain": "Terreno",
+      "description": "Descripción",
+      "url": "Enlace (Wikiloc, Strava…)",
+      "estimatesTitle": "Tiempo estimado por deporte",
+      "estimatesHint": "Déjalo vacío y lo calculamos con la distancia y el desnivel. Si escribes un tiempo, se queda fijo.",
+      "minutes": "{sport} (minutos)",
+      "estimateManual": "Tiempo fijado por ti. Bórralo para volver al cálculo.",
+      "estimatePending": "Se calculará al subir el GPX.",
+      "estimateNone": "Indica la distancia para calcularlo.",
+      "estimateAuto": "Calculado: {time}",
+      "uploading": "Subiendo y analizando el GPX…",
+      "create": "Crear ruta",
+      "save": "Guardar cambios",
+      "created": "¡Ruta creada!",
+      "saved": "Cambios guardados",
+      "noChanges": "No hay cambios que guardar.",
+      "fixErrors": "Revisa los campos marcados.",
+      "notEditable": "No puedes editar esta ruta.",
+      "back": "Volver a la ruta"
+    },
+    "fieldErrors": {
+      "required": "Este campo es obligatorio.",
+      "invalid": "Revisa este valor.",
+      "too_short": "Es demasiado corto (mínimo {min} caracteres).",
+      "too_long": "Es demasiado largo.",
+      "too_many": "Supera el máximo permitido.",
+      "duplicate": "Está repetido.",
+      "not_applicable": "Con GPX este dato sale del archivo.",
+      "not_found": "No existe o no está disponible.",
+      "municipalityNearby": "No hay ningún municipio a menos de {km} km de la salida del GPX: elige uno."
+    },
+    "gpxErrors": {
+      "required": "Elige un archivo GPX (o cambia a ruta manual).",
+      "too_many": "Sube un solo archivo GPX.",
+      "too_large": "El archivo pesa más de {mb} MB.",
+      "invalid_file": "Este archivo no es un GPX válido.",
+      "gpx_no_points": "El GPX no tiene recorrido: necesita al menos dos puntos.",
+      "gpx_too_many_points": "El GPX tiene más de {points} puntos. Simplifícalo y vuelve a subirlo.",
+      "extension": "Solo se admiten archivos .gpx.",
+      "empty": "El archivo está vacío.",
+      "not_xml": "Este archivo no parece un GPX."
+    },
+    "errors": {
+      "notFound": "Esta ruta ya no está disponible.",
+      "noProfile": "Completa tu perfil antes de subir rutas.",
+      "notEditor": "No puedes editar esta ruta.",
+      "notOwner": "Solo quien la subió puede borrarla.",
+      "notManager": "Solo quien gestiona el grupo puede hacerlo.",
+      "imageLimit": "Esta ruta ya tiene {max} fotos.",
+      "groupRoutesLimit": "El grupo ya tiene {max} rutas.",
+      "network": "Sin conexión. Inténtalo de nuevo.",
+      "generic": "Algo ha fallado. Inténtalo de nuevo."
+    },
+    "notFound": {
+      "title": "Ruta no disponible",
+      "body": "Puede que la hayan borrado o que ya no esté publicada.",
+      "action": "Ver rutas"
+    },
+    "picker": {
+      "close": "Cerrar",
+      "search": "Buscar ruta",
+      "searchPlaceholder": "Nombre de la ruta",
+      "sportOnly": "Solo rutas de {sport}.",
+      "groupRoutes": "Rutas del grupo",
+      "allRoutes": "Otras rutas",
+      "loading": "Buscando rutas…",
+      "empty": "No hay rutas con ese nombre.",
+      "loadMore": "Ver más rutas",
+      "chosen": "{title} (ya elegida)",
+      "choose": "Elegir {title}"
+    },
+    "meetup": {
+      "title": "Ruta",
+      "remove": "Quitar la ruta",
+      "prefill": "Si dejas vacíos la distancia, el desnivel o la duración, se rellenan con los de la ruta.",
+      "change": "Cambiar de ruta",
+      "choose": "Elegir ruta",
+      "hint": "Usa una ruta guardada: su distancia, desnivel y tiempo se aprovechan para la cita.",
+      "missing": "La ruta del enlace no está disponible; puedes elegir otra en el paso 3.",
+      "sectionTitle": "Ruta"
+    },
+    "group": {
+      "title": "Rutas del grupo",
+      "titleCount": "Rutas del grupo ({count})",
+      "seeAll": "Ver todas",
+      "empty": "Este grupo aún no tiene rutas.",
+      "emptyManager": "Añade las rutas que soléis hacer para tenerlas a mano al crear citas.",
+      "removeNamed": "Quitar {title} del grupo",
+      "add": "Añadir ruta",
+      "count": "{count} de {max}",
+      "removeTitle": "¿Quitar la ruta del grupo?",
+      "removeDescription": "«{title}» sigue existiendo; solo deja de aparecer en el grupo.",
+      "remove": "Quitar",
+      "cancel": "Cancelar",
+      "added": "Ruta añadida al grupo",
+      "removed": "Ruta quitada del grupo",
+      "pageTitle": "Rutas del grupo"
+    },
+    "explore": {
+      "title": "Rutas cerca de ti",
+      "titleAll": "Rutas",
+      "seeAll": "Ver rutas",
+      "empty": "Aún no hay rutas por tu zona. ¡Sube la primera!",
+      "create": "Subir ruta",
+      "search": "Buscar rutas"
+    },
+    "public": {
+      "title": "Rutas",
+      "subtitle": "Rutas para correr, hacer trail y senderismo, con su track, desnivel y tiempo estimado.",
+      "emptyBody": "Todavía no hay rutas publicadas. Entra y sube la primera.",
+      "metaTitle": "Rutas para correr, trail y senderismo | Rutamigo",
+      "metaDescription": "Encuentra rutas con track GPX, distancia, desnivel y tiempo estimado, y queda para hacerlas en grupo.",
+      "detailMetaTitle": "Ruta | Rutamigo",
+      "allRoutes": "Todas las rutas",
+      "by": "Subida por {name}",
+      "ctaTitle": "Sal a la ruta con gente",
+      "ctaText": "Entra en Rutamigo para guardar rutas, subir las tuyas y quedar para hacerlas juntos.",
+      "ctaOpen": "Abrir en Rutamigo",
+      "ctaJoin": "Entrar en Rutamigo",
+      "ctaRegister": "Crear cuenta"
+    }
+  },
+  "push": {
+    "card": {
+      "title": "Notificaciones en este dispositivo",
+      "body": "Te avisamos al momento cuando alguien se apunta a tu cita, te escribe o algo cambia, aunque no tengas Rutamigo abierta.",
+      "enable": "Activar notificaciones en este dispositivo",
+      "disable": "Desactivar en este dispositivo",
+      "enabled": "Las notificaciones push están activadas en este dispositivo.",
+      "enabledToast": "Notificaciones activadas",
+      "disabledToast": "Notificaciones desactivadas en este dispositivo",
+      "unsupported": "Este navegador no puede recibir notificaciones push. Prueba con otro navegador o instala la app.",
+      "needsInstall": "En iPhone y iPad las notificaciones solo funcionan con Rutamigo instalada: toca Compartir, luego «Añadir a pantalla de inicio», y ábrela desde allí.",
+      "deniedTitle": "Las notificaciones están bloqueadas",
+      "denied": "Has bloqueado las notificaciones de Rutamigo en este navegador. Para activarlas, abre los ajustes del sitio (el icono junto a la dirección), permite las notificaciones y recarga la página."
+    },
+    "prompt": {
+      "title": "¿Te avisamos?",
+      "meetupJoin": "Activa las notificaciones y te avisaremos si la cita cambia, se cancela y antes de que empiece.",
+      "firstMessage": "Activa las notificaciones y te avisaremos cuando te respondan, aunque cierres Rutamigo.",
+      "later": "Ahora no",
+      "close": "Cerrar"
+    },
+    "errors": {
+      "subscribe": "No hemos podido activar las notificaciones. Inténtalo de nuevo.",
+      "unsubscribe": "No hemos podido desactivar las notificaciones. Inténtalo de nuevo."
     }
   }
 }

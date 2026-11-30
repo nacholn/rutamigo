@@ -13,6 +13,7 @@ import type {
 import { toast } from '@rutamigo/ui';
 import { privateApi, type ApiResult } from '@/lib/api';
 import { meetupErrorKey } from '@/lib/meetups';
+import { requestPushPrompt } from '@/lib/push';
 
 export type MeetupActionName =
   | 'join'
@@ -101,9 +102,11 @@ export function useMeetupActions(meetupId: string): MeetupActions {
     () => ({
       busy,
       join: () =>
-        run('join', () => meetupRequests.join(meetupId), (d) =>
-          d.status === 'waitlisted' ? t('toast.waitlisted', { position: d.waitlistPosition ?? 1 }) : t('toast.joined')
-        ),
+        run('join', () => meetupRequests.join(meetupId), (d) => {
+          // Contextual Web Push offer (never on load): the shell decides whether to show it.
+          requestPushPrompt('meetup_join');
+          return d.status === 'waitlisted' ? t('toast.waitlisted', { position: d.waitlistPosition ?? 1 }) : t('toast.joined');
+        }),
       leave: (waitlisted = false) =>
         run('leave', () => meetupRequests.leave(meetupId), () => (waitlisted ? t('toast.leftWaitlist') : t('toast.left'))),
       addGuest: (name: string) => run('addGuest', () => meetupRequests.addGuest(meetupId, name), () => t('toast.guestAdded')),

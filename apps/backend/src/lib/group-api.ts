@@ -9,9 +9,11 @@ import {
   isProvinceCode,
   isSportSlug,
   type GroupFieldError,
+  type GroupSort,
 } from '@rutamigo/config';
 import { fail } from './api-response';
-import type { GroupFilters } from './groups';
+import { MEMBERS_SORT_TAG, parseMembersCursorKey, type GroupFilters } from './groups';
+import { parseCursorParams, type CursorParams } from './pagination';
 import { getMunicipality, municipalitiesNear } from './municipalities';
 import { MAX_NAME_QUERY_LENGTH } from './users';
 import { isUuid } from './validation';
@@ -29,6 +31,23 @@ export const invalidGroupField = (error: GroupFieldError) =>
 
 /** Lower-cased UUID from a route param, or null. */
 export const readId = (value: unknown): string | null => (isUuid(value) ? value.toLowerCase() : null);
+
+/** `sort` of the group lists: name (default) or members; null when the value is unknown (400). */
+export function parseGroupSort(params: URLSearchParams): GroupSort | null {
+  const raw = params.get('sort') || 'name';
+  return raw === 'name' || raw === 'members' ? raw : null;
+}
+
+/**
+ * `limit` / `cursor` for a group list with `sort`. A cursor made for the other sort (the tag
+ * does not match) or a members cursor whose key is not `<count>:<name>` → null (400 cursor).
+ */
+export function parseGroupPage(params: URLSearchParams, sort: GroupSort): CursorParams | null {
+  const page = parseCursorParams(params, { kind: 'text', sort: sort === 'members' ? MEMBERS_SORT_TAG : undefined });
+  if (!page) return null;
+  if (sort === 'members' && page.cursor && !parseMembersCursorKey(page.cursor.k)) return null;
+  return page;
+}
 
 /** Enough to cover every town within GROUP_NEAR_MAX_RADIUS_KM. */
 const NEAR_TOWNS_LIMIT = 10000;

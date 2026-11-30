@@ -4,6 +4,7 @@
 # Targets:
 #   runner  (default) — the API server, Next.js standalone, non-root UID 1001
 #   migrate           — one-shot node-pg-migrate up (run before each deploy)
+#   worker            — background jobs (src/worker), image rutamigo-worker
 #
 # No secrets here: DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SMTP_*, VAPID_PRIVATE_KEY… come from
 # docker-compose.prod.yml at runtime. Never pass a secret as a build arg (it stays in the history).
@@ -20,6 +21,7 @@ COPY package.json package-lock.json ./
 COPY apps/backend/package.json ./apps/backend/
 COPY apps/web/package.json ./apps/web/
 COPY apps/webadmin/package.json ./apps/webadmin/
+COPY apps/realtime/package.json ./apps/realtime/
 COPY packages/config/package.json ./packages/config/
 COPY packages/ui/package.json ./packages/ui/
 RUN npm ci --no-audit --no-fund
@@ -88,3 +90,28 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:3001/api/public/health || exit 1
 CMD ["node", "apps/backend/server.js"]
+
+# ── 3c. Worker (cron jobs, image rutamigo-worker) ───────────────────────────
+# src/worker is bundled by esbuild into two self-contained files (main.js, health.js: the libs,
+# @rutamigo/config, pg and the small part of next/server the libs import). The runtime image is
+# node:24-alpine + ~0.7 MB of JS (+ source maps): no node_modules, no Next.js build, nothing to
+# write, so the container can run read_only. It does not need the Next build of `builder`.
+FROM base AS worker-build
+COPY --from=deps /app ./
+COPY package.json package-lock.json tsconfig.json ./
+COPY packages/config ./packages/config
+COPY apps/backend ./apps/backend
+RUN npm run worker:build -w backend
+
+FROM base AS worker
+ARG GIT_SHA=unknown
+ENV NODE_ENV=production \
+    GIT_SHA=${GIT_SHA}
+RUN addgroup --system --gid 1001 backend && adduser --system --uid 1001 --ingroup backend backend
+# Root-owned and read-only for the process user.
+COPY --from=worker-build /app/apps/backend/dist/worker ./worker
+USER backend
+# Fresh heartbeat of THIS container (worker_heartbeats, worker_id = hostname) or unhealthy.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+  CMD ["node", "worker/health.js"]
+CMD ["node", "--enable-source-maps", "worker/main.js"]

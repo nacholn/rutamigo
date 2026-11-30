@@ -43,7 +43,8 @@ una foto de 1000 px se guarda a 1000 en `large`).
 | `profiles` | `user_id` | `thumb`, `small` |
 | `groups` | `groups.id` (principal y galería) | los 4 |
 | `meetups` | `meetups.id` | los 4 |
-| `routes` | `routes.id` (endpoint pendiente) | los 4 |
+| `routes` | `routes.id` (fotos y vista previa del mapa, ver [FEATURE_ROUTES.md](FEATURE_ROUTES.md)) | los 4 |
+| `chats` | `conversations.id` (`POST /api/private/conversations/:id/images`, ver [FEATURE_CHAT.md](FEATURE_CHAT.md)) | `thumb`, `medium`, `large` |
 
 Archivo: `{folder}/{entityId}/{imageId}_{width}.webp`. La BD guarda solo el **path base**
 `{folder}/{entityId}/{imageId}` (`profiles.avatar_path_base`, `groups.main_image_path_base`,
@@ -163,7 +164,6 @@ Tests: `unit/lib/local-images.test.ts` (sharp real en un directorio temporal),
 
 ## Pendiente
 
-- Endpoints de rutas (`route_images`, `routes.main_image_path_base`, GPX con `saveRouteGpx`).
 - Reordenar la galería de grupo (`display_order` ya existe).
 - Archivos huérfanos (proceso caído entre escribir y guardar la fila, o borrado lógico de una
   cita/grupo): un barrido periódico en el worker que compare disco y BD.

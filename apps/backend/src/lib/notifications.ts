@@ -3,6 +3,7 @@ import {
   NOTIFICATION_COLLAPSE_WINDOW_HOURS,
   NOTIFICATION_DEFAULTS,
   NOTIFICATION_RETENTION,
+  PUSH_COLLAPSE_QUIET_SECONDS,
   type CursorPage,
   type NotificationEvent,
   type NotificationItem,
@@ -44,6 +45,8 @@ export interface DeliveredNotification {
   userId: string;
   type: NotificationType;
   collapsed: boolean;
+  /** Queued in push_outbox for the worker (push on for the type, has a device, not a quiet collapse). */
+  pushQueued: boolean;
 }
 
 const collapseHours = (type: NotificationType, relatedId: string | null) =>
@@ -54,9 +57,18 @@ const collapseHours = (type: NotificationType, relatedId: string | null) =>
  * the type (stored preference, else the default in $8) and have no block with the actor either
  * way; collapses into their recent unread row for the same related entity when the type allows
  * it ($9 hours, 0 = never); bulk-inserts the rest.
+ *
+ * Push (Block 7b, docs/features/FEATURE_PUSH.md) rides in the same statement: every stored row
+ * whose recipient has `push` on for the type (stored, else the default in $10) and at least one
+ * device goes into push_outbox for the worker, except a collapse into a row that was last
+ * updated less than $11 seconds ago (no buzz storm during a chat burst). At most one pending
+ * outbox row per notification: a repeated one refreshes it.
  */
 const NOTIFY_SQL = `WITH recipients AS (
-  SELECT DISTINCT r.user_id
+  SELECT DISTINCT r.user_id,
+         CASE WHEN jsonb_typeof(rp.notification_preferences -> $2::text -> 'push') = 'boolean'
+              THEN (rp.notification_preferences -> $2::text ->> 'push')::boolean
+              ELSE $10::boolean END AS wants_push
   FROM unnest($1::uuid[]) AS r(user_id)
   JOIN profiles rp ON rp.user_id = r.user_id
   WHERE rp.is_active
@@ -66,21 +78,26 @@ const NOTIFY_SQL = `WITH recipients AS (
              ELSE $8::boolean END
     AND ${blockedEitherWaySql('$3', 'r.user_id')}
 ),
+collapsible AS (
+  SELECT n.id, n.created_at AS previous_at
+  FROM notifications n
+  JOIN recipients r ON r.user_id = n.user_id
+  WHERE $9::int > 0
+    AND n.type = $2::text
+    AND n.related_type IS NOT DISTINCT FROM $4::text
+    AND n.related_id = $5::uuid
+    AND NOT n.is_read
+    AND n.created_at > NOW() - make_interval(hours => $9::int)
+),
 collapsed AS (
   UPDATE notifications n
   SET created_at = NOW(),
       actor_id = $3::uuid,
       action_url = $6::text,
       data = $7::jsonb || jsonb_build_object('count', COALESCE((n.data ->> 'count')::int, 1) + 1)
-  FROM recipients r
-  WHERE $9::int > 0
-    AND n.user_id = r.user_id
-    AND n.type = $2::text
-    AND n.related_type IS NOT DISTINCT FROM $4::text
-    AND n.related_id = $5::uuid
-    AND NOT n.is_read
-    AND n.created_at > NOW() - make_interval(hours => $9::int)
-  RETURNING n.id, n.user_id
+  FROM collapsible c
+  WHERE n.id = c.id
+  RETURNING n.id, n.user_id, c.previous_at
 ),
 inserted AS (
   INSERT INTO notifications (user_id, type, actor_id, related_type, related_id, action_url, data)
@@ -88,13 +105,31 @@ inserted AS (
   FROM recipients r
   WHERE NOT EXISTS (SELECT 1 FROM collapsed c WHERE c.user_id = r.user_id)
   RETURNING id, user_id
+),
+stored AS (
+  SELECT id, user_id, false AS collapsed, NULL::timestamptz AS previous_at FROM inserted
+  UNION ALL
+  SELECT id, user_id, true AS collapsed, previous_at FROM collapsed
+),
+queued AS (
+  INSERT INTO push_outbox (user_id, notification_id)
+  SELECT s.user_id, s.id
+  FROM stored s
+  JOIN recipients r ON r.user_id = s.user_id
+  WHERE r.wants_push
+    AND (s.previous_at IS NULL OR s.previous_at < NOW() - make_interval(secs => $11::int))
+    AND EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = s.user_id)
+  ON CONFLICT (notification_id) WHERE next_attempt_at IS NOT NULL
+  DO UPDATE SET next_attempt_at = LEAST(push_outbox.next_attempt_at, NOW())
+  RETURNING notification_id
 )
-SELECT id, user_id, false AS collapsed FROM inserted
-UNION ALL
-SELECT id, user_id, true AS collapsed FROM collapsed`;
+SELECT s.id, s.user_id, s.collapsed, (q.notification_id IS NOT NULL) AS push_queued
+FROM stored s
+LEFT JOIN queued q ON q.notification_id = s.id`;
 
 /**
- * Stores a notification for each recipient (one statement) and announces it on `ra_events`.
+ * Stores a notification for each recipient (one statement, which also queues the Web Push of
+ * the recipients who want it, see NOTIFY_SQL) and announces it on `ra_events`.
  * Best effort: a notification that fails never fails the action that caused it, so call it
  * after the transaction commits (or pass the transaction client: NOTIFY fires on COMMIT).
  */
@@ -110,7 +145,7 @@ export async function notify(
     if (recipients.size === 0) return [];
 
     const relatedId = input.relatedId ?? null;
-    const result = await db.query<{ id: string; user_id: string; collapsed: boolean }>(NOTIFY_SQL, [
+    const result = await db.query<{ id: string; user_id: string; collapsed: boolean; push_queued: boolean }>(NOTIFY_SQL, [
       [...recipients],
       input.type,
       actorId,
@@ -120,17 +155,20 @@ export async function notify(
       JSON.stringify(input.data ?? {}),
       NOTIFICATION_DEFAULTS[input.type].inApp,
       collapseHours(input.type, relatedId),
+      NOTIFICATION_DEFAULTS[input.type].push,
+      PUSH_COLLAPSE_QUIET_SECONDS,
     ]);
     const delivered = result.rows.map((row) => ({
       id: row.id,
       userId: row.user_id,
       type: input.type,
       collapsed: row.collapsed,
+      pushQueued: row.push_queued === true,
     }));
     if (delivered.length === 0) return [];
 
+    // Push needs no call here: NOTIFY_SQL already queued it in push_outbox (the worker sends).
     await publishEvents(delivered, db);
-    await dispatchPush(delivered);
     return delivered;
   } catch (error) {
     console.error('[Notifications] Failed to create a notification:', error);
@@ -152,15 +190,6 @@ async function publishEvents(delivered: DeliveredNotification[], db: Queryable):
     EVENTS_CHANNEL,
     delivered.map((n) => JSON.stringify(toNotificationEvent(n))),
   ]);
-}
-
-/**
- * HOOK for Block 7b (push). Will send Web Push / native push to the recipients whose `push`
- * preference is on for the type (`profiles.notification_preferences`, `push_subscriptions`),
- * probably by enqueueing for the worker. Intentionally a no-op today.
- */
-async function dispatchPush(delivered: DeliveredNotification[]): Promise<void> {
-  if (delivered.length === 0) return;
 }
 
 // ── Inbox ───────────────────────────────────────────────────────────────────────

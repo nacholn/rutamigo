@@ -21,7 +21,7 @@ export interface PrivateNavItem {
 
 /** The private area's sections: mobile tab bar and desktop header nav, same order. */
 export const PRIVATE_NAV: readonly PrivateNavItem[] = [
-  { key: 'explore', path: '/private', icon: Compass, also: ['/private/people'] },
+  { key: 'explore', path: '/private', icon: Compass, also: ['/private/people', '/private/rankings', '/private/routes'] },
   { key: 'meetups', path: '/private/meetups', icon: CalendarDays },
   { key: 'groups', path: '/private/groups', icon: UsersRound },
   { key: 'chat', path: '/private/chat', icon: MessageCircle, badge: 'chat' },
@@ -32,7 +32,7 @@ const isUnder = (pathname: string, href: string) => pathname === href || pathnam
 
 /**
  * Explore is only active on /private itself; the rest also on their nested pages. `also`
- * sections count too (People → Explore, Contacts → Profile).
+ * sections count too (People, Rankings and Routes → Explore, Contacts → Profile).
  */
 export function isNavActive(pathname: string, locale: string, item: PrivateNavItem): boolean {
   const href = `/${locale}${item.path}`;

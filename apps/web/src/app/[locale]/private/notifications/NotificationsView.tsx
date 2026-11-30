@@ -18,6 +18,7 @@ import { ListEmptyState, ListErrorState, ListGrid, ListSkeleton } from '@/compon
 import { buttonClass } from '@/components/ui/form';
 import { useShellBadges } from '@/contexts/ShellBadgesContext';
 import { useGuardedRouter } from '@/hooks/useGuardedRouter';
+import { useLiveNotifications } from '@/hooks/useLiveNotifications';
 import { useRefreshNotificationBadge } from '@/hooks/useNotificationBadge';
 import { usePagedList } from '@/hooks/usePagedList';
 import { privateApi } from '@/lib/api';
@@ -53,10 +54,11 @@ export function NotificationsView({ now: fixedNow, timeZone: fixedZone }: { now?
   const unreadOnly = searchParams.get('filter') === 'unread';
 
   const params = useMemo(() => (unreadOnly ? { unreadOnly: true } : {}), [unreadOnly]);
-  const list = usePagedList<NotificationItem>('/api/private/notifications', params, {
-    pageSize: Math.min(NOTIFICATIONS_PAGE_SIZE, NOTIFICATIONS_MAX_LIMIT),
-  });
+  const pageSize = Math.min(NOTIFICATIONS_PAGE_SIZE, NOTIFICATIONS_MAX_LIMIT);
+  const list = usePagedList<NotificationItem>('/api/private/notifications', params, { pageSize });
   const { setItems } = list;
+  // Realtime: new or collapsed notifications (and a reconnect) refresh the first page in place.
+  useLiveNotifications(params, pageSize, setItems, list.status === 'ready');
   const items = useMemo(() => dedupeNotifications(list.items), [list.items]);
   const groups = useMemo(() => groupNotifications(items, timeZone, now), [items, timeZone, now]);
 

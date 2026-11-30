@@ -15,6 +15,7 @@ import {
   meetupPaceRange,
   meetupPrimaryAction,
   meetupsTabParams,
+  readMyGroups,
   relativeDay,
   todayKey,
   MEETUP_FILTER_DEFAULTS,
@@ -40,6 +41,7 @@ import { ReadyMeetup } from '@/app/[locale]/private/meetups/[id]/MeetupView';
 import { RollCall, attendanceBlocker } from '@/app/[locale]/private/meetups/[id]/attendance/MeetupAttendanceView';
 import { EditMeetupForm } from '@/app/[locale]/private/meetups/[id]/edit/EditMeetupForm';
 import { MeetupDayGroups } from '@/components/meetups/MeetupDayGroups';
+import { MeetupsView } from '@/app/[locale]/private/meetups/MeetupsView';
 
 vi.mock('@/lib/api', () => ({ privateApi: vi.fn(), publicApi: vi.fn() }));
 
@@ -254,6 +256,35 @@ describe('list params', () => {
     expect(meetupFilterParams({ ...MEETUP_FILTER_DEFAULTS, municipality: '28079', area: 'province' }, MADRID)).toEqual({ provinceCode: '28' });
   });
 
+  it('adds myGroups to Upcoming only', () => {
+    expect(meetupsTabParams('upcoming', { ...MEETUP_FILTER_DEFAULTS, sport: 'trail' }, MADRID, true)).toEqual({ sport: 'trail', myGroups: 'true' });
+    expect(meetupsTabParams('upcoming', MEETUP_FILTER_DEFAULTS, MADRID)).toEqual({});
+    expect(meetupsTabParams('past', MEETUP_FILTER_DEFAULTS, MADRID, true)).toEqual({ past: 'true' });
+    expect(readMyGroups('mine')).toBe(true);
+    expect(readMyGroups('all')).toBe(false);
+  });
+
+  it('Upcoming: the "My groups" chip reads ?groups=mine, asks myGroups=true and toggles the URL', async () => {
+    nav.search = 'groups=mine';
+    render(<MeetupsView />, { wrapper });
+    expect(await screen.findByText(es.meetups.empty.myGroups.title)).toBeInTheDocument();
+    expect(api.mock.calls.map(([url]) => url)).toContain('/api/private/meetups?myGroups=true&limit=20');
+    const chip = screen.getByRole('button', { name: es.meetups.filters.myGroups });
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(chip);
+    expect(nav.replace).toHaveBeenCalledWith('/es/private/meetups', { scroll: false });
+  });
+
+  it('Upcoming without the chip: no myGroups; pressing it adds ?groups=mine', async () => {
+    render(<MeetupsView />, { wrapper });
+    expect(await screen.findByText(es.meetups.empty.upcoming.title)).toBeInTheDocument();
+    expect(api.mock.calls.map(([url]) => url)).toContain('/api/private/meetups?limit=20');
+    const chip = screen.getByRole('button', { name: es.meetups.filters.myGroups });
+    expect(chip).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(chip);
+    expect(nav.replace).toHaveBeenCalledWith('/es/private/meetups?groups=mine', { scroll: false });
+  });
+
   it('shows pace for pace sports and km/h (slow to fast) for cycling', () => {
     expect(meetupPaceRange('running', 300, 360, 'es')).toEqual({ kind: 'pace', value: '5:00–6:00' });
     expect(meetupPaceRange('cycling', 120, 144, 'es')).toEqual({ kind: 'speed', value: '25–30' });
@@ -402,6 +433,18 @@ describe('meetup page subfooter', () => {
     expect(meetupPrimaryAction(meetup({ isOrganizer: true, myStatus: 'signed_up' }))).toBe('none');
     expect(meetupPrimaryAction(meetup({ status: 'cancelled' }))).toBe('none');
     expect(meetupPrimaryAction(meetup({ status: 'finished', myStatus: 'signed_up' }))).toBe('none');
+  });
+
+  it('Chat: straight to the conversation with conversationId, ChatResolver without it, hidden when not in the chat', () => {
+    const chatName = es.meetups.actions.chat;
+    const first = renderMeetup(meetup({ myStatus: 'signed_up', conversationId: 'conv-9' }));
+    expect(screen.getByRole('link', { name: chatName })).toHaveAttribute('href', '/es/private/chat/conv-9');
+    first.unmount();
+    const older = renderMeetup(meetup({ myStatus: 'signed_up' }));
+    expect(screen.getByRole('link', { name: chatName })).toHaveAttribute('href', `/es/private/chat?meetup=${MEETUP_ID}`);
+    older.unmount();
+    renderMeetup(meetup({ conversationId: null }));
+    expect(screen.queryByRole('link', { name: chatName })).not.toBeInTheDocument();
   });
 
   it('joins with PUT /rsvp (no confirmation for personal meetups)', async () => {

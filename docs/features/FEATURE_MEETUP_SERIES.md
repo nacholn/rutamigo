@@ -45,6 +45,12 @@ inclusivas; `after` descarta lo que ya empezó), `isOccurrenceDate`, `occurrence
   `startsAt`/`timezone`/`groupId` (se ignoran si llegan). En el backend, además, las de grupo:
   el grupo practica el deporte (`not_in_group`), aforo ≤ el del grupo (`too_many`, `details.max`),
   grupo privado ⇒ privada (`group_private`), municipio y ruta existentes (`not_found`).
+- **Ruta** (como en las citas, `prefillFromRoute` de `lib/meetup-lifecycle.ts`): con `routeId`, la
+  plantilla toma de la ruta (publicada y no borrada) la distancia, el desnivel y el tiempo estimado
+  **de su deporte** para cada uno de esos campos que llegue **vacío**; lo que escribe el manager
+  siempre gana. Al crear se aplica siempre que haya ruta; en el PATCH **solo si `template.routeId`
+  cambia**, y "vacío" se mira sobre la plantilla guardada + el cuerpo (no se pisa lo que ya tenía).
+  Una ruta desconocida no rellena nada y luego responde `routeId` `not_found`.
 - `recurrence`:
 
 | Campo | Regla |

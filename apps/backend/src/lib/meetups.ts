@@ -414,12 +414,18 @@ export interface MeetupFilters {
   organized: boolean;
   /** Private only, with organized: cancelled ones too. */
   includeCancelled: boolean;
+  /** Private only: upcoming, scheduled meetups of groups I am an active member of. */
+  myGroups?: boolean;
+  /** Private only: leave out the meetups I am signed up or waitlisted for. */
+  excludeGoing?: boolean;
 }
 
 /**
  * Meetup search sorted by start (keyset on starts_at, id): ascending, or descending with `past`.
  * Without dates or `past` it lists what is still on (scheduled or in progress). Cancelled
- * meetups never appear unless `includeCancelled` (organiser views). `viewer` null = public tier.
+ * meetups never appear unless `includeCancelled` (organiser views). `myGroups`: only upcoming,
+ * scheduled meetups of groups the viewer is an active member of (via the `gm` join, still under
+ * the usual visibility); `excludeGoing`: not the ones the viewer is in. `viewer` null = public tier.
  */
 export async function searchMeetups(
   viewer: string | null,
@@ -448,6 +454,8 @@ export async function searchMeetups(
     filters.includeCancelled,
     filters.going,
     filters.organized,
+    filters.myGroups === true,
+    filters.excludeGoing === true,
   ];
   const result = await query<MeetupSummaryRow>(
     `/* meetup:search */ SELECT ${MEETUP_SUMMARY_COLUMNS}, ${cursorTimestampSql('m.starts_at')} AS cursor_k,
@@ -474,6 +482,13 @@ export async function searchMeetups(
             END)
        AND (NOT $17::boolean OR ${isPublic ? 'FALSE' : 'mine.user_id IS NOT NULL'})
        AND (NOT $18::boolean OR ${isPublic ? 'FALSE' : 'm.created_by = $1::uuid'})
+       AND (NOT $19::boolean OR ${
+         isPublic
+           ? 'FALSE'
+           : `(m.group_id IS NOT NULL AND g.is_active AND gm.status = 'active'
+                AND m.status = 'scheduled' AND m.starts_at >= $14::timestamptz)`
+       })
+       AND (NOT $20::boolean OR ${isPublic ? 'FALSE' : 'mine.user_id IS NULL'})
        AND ($11::timestamptz IS NULL
             OR (m.starts_at, m.id) ${desc ? '<' : '>'} ($11::timestamptz, $12::uuid))
      ORDER BY m.starts_at ${desc ? 'DESC' : 'ASC'}, m.id ${desc ? 'DESC' : 'ASC'}
@@ -620,7 +635,7 @@ async function loadDetailRow(where: string, value: string): Promise<DetailRow | 
     `/* meetup:detail */ SELECT ${MEETUP_DETAIL_COLUMNS}
      FROM meetups m
      ${MEETUP_JOIN}
-     LEFT JOIN routes r ON r.id = m.route_id
+     LEFT JOIN routes r ON r.id = m.route_id AND r.deleted_at IS NULL
      WHERE ${where}`,
     [value]
   );
@@ -643,6 +658,20 @@ function detailExtras(row: DetailRow) {
   };
 }
 
+/**
+ * id of the meetup's chat when `viewer` is a current member of it (`left_at IS NULL`), else
+ * null — so the web can open `/private/chat/{id}` without walking the conversation list.
+ */
+export async function getMeetupConversationId(viewer: string, meetupId: string, db: Queryable = { query }): Promise<string | null> {
+  const result = await db.query<{ id: string }>(
+    `/* meetup:conversation */ SELECT c.id FROM conversations c
+     JOIN conversation_members cm ON cm.conversation_id = c.id AND cm.user_id = $2 AND cm.left_at IS NULL
+     WHERE c.meetup_id = $1`,
+    [meetupId, viewer]
+  );
+  return result.rows[0]?.id ?? null;
+}
+
 /** Full detail as `viewer` sees it; null when not visible (404). */
 export async function getMeetupDetail(viewer: string, meetupId: string, now: Date = new Date()): Promise<MeetupDetail | null> {
   const access = await getMeetupAccess(viewer, meetupId);
@@ -650,7 +679,7 @@ export async function getMeetupDetail(viewer: string, meetupId: string, now: Dat
   const row = await loadDetailRow('m.id = $1', meetupId);
   if (!row) return null;
 
-  const [participants, guests, organizer, waitlistPosition, mine] = await Promise.all([
+  const [participants, guests, organizer, waitlistPosition, mine, conversationId] = await Promise.all([
     listMeetupParticipants(viewer, meetupId, 'signed_up', row.created_by, {
       limit: MEETUP_DETAIL_PARTICIPANTS,
       cursor: null,
@@ -664,6 +693,7 @@ export async function getMeetupDetail(viewer: string, meetupId: string, now: Dat
           [meetupId, viewer]
         )
       : Promise.resolve(null),
+    getMeetupConversationId(viewer, meetupId),
   ]);
 
   const summary = toMeetupSummary({ ...row, my_status: access.myStatus }, viewer);
@@ -702,6 +732,7 @@ export async function getMeetupDetail(viewer: string, meetupId: string, now: Dat
     myAttendanceStatus: mine?.rows[0]?.attendance_status ?? null,
     myWaitlistPosition: waitlistPosition,
     permissions: getPermissions(access, now),
+    conversationId,
     createdAt: iso(row.created_at) as string,
     updatedAt: iso(row.updated_at) as string,
   };

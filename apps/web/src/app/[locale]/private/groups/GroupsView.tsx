@@ -3,9 +3,9 @@
 import { useCallback, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Check, Compass, Mail, Search, UsersRound, X } from 'lucide-react';
+import { ArrowDownAZ, Check, Compass, Mail, Search, UsersRound, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { GroupInvitation, GroupSummary } from '@rutamigo/config';
+import type { GroupInvitation, GroupSort, GroupSummary } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
 import { GroupCard } from '@/components/groups/GroupCard';
 import { GroupFilters } from '@/components/groups/GroupFilters';
@@ -15,12 +15,16 @@ import { Button, buttonClass } from '@/components/ui/form';
 import { useGroupMembership } from '@/hooks/useGroupMembership';
 import { usePagedList, type PagedList } from '@/hooks/usePagedList';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import {
   GROUPS_TABS,
   GROUP_FILTER_DEFAULTS,
+  GROUP_SORTS,
+  GROUP_SORT_PARAM,
   groupErrorReason,
-  groupSearchParams,
+  groupListParams,
   privateGroupPath,
+  readGroupSort,
   readGroupsTab,
   type GroupsTab,
 } from '@/lib/groups';
@@ -252,11 +256,14 @@ function InvitationCard({ invitation, onDone }: { invitation: GroupInvitation; o
 function DiscoverTab() {
   const t = useTranslations('groups');
   const filters = useUrlFilters(GROUP_FILTER_DEFAULTS);
-  const list = usePagedList<GroupSummary>('/api/private/groups', groupSearchParams(filters.applied));
+  const [sortParam, setSortParam] = useUrlParam(GROUP_SORT_PARAM);
+  const sort = readGroupSort(sortParam);
+  const list = usePagedList<GroupSummary>('/api/private/groups', groupListParams(filters.applied, sort));
 
   return (
     <div className="space-y-6">
       <GroupFilters filters={filters} idPrefix="groups-filter" />
+      <SortToggle value={sort} onChange={(next) => setSortParam(next === 'name' ? null : next)} />
       <GroupList
         list={list}
         label={t('discover.resultsLabel')}
@@ -278,6 +285,35 @@ function DiscoverTab() {
           )
         }
       />
+    </div>
+  );
+}
+
+/** Name / Most members, as pressed buttons (`?sort=members` in the URL). */
+function SortToggle({ value, onChange }: { value: GroupSort; onChange: (sort: GroupSort) => void }) {
+  const t = useTranslations('groups.discover.sort');
+  return (
+    <div role="group" aria-labelledby="groups-sort-label" className="flex flex-wrap items-center gap-2">
+      <span id="groups-sort-label" className="text-sm font-bold text-muted-foreground">
+        {t('label')}
+      </span>
+      <div className="flex gap-1 rounded-full bg-muted p-1">
+        {GROUP_SORTS.map((sort) => (
+          <button
+            key={sort}
+            type="button"
+            aria-pressed={sort === value}
+            onClick={() => sort !== value && onChange(sort)}
+            className={cn(
+              'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
+              sort === value ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {sort === 'members' ? <UsersRound className="size-4" aria-hidden="true" /> : <ArrowDownAZ className="size-4" aria-hidden="true" />}
+            {t(sort)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

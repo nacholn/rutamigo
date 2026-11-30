@@ -53,6 +53,18 @@ describe('withAuth', () => {
     expect(handler).toHaveBeenCalledWith(expect.anything(), { params: { id: 'abc' } });
   });
 
+  it('records the activity day in the same throttled statement as last_seen_at', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: USER_ID } }, error: null });
+    await withAuth(handler)(authed(), noParams);
+    const activity = mockedQuery.mock.calls.find(([sql]) => String(sql).includes('user_activity_days'));
+    expect(activity?.[1]).toEqual([USER_ID]);
+    const sql = String(activity?.[0]);
+    expect(sql).toContain("last_seen_at < NOW() - INTERVAL '5 minutes'");
+    expect(sql).toContain("SELECT user_id, (NOW() AT TIME ZONE 'Europe/Madrid')::date FROM touched");
+    expect(sql).toContain('ON CONFLICT DO NOTHING');
+    expect(mockedQuery.mock.calls.filter(([s]) => String(s).includes('UPDATE profiles'))).toHaveLength(1);
+  });
+
   it('still answers when the activity update fails', async () => {
     getUser.mockResolvedValue({ data: { user: { id: USER_ID } }, error: null });
     mockedQuery.mockRejectedValue(new Error('db down'));

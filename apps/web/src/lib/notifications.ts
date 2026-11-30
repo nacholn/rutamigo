@@ -85,7 +85,45 @@ export function notificationText(t: NotificationTranslator, item: NotificationIt
     }
     case 'meetup_comment':
       return t('types.meetup_comment', { actor, title, reply: data.reply === true ? 'true' : 'false' });
+    case 'meetup_reminder': {
+      const { day, time } = reminderWhen(str(data.startsAt), str(data.timezone), locale);
+      return t('types.meetup_reminder', { title, day, time, window: data.window === '2h' ? '2h' : '24h' });
+    }
+    case 'message':
+      return t('types.message', { actor, count: messageCount(data) });
+    case 'group_message':
+      return t('types.group_message', { actor, group, count: messageCount(data) });
+    case 'meetup_message':
+      return t('types.meetup_message', { actor, title, count: messageCount(data) });
   }
+}
+
+/** How many messages a chat notification stands for (collapsed per conversation; ≥ 1). */
+export function messageCount(data: Record<string, unknown>): number {
+  const count = data.count;
+  return typeof count === 'number' && Number.isFinite(count) && count > 1 ? Math.floor(count) : 1;
+}
+
+/**
+ * Weekday and time of a reminder's `startsAt` in the meetup's zone (`data.timezone`, else the
+ * browser's): the meetup's local time is what matters, wherever the reader is.
+ */
+export function reminderWhen(startsAt: string, timeZone: string, locale: string): { day: string; time: string } {
+  const date = new Date(startsAt);
+  if (!startsAt || Number.isNaN(date.getTime())) return { day: '—', time: '—' };
+  const zone = (() => {
+    if (!timeZone) return undefined;
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone });
+      return timeZone;
+    } catch {
+      return undefined;
+    }
+  })();
+  return {
+    day: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: zone }).format(date),
+    time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone }).format(date),
+  };
 }
 
 // ── Navigation ─────────────────────────────────────────────────────────────────
@@ -161,7 +199,7 @@ export function newestCreatedAt(items: readonly NotificationItem[]): string | nu
 
 // ── Preferences ────────────────────────────────────────────────────────────────
 
-/** Settings sections with at least one type (`messages` stays hidden until the chat). */
+/** Settings sections with at least one type. */
 export const visibleNotificationCategories = () => NOTIFICATION_CATEGORIES.filter((c) => c.types.length > 0);
 
 /** Channels the settings screen edits. Email is not sent yet: hidden (docs). */

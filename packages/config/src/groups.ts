@@ -50,6 +50,12 @@ export const GROUP_OVERVIEW_MEMBERS = 12;
 export const GROUP_NEAR_DEFAULT_RADIUS_KM = 25;
 export const GROUP_NEAR_MAX_RADIUS_KM = 200;
 
+/**
+ * `sort` of GET /api/{public,private}/groups: `name` (default, A→Z) or `members` (most members
+ * first, then name). A `nextCursor` only works with the sort it came from (else 400 cursor).
+ */
+export type GroupSort = 'name' | 'members';
+
 // ── Enumerations ───────────────────────────────────────────────────────────────
 
 export const GROUP_MEMBER_STATUSES = ['active', 'pending'] as const;
@@ -225,6 +231,11 @@ export interface GroupOverview extends GroupDetail {
   };
   /** A pending invitation for the viewer (accept / decline it from here). */
   pendingInvitationId: string | null;
+  /**
+   * The group chat (open `/private/chat/{conversationId}`) when the viewer is an active member
+   * of the group and of its conversation; null otherwise. Optional for older fixtures.
+   */
+  conversationId?: string | null;
 }
 
 /** GET /api/public/groups/:slug — no members, only counts. */

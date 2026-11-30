@@ -140,7 +140,10 @@ Tipos (en `packages/config/src/groups.ts`):
   attendanceEnabled, sexes | null, showJoinConfirmation, createdAt }`
 - `GroupMember = UserSummary & { role, status, joinedAt, requestedAt | null }`
 - `GroupOverview = GroupDetail & { members: GroupMember[] (12), counts: { members, admins,
-  pendingRequests | null }, pendingInvitationId | null }`
+  pendingRequests | null }, pendingInvitationId | null, conversationId?: string | null }`.
+  `conversationId` = el chat del grupo (`/private/chat/{conversationId}`) solo si soy miembro
+  **activo** del grupo y de su conversación (`left_at IS NULL`); si no, `null`
+- `GroupSort = 'name' | 'members'` (parámetro `sort` de las listas)
 - `PublicGroupDetail = GroupDetail & { counts: { members } }`
 - `GroupInvitation = { id, status, createdAt, respondedAt, group: { id, slug, name, type,
   mainImagePathBase, memberCount }, inviter: UserSummary | null, invitee: UserSummary | null }`
@@ -151,12 +154,20 @@ Tipos (en `packages/config/src/groups.ts`):
   createdBy, updatedAt }` (`membership` siempre null)
 - `AdminGroupMember = { userId, name, email, role, status, isActive, joinedAt, requestedAt }`
 
+**Orden `sort=members`** (listas pública y privada): más miembros primero, luego nombre e id.
+Keyset sobre `(member_count, name, id)` con direcciones mixtas (`member_count < $c OR
+(member_count = $c AND (name, id) > ($n, $id))`), servido por el índice parcial
+`groups_member_count_sort_idx (member_count DESC, name, id) WHERE is_active` (migración
+`1801400000000`). El cursor lleva la ordenación (`s: 'members'`, clave `<count>:<name>`); los
+cursores por nombre no llevan etiqueta (los antiguos siguen valiendo) y usar el de una ordenación
+con la otra responde 400 `cursor`.
+
 ### Privados (`/api/private/*`, `withAuth`)
 
 | Método y ruta | Entrada | Respuesta |
 |---|---|---|
-| `GET /groups` | `q`, `sport`, `discipline`, `level`, `municipalityId`, `provinceCode`, `near` (municipio) + `radiusKm` (1–200, def. 25), `mine=true`, `cursor`, `limit` | `CursorPage<GroupSummary>` por nombre. `mine=true`: mis grupos activos. `distanceKm` solo con `near` · 400 `{ field }` |
-| `GET /groups/:idOrSlug/overview` | — | `GroupOverview` · 404 `group_not_found` |
+| `GET /groups` | `q`, `sport`, `discipline`, `level`, `municipalityId`, `provinceCode`, `near` (municipio) + `radiusKm` (1–200, def. 25), `mine=true`, `sort=name\|members`, `cursor`, `limit` | `CursorPage<GroupSummary>` por nombre (def.) o, con `sort=members`, por miembros (`member_count DESC, name, id`). `mine=true`: mis grupos activos. `distanceKm` solo con `near` · 400 `{ field }` (`sort` desconocido → `{ field: 'sort' }`; un cursor de la otra ordenación → `{ field: 'cursor' }`) |
+| `GET /groups/:idOrSlug/overview` | — | `GroupOverview` (con `conversationId`) · 404 `group_not_found` |
 | `GET /groups/:id/members` | `status=active` (def.) `\| pending`, `cursor`, `limit` | `CursorPage<GroupMember>`. Activos: owner, admins y luego por nombre. Pendientes (más antiguas primero): solo owner/admin, si no 403 `not_group_manager` |
 | `POST /groups/:id/members` | — | 201 / 200 `{ groupId, membership }` · 403 `no_profile` · 404 |
 | `DELETE /groups/:id/members` | — | 200 `{ groupId, left }` · 409 `owner_must_transfer` \| `owner_cannot_leave` |
@@ -174,7 +185,7 @@ Tipos (en `packages/config/src/groups.ts`):
 
 | Método y ruta | Entrada | Respuesta |
 |---|---|---|
-| `GET /groups` | los mismos filtros salvo `mine` (→ 400) | `CursorPage<GroupSummary>` (solo públicos y activos, `membership: null`) |
+| `GET /groups` | los mismos filtros salvo `mine` (→ 400), con `sort=name\|members` | `CursorPage<GroupSummary>` (solo públicos y activos, `membership: null`) |
 | `GET /groups/:slug` | — | `PublicGroupDetail` (sin lista de miembros) · 404 privado / inactivo / inexistente |
 
 ### Panel (`/api/webadmin/*`, `withAdmin`)
@@ -261,7 +272,7 @@ Solo `privateApi` en `/private/*` y `publicApi` en las páginas públicas.
 
 | Ruta | Qué hay |
 |---|---|
-| `/private/groups?tab=mine\|discover` | **Mis grupos**: invitaciones recibidas arriba (Aceptar / Rechazar en la tarjeta; solo si hay) y mis grupos (`mine=true`) con mi rol. **Descubrir**: `GroupFilters` (nombre, deporte, modalidad, nivel, municipio + zona: ese municipio · cerca con radio 10–200 km (`near` + `radiusKm`) · su provincia (`provinceCode`)) en la URL con `useUrlFilters`, chips quitables, scroll infinito y estados vacíos. CTA "Sugerir un grupo" y enlace a mis sugerencias |
+| `/private/groups?tab=mine\|discover` | **Mis grupos**: invitaciones recibidas arriba (Aceptar / Rechazar en la tarjeta; solo si hay) y mis grupos (`mine=true`) con mi rol. **Descubrir**: `GroupFilters` (nombre, deporte, modalidad, nivel, municipio + zona: ese municipio · cerca con radio 10–200 km (`near` + `radiusKm`) · su provincia (`provinceCode`)) en la URL con `useUrlFilters`, chips quitables, scroll infinito y estados vacíos. Orden **Nombre · Más miembros** (botones `aria-pressed`, `?sort=members` en la URL con `useUrlParam`; no cuenta como filtro aplicado; `groupListParams` / `readGroupSort`). CTA "Sugerir un grupo" y enlace a mis sugerencias |
 | `/private/groups/[slug]` | `overview`: hero (iniciales en el color del deporte principal, tipo, municipio, miembros, privado / con aprobación, `SportBadge` con niveles y modalidades), descripción y enlaces, tarjeta de miembros (12 avatares → página de miembros; solicitudes pendientes para managers), "Próxima cita" y "Citas" vacías hasta el bloque 4. Salir al final tras `ConfirmDialog`; al owner se le explica `owner_must_transfer` / `owner_cannot_leave` (con enlace a miembros). `?tab=requests` (notificación) redirige a `members?tab=requests`. 404 → "no disponible" |
 | `/private/groups/[slug]/members?tab=active\|requests\|invitations` | Activos para todos; Solicitudes e Invitar solo owner/admin (con contador de pendientes). Botones por fila según `canManageMember` (nunca sobre uno mismo): aprobar, rechazar, hacer/quitar admin, pasar propiedad y expulsar (estos dos con `ConfirmDialog`). Invitar: sin texto lista tus amigos (`/friends`), con texto busca personas (`/users?q=`); debajo, invitaciones pendientes del grupo con Retirar |
 | `/private/groups/suggestions` | Mis sugerencias con estado (en revisión · aprobada · rechazada), nota del equipo y enlace al grupo creado |
@@ -272,7 +283,7 @@ Acción del subfooter (`groupPrimaryAction`, `lib/groups.ts`):
 
 | Estado | Subfooter |
 |---|---|
-| Miembro activo | Chat (`/private/chat?group=`) + Crear cita (`/private/meetups/new?group=`); owner/admin también Gestionar |
+| Miembro activo | Chat (`/private/chat/{conversationId}` si el overview lo trae; sin él —API antigua o `null`— `/private/chat?group=` vía `ChatResolver`; `entityChatPath`, `lib/chat.ts`) + Crear cita (`/private/meetups/new?group=`); owner/admin también Gestionar |
 | Invitación pendiente (gana a una solicitud) | Rechazar · Aceptar invitación |
 | Solicitud pendiente | Cancelar solicitud |
 | Fuera, grupo `approval` | Pedir unirme |

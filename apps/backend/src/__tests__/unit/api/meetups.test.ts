@@ -473,6 +473,32 @@ describe('GET /api/private/meetups/:idOrSlug', () => {
     expect(res.status).toBe(404);
   });
 
+  it('conversationId: the meetup chat when I am a current member of it, else null', async () => {
+    const CONVERSATION_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const chatMembers = new Set([USER_ID]);
+    const handler = meetupHandler(world);
+    const dispatch = (sql: string, params: unknown[]) =>
+      sql.includes('meetup:conversation')
+        ? { rows: chatMembers.has(params[1] as string) ? [{ id: CONVERSATION_ID }] : [] }
+        : handler(sql, params);
+    mockedQuery.mockImplementation(fakeDb(dispatch));
+    client.query.mockImplementation(fakeDb(dispatch));
+
+    let res = await DETAIL(req('/x'), mp());
+    expect((await json(res)).data.conversationId).toBe(CONVERSATION_ID);
+    const [sql, params] = callsWith('meetup:conversation')[0];
+    expect(sql).toContain('cm.left_at IS NULL');
+    expect(sql).toContain('WHERE c.meetup_id = $1');
+    expect(params).toEqual([MEETUP_ID, USER_ID]);
+
+    // A visitor of a public meetup (not in its chat) sees the detail without the chat.
+    as(OTHER_USER_ID);
+    world.profiles[OTHER_USER_ID] = true;
+    res = await DETAIL(req('/x'), mp());
+    expect(res.status).toBe(200);
+    expect((await json(res)).data.conversationId).toBeNull();
+  });
+
   it('participants list: waitlist order with positions, block-filtered', async () => {
     world.meetup!.max_participants = 1;
     addParticipant(world, OTHER_USER_ID, 'waitlisted');
@@ -789,6 +815,71 @@ describe('lists', () => {
     }
   });
 
+  it('defaults: myGroups and excludeGoing go as false', async () => {
+    await LIST(req('/api/private/meetups'), noParams);
+    const params = searchCall()[1];
+    expect(params).toHaveLength(20);
+    expect(params.slice(18, 20)).toEqual([false, false]);
+  });
+
+  it('myGroups=true: upcoming, scheduled meetups of my active groups, under the usual visibility', async () => {
+    world.searchRows = [{ ...detailRow(world), group_id: M_GROUP_ID, my_status: null }];
+    const res = await LIST(req('/api/private/meetups?myGroups=true&sport=trail'), noParams);
+    expect(res.status).toBe(200);
+    expect((await json(res)).data.items).toHaveLength(1);
+    const [sql, params] = searchCall();
+    expect(params[18]).toBe(true);
+    expect(params[19]).toBe(false);
+    expect(params[13]).toBe(NOW.toISOString());
+    // One query: my membership comes from the `gm` join on the meetup's group, active only.
+    expect(sql).toContain('LEFT JOIN group_members gm ON gm.group_id = m.group_id AND gm.user_id = $1::uuid');
+    const myGroupsSql = sql.slice(sql.indexOf('NOT $19::boolean'), sql.indexOf('NOT $20::boolean'));
+    expect(myGroupsSql).toContain("m.group_id IS NOT NULL AND g.is_active AND gm.status = 'active'");
+    expect(myGroupsSql).toContain("m.status = 'scheduled' AND m.starts_at >= $14::timestamptz");
+    // Cancelled stay out and private visibility still applies on top.
+    expect(sql).toContain("($16::boolean OR m.status <> 'cancelled')");
+    expect(params[15]).toBe(false);
+    expect(sql).toContain("OR (g.is_active AND gm.status = 'active')");
+    expect(sql).toContain('blocked_users');
+    expect(sql).toContain('ORDER BY m.starts_at ASC, m.id ASC');
+    expect(callsWith('group_members').every(([s]) => s.includes('meetup:search'))).toBe(true);
+  });
+
+  it('excludeGoing=true leaves out the meetups I am signed up or waitlisted for', async () => {
+    await LIST(req('/api/private/meetups?myGroups=true&excludeGoing=true'), noParams);
+    const [sql, params] = searchCall();
+    expect(params.slice(18, 20)).toEqual([true, true]);
+    expect(sql).toContain("(NOT $20::boolean OR mine.user_id IS NULL)");
+    vi.clearAllMocks();
+    await LIST(req('/api/private/meetups?myGroups=true'), noParams);
+    expect(searchCall()[1][19]).toBe(false);
+  });
+
+  it('myGroups / excludeGoing: 400 on bad values and contradictions; private tier only', async () => {
+    for (const [q, field] of [
+      ['myGroups=yes', 'myGroups'],
+      ['myGroups=true&past=true', 'myGroups'],
+      ['myGroups=true&organized=true&includeCancelled=true', 'myGroups'],
+      ['excludeGoing=1', 'excludeGoing'],
+      ['excludeGoing=true&going=true', 'excludeGoing'],
+    ]) {
+      const res = await LIST(req(`/api/private/meetups?${q}`), noParams);
+      expect(res.status).toBe(400);
+      expect((await json(res)).details).toEqual({ field });
+    }
+    for (const q of ['myGroups=true', 'excludeGoing=true']) {
+      const res = await PUBLIC_LIST(makeRequest(`/api/public/meetups?${q}`));
+      expect(res.status).toBe(400);
+    }
+    expect(callsWith('meetup:search')).toHaveLength(0);
+    // The public query still binds both flags (as false), so every parameter has a type.
+    await PUBLIC_LIST(makeRequest('/api/public/meetups'));
+    const [sql, params] = searchCall();
+    expect(params.slice(18, 20)).toEqual([false, false]);
+    expect(sql).toContain('(NOT $19::boolean OR FALSE)');
+    expect(sql).toContain('(NOT $20::boolean OR FALSE)');
+  });
+
   it('public detail hides private / group-only meetups (SQL condition) and 404s unknown ones', async () => {
     let res = await PUBLIC_DETAIL(makeRequest('/x'), { params: Promise.resolve({ idOrSlug: MEETUP_ID }) });
     expect(res.status).toBe(200);
@@ -800,5 +891,110 @@ describe('lists', () => {
     world.meetup = null;
     res = await PUBLIC_DETAIL(makeRequest('/x'), { params: Promise.resolve({ idOrSlug: 'no-existe' }) });
     expect(res.status).toBe(404);
+  });
+});
+
+describe('meetup chat membership sync (same transaction)', () => {
+  const inTx = (tag: string) =>
+    client.query.mock.calls.filter(([sql]) => String(sql).includes(`/* chat:${tag} */`)).map(([, params]) => params as unknown[]);
+
+  it('creating a meetup creates its chat with the organiser and the group managers', async () => {
+    world.meetup = null;
+    world.participants = [];
+    const res = await CREATE(
+      req('/api/private/meetups', 'POST', {
+        sport: 'trail',
+        discipline: 'short',
+        title: 'Trail del sábado',
+        startsAt: '2026-12-05T08:30:00Z',
+        timezone: 'Europe/Madrid',
+        municipalityId: '36057',
+        distanceKm: 15.5,
+        elevationGainM: 600,
+      }),
+      noParams
+    );
+    expect(res.status).toBe(201);
+    const [ensure] = inTx('ensure-meetups');
+    const [sync] = inTx('sync-meetups');
+    expect(ensure[0]).toHaveLength(1);
+    expect(sync).toEqual([ensure[0], null]);
+  });
+
+  it('RSVP join (signed up or waitlisted) and leave resync only that person', async () => {
+    as(OTHER_USER_ID);
+    world.profiles[OTHER_USER_ID] = true;
+    await JOIN(req('/x', 'PUT'), mp());
+    expect(inTx('sync-meetups')).toEqual([[[MEETUP_ID], [OTHER_USER_ID]]]);
+    vi.clearAllMocks();
+    as(OTHER_USER_ID);
+    await LEAVE(req('/x', 'DELETE'), mp());
+    expect(inTx('sync-meetups')).toEqual([[[MEETUP_ID], [OTHER_USER_ID]]]);
+    // An idempotent repeat syncs nothing.
+    vi.clearAllMocks();
+    as(OTHER_USER_ID);
+    await LEAVE(req('/x', 'DELETE'), mp());
+    expect(inTx('sync-meetups')).toEqual([]);
+  });
+
+  it('cancel / reactivate keep the members and post a system message', async () => {
+    await CANCEL(req('/x', 'POST', { reason: 'Alerta naranja por lluvia' }), mp());
+    expect(inTx('lock-meetup-conversations')).toEqual([[[MEETUP_ID]]]);
+    expect(inTx('sync-meetups')).toEqual([]);
+    vi.clearAllMocks();
+    await REACTIVATE(req('/x', 'POST'), mp());
+    expect(inTx('lock-meetup-conversations')).toEqual([[[MEETUP_ID]]]);
+  });
+});
+
+// ── Block 12: prefill from the route ─────────────────────────────────────────
+
+describe('meetups on a route take its stats for the empty fields', () => {
+  const routeStats = { distance_km: '21.30', elevation_gain_m: 950, estimated_minutes: 205 };
+  const base = {
+    sport: 'trail',
+    title: 'Trail del sábado',
+    startsAt: '2026-12-05T08:30:00Z',
+    municipalityId: '36057',
+  };
+
+  beforeEach(() => {
+    const handler = meetupHandler(world);
+    const dispatch = (sql: string, params: unknown[]) =>
+      sql.includes('meetup:route-defaults')
+        ? { rows: params[0] === ROUTE_ID ? [routeStats] : [] }
+        : handler(sql, params);
+    mockedQuery.mockImplementation(fakeDb(dispatch));
+    client.query.mockImplementation(fakeDb(dispatch));
+  });
+
+  it('create: distance, elevation and the sport’s time come from the route', async () => {
+    world.meetup = null;
+    const res = await CREATE(req('/api/private/meetups', 'POST', { ...base, routeId: ROUTE_ID }), noParams);
+    expect(res.status).toBe(201);
+    const [, params] = callsWith('meetup:insert')[0];
+    expect(params.slice(15, 18)).toEqual([21.3, 950, 205]);
+    const [sql, lookup] = callsWith('meetup:route-defaults')[0];
+    expect(sql).toContain('deleted_at IS NULL');
+    expect(lookup).toEqual([ROUTE_ID, 'trail']);
+  });
+
+  it('create: what the organiser typed wins; without a route nothing is looked up', async () => {
+    world.meetup = null;
+    await CREATE(req('/api/private/meetups', 'POST', { ...base, routeId: ROUTE_ID, distanceKm: 18, elevationGainM: 800 }), noParams);
+    expect(callsWith('meetup:insert')[0][1].slice(15, 18)).toEqual([18, 800, 205]);
+    vi.clearAllMocks();
+    const res = await CREATE(req('/api/private/meetups', 'POST', base), noParams);
+    expect((await json(res)).details).toEqual({ field: 'distanceKm', code: 'required' });
+    expect(callsWith('meetup:route-defaults')).toHaveLength(0);
+  });
+
+  it('edit: choosing a route fills only the empty fields', async () => {
+    world.meetup!.distance_km = '10.00';
+    world.meetup!.elevation_gain_m = 400;
+    world.meetup!.estimated_minutes = null;
+    const res = await PATCH(req('/x', 'PATCH', { routeId: ROUTE_ID }), mp());
+    expect(res.status).toBe(200);
+    expect(callsWith('meetup:update')[0][1].slice(11, 14)).toEqual([10, 400, 205]);
   });
 });

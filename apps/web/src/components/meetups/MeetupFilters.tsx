@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { GROUP_NEAR_DEFAULT_RADIUS_KM, isLevel, isSportSlug } from '@rutamigo/config';
@@ -23,10 +23,13 @@ export function MeetupFilters({
   filters,
   idPrefix,
   timeZone,
+  quickFilters,
 }: {
   filters: UrlFilters<MeetupFilterValues>;
   idPrefix: string;
   timeZone: string;
+  /** Chips kept outside the panel, after the Filters button (the private "My groups"). */
+  quickFilters?: ReactNode;
 }) {
   const t = useTranslations('meetups.filters');
   const sportsT = useTranslations('sports');
@@ -69,6 +72,7 @@ export function MeetupFilters({
             </span>
           )}
         </Button>
+        {quickFilters}
         {chips.map((chip) => (
           <button
             key={chip.key}

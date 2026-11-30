@@ -1,7 +1,9 @@
-import { getTranslations } from 'next-intl/server';
-import { Backpack, Bike, Footprints, Mountain, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Backpack, Bike, CalendarDays, Footprints, Mountain, UsersRound, type LucideIcon } from 'lucide-react';
 import { SPORT_DISCIPLINES, SPORT_SLUGS, type SportSlug } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
+import { sportListPath } from '@/lib/home';
 
 const ICONS: Record<SportSlug, LucideIcon> = {
   running: Footprints,
@@ -38,8 +40,17 @@ const STYLE: Record<SportSlug, { bar: string; icon: string; chip: string; glow: 
   },
 };
 
-export async function SportCards() {
-  const t = await getTranslations('sports');
+const quickLink =
+  'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-border px-3 text-sm font-bold text-foreground transition-colors hover:bg-muted [&_svg]:size-4';
+
+/**
+ * One card per sport with its disciplines and two quick links: the public meetups and groups
+ * of that sport (`/meetups?sport=…`, `/groups?sport=…`). Sync on purpose (useTranslations works
+ * in server components and keeps it testable).
+ */
+export function SportCards({ locale }: { locale: string }) {
+  const t = useTranslations('sports');
+  const links = useTranslations('home.sportLinks');
 
   return (
     <section id="sports" className="scroll-mt-8 py-24">
@@ -84,6 +95,24 @@ export async function SportCards() {
                         </li>
                       ))}
                     </ul>
+                    <div className="mt-6 flex gap-2">
+                      <Link
+                        href={sportListPath(locale, 'meetups', sport)}
+                        aria-label={links('meetupsLabel', { sport: t(`${sport}.name`) })}
+                        className={quickLink}
+                      >
+                        <CalendarDays aria-hidden="true" />
+                        {links('meetups')}
+                      </Link>
+                      <Link
+                        href={sportListPath(locale, 'groups', sport)}
+                        aria-label={links('groupsLabel', { sport: t(`${sport}.name`) })}
+                        className={quickLink}
+                      >
+                        <UsersRound aria-hidden="true" />
+                        {links('groups')}
+                      </Link>
+                    </div>
                   </div>
                 </article>
               </li>

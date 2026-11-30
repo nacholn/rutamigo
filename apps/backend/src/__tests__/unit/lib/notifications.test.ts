@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   NOTIFICATION_COLLAPSE_WINDOW_HOURS,
   NOTIFICATION_DEFAULTS,
+  PUSH_COLLAPSE_QUIET_SECONDS,
   type NotificationEvent,
 } from '@rutamigo/config';
 import { blockedEitherWaySql } from '@/lib/blocks';
@@ -53,6 +54,8 @@ describe('notify()', () => {
       '{"a":1}',
       NOTIFICATION_DEFAULTS.friend_request.inApp,
       0,
+      NOTIFICATION_DEFAULTS.friend_request.push,
+      PUSH_COLLAPSE_QUIET_SECONDS,
     ]);
     expect(sql).toContain('FROM unnest($1::uuid[])');
     expect(sql).not.toContain(OTHER_USER_ID);
@@ -86,12 +89,12 @@ describe('notify()', () => {
   it('publishes one ra_events NOTIFY per stored row with the small contract payload', async () => {
     answer = (sql) =>
       sql.includes('INSERT INTO notifications')
-        ? { rows: [{ id: N1, user_id: OTHER_USER_ID, collapsed: false }, { id: N2, user_id: THIRD_USER_ID, collapsed: true }] }
+        ? { rows: [{ id: N1, user_id: OTHER_USER_ID, collapsed: false, push_queued: true }, { id: N2, user_id: THIRD_USER_ID, collapsed: true, push_queued: false }] }
         : undefined;
     const delivered = await notify({ ...base, userIds: [OTHER_USER_ID, THIRD_USER_ID] });
     expect(delivered).toEqual([
-      { id: N1, userId: OTHER_USER_ID, type: 'friend_request', collapsed: false },
-      { id: N2, userId: THIRD_USER_ID, type: 'friend_request', collapsed: true },
+      { id: N1, userId: OTHER_USER_ID, type: 'friend_request', collapsed: false, pushQueued: true },
+      { id: N2, userId: THIRD_USER_ID, type: 'friend_request', collapsed: true, pushQueued: false },
     ]);
     expect(notifies()).toHaveLength(1);
     const [sql, [channel, payloads]] = notifies()[0];
@@ -185,5 +188,46 @@ describe('pruneOldNotifications()', () => {
     answer = (sql) => (sql.startsWith('DELETE FROM notifications') ? { rowCount: 0 } : undefined);
     await expect(pruneOldNotifications(now)).resolves.toBe(0);
     expect(mockedQuery).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('notify() queues Web Push in the same statement (Block 7b)', () => {
+  it('queues only stored rows whose recipient wants push for the type and has a device', async () => {
+    await notify({ ...base, userId: OTHER_USER_ID });
+    expect(mockedQuery).toHaveBeenCalledTimes(1);
+    const [sql, params] = inserts()[0];
+    expect(sql).toContain('INSERT INTO push_outbox (user_id, notification_id)');
+    expect(sql).toContain("rp.notification_preferences -> $2::text -> 'push'");
+    expect(sql).toContain('ELSE $10::boolean END AS wants_push');
+    expect(sql).toContain('WHERE r.wants_push');
+    expect(sql).toContain('EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = s.user_id)');
+    expect(params[9]).toBe(NOTIFICATION_DEFAULTS.friend_request.push);
+    expect(params[10]).toBe(PUSH_COLLAPSE_QUIET_SECONDS);
+  });
+
+  it('passes the push default of the type (meetup_participant_joined is off by default)', async () => {
+    await notify({ type: 'meetup_participant_joined', userId: OTHER_USER_ID, relatedType: 'meetup', relatedId: MEETUP_ID });
+    expect(inserts()[0][1][9]).toBe(false);
+  });
+
+  it('does not push again a collapse into a row updated less than the quiet window ago', async () => {
+    await notify({ type: 'message', userId: OTHER_USER_ID, actorId: USER_ID, relatedType: 'conversation', relatedId: MEETUP_ID });
+    const sql = inserts()[0][0];
+    expect(sql).toContain('RETURNING n.id, n.user_id, c.previous_at');
+    expect(sql).toContain('s.previous_at IS NULL OR s.previous_at < NOW() - make_interval(secs => $11::int)');
+  });
+
+  it('keeps at most one pending outbox row per notification', async () => {
+    await notify({ ...base, userId: OTHER_USER_ID });
+    expect(inserts()[0][0]).toContain('ON CONFLICT (notification_id) WHERE next_attempt_at IS NOT NULL');
+  });
+
+  it('never sends inline: no web-push call, only the bulk statement and the NOTIFY', async () => {
+    answer = (sql) =>
+      sql.includes('INSERT INTO notifications') ? { rows: [{ id: N1, user_id: OTHER_USER_ID, collapsed: false, push_queued: true }] } : undefined;
+    const delivered = await notify({ ...base, userId: OTHER_USER_ID });
+    expect(delivered[0].pushQueued).toBe(true);
+    expect(mockedQuery).toHaveBeenCalledTimes(2);
+    expect(calls().map(([sql]) => sql.includes('pg_notify') || sql.includes('INSERT INTO notifications'))).toEqual([true, true]);
   });
 });

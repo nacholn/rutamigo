@@ -19,6 +19,7 @@
     "docker:logs": "docker compose logs -f",
     "docker:reset": "docker compose down -v && docker compose up -d",
     "generate-icons": "node scripts/generate-icons.mjs",
+    "generate-push-texts": "node scripts/generate-push-texts.mjs",
     "release": "npm version --workspaces --include-workspace-root --no-git-tag-version"
   },
   "devDependencies": {

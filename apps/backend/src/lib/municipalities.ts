@@ -93,3 +93,19 @@ export async function municipalitiesNear(
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, limit);
 }
+
+/**
+ * The municipality whose centre is nearest to a point (e.g. the start of a GPX), within
+ * `maxKm`; null when none is (abroad, at sea). Bounding box on the (latitude, longitude) index
+ * first, exact haversine in JS. Centres, not boundaries: near a border the answer can be the
+ * neighbour town, which is why the route form lets the owner change it.
+ */
+export async function nearestMunicipality(
+  latitude: number,
+  longitude: number,
+  maxKm: number
+): Promise<(Municipality & { distanceKm: number }) | null> {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const nearest = await municipalitiesNear({ latitude, longitude }, maxKm, 1);
+  return nearest[0] ?? null;
+}

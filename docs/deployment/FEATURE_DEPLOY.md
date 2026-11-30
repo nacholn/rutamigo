@@ -25,7 +25,7 @@ git push main ────────►  Deploy PRE: ci.yml (lint, test, build
 
 | Archivo | Qué hace |
 |---|---|
-| `docker-compose.prod.yml` | La app completa (postgres, migrate, backend, web, webadmin, static-files). Es lo que corre PRO |
+| `docker-compose.prod.yml` | La app completa (postgres, migrate, backend, worker, realtime, web, webadmin, static-files). Es lo que corre PRO |
 | `docker-compose.pre.yml` | Solo lo que cambia en PRE: `noindex` en todas las rutas y menos memoria |
 | `apps/*/Dockerfile.prod`, `.dockerignore` | Imágenes (Node 24, standalone, usuario no root 1001) |
 | `scripts_prod/bundle.Dockerfile` | Imagen `rutamigo-deploy:<env>-<sha>` con los dos compose, `nginx/` y `deploy.sh` |
@@ -43,9 +43,23 @@ Traefik se llaman `rt-*` para no chocar con otros proyectos del mismo servidor.
 
 Las variables `NEXT_PUBLIC_*` (dominio, Supabase, VAPID) quedan dentro del JavaScript al
 compilar, así que PRE y PRO tienen imágenes distintas:
-`rutamigo-{backend,web,webadmin}:pre-<sha>`, `rutamigo-backend:pre-<sha>-migrate`,
-`rutamigo-deploy:pre-<sha>` (y lo mismo con `pro-`). El servidor decide el entorno desde su
+`rutamigo-{backend,web,webadmin,worker,realtime}:pre-<sha>`, `rutamigo-backend:pre-<sha>-migrate`,
+`rutamigo-deploy:pre-<sha>` (y lo mismo con `pro-`).
+
+**Worker** (`rutamigo-worker`, target `worker` de `apps/backend/Dockerfile.prod`): las tareas
+periódicas en su propio contenedor, sin puertos ni Traefik, en `rutamigo-internal` (Postgres) y
+`rutamigo-egress` (bridge creada por compose, solo para la salida HTTPS del push), con sistema de
+archivos de solo lectura y healthcheck por latido en la base de datos. Es un bundle de
+esbuild sobre `node:24-alpine` (sin `node_modules`). Ver
+[FEATURE_WORKER.md](../features/FEATURE_WORKER.md). La primera vez que se sube, comprueba en
+**Packages** que `rutamigo-worker` es privado y tiene acceso desde el repo. El servidor decide el entorno desde su
 propia configuración: una clave de PRE nunca puede desplegar imágenes de PRO.
+
+**Realtime** (`rutamigo-realtime`, `apps/realtime/Dockerfile.prod`): Socket.IO en el host `api`, ruta
+`/socket.io` (router `ra-realtime`, prioridad 50, sin compresión ni rate limit), en `rutamigo-internal`
+(Postgres) y `edge` (Traefik y Supabase), solo lectura, healthcheck `/health`. Una sola réplica por ahora;
+ver [FEATURE_REALTIME.md](../features/FEATURE_REALTIME.md). Como con el worker, la primera vez comprueba en
+**Packages** que `rutamigo-realtime` es privado y tiene acceso desde el repo.
 
 ## GitHub: secretos y variables
 
@@ -79,6 +93,25 @@ mismos nombres, limitar cada uno a la rama `main` y descomentar `environment:` e
 `deploy` de `build-deploy.yml`. Merece la pena si se acaban los minutos o entra otra persona
 con permiso de escritura.
 
+### Web Push (VAPID)
+
+Un par de claves **por entorno** (bloque 7b, [FEATURE_PUSH.md](../features/FEATURE_PUSH.md)):
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+- `/opt/rutamigo/.env`: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (secreto: solo aquí) y `VAPID_SUBJECT`
+  (`mailto:`). Compose se las pasa al **worker**, que es quien envía (tarea `push-send`); sin ellas la
+  tarea no hace nada y lo dice una vez en el log.
+- GitHub: la variable `PRE_VAPID_PUBLIC_KEY` / `PRO_VAPID_PUBLIC_KEY` = **la misma** clave pública.
+  CI la compila en la web como `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (build arg); si difiere de la del
+  servidor, los envíos fallan con 403.
+- Cambiar las claves obliga a cada navegador a suscribirse otra vez (lo hace solo al abrir la app
+  con el permiso ya concedido).
+- El worker necesita salida a Internet (`fcm.googleapis.com`, `*.push.apple.com`…): por eso está
+  en `rutamigo-egress`; `rutamigo-internal` no tiene salida.
+
 ## Puesta en marcha de PRE (primera vez)
 
 1. **Servidor**: sigue [SHARED_SERVER.md](SHARED_SERVER.md) hasta tener el edge funcionando.
@@ -107,6 +140,7 @@ con permiso de escritura.
    - `https://pre.X` (registro, login) y `https://admin-pre.X`.
    - `https://api-pre.X/api/public/sports` devuelve los 3 deportes y `.../municipalities?search=vigo` responde.
    - `curl -sI https://pre.X | grep -i x-robots-tag` → `noindex, nofollow`.
+   - `curl -sI https://pre.X/sw.js` → 200 con `cache-control: no-cache…` (service worker del push).
    - GitHub → tu perfil → **Packages**: los `rutamigo-*` están en **Private**.
 
 ## Día a día
@@ -159,7 +193,8 @@ migración falla, el despliegue se para y sigue la versión anterior.
   el build de iOS de Bicicita cuenta 10 veces). Un despliegue de PRE ≈ 10–15 min.
 - Consumo: GitHub → Settings → **Billing and licensing → Usage**.
 - GHCR: gratis de momento. El job `prune` deja las últimas 10 versiones de cada entorno (20 en
-  el backend, que incluye la imagen de migraciones) y nunca borra las del otro entorno.
+  el backend, que incluye la imagen de migraciones; también `rutamigo-worker`) y nunca borra las
+  del otro entorno.
 
 ## Problemas frecuentes
 

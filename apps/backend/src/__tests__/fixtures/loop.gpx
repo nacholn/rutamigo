@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutamigo tests" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Loop fixture</name></metadata>
+  <wpt lat="43.0" lon="-3.0"><ele>2000</ele><name>Not part of the path</name></wpt>
+  <!-- <trkpt lat="50.0" lon="10.0"><ele>9000</ele></trkpt> commented out -->
+  <trk>
+    <name>Square loop near Vigo</name>
+    <trkseg>
+      <trkpt lat="42.000000" lon="-8.700000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.001000" lon="-8.700000"><ele>105</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.002000" lon="-8.700000"><ele>110</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.003000" lon="-8.700000"><ele>115</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.004000" lon="-8.700000"><ele>120</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.005000" lon="-8.700000"><ele>125</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.006000" lon="-8.700000"><ele>130</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.007000" lon="-8.700000"><ele>135</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.008000" lon="-8.700000"><ele>140</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.009000" lon="-8.700000"><ele>145</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.700000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.699000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.698000"><ele>151</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.697000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.696000"><ele>149</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.695000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.694000"><ele>151</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.693000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.692000"><ele>149</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.691000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.010000" lon="-8.690000"><ele>150</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.009000" lon="-8.690000"><ele>145</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.008000" lon="-8.690000"><ele>140</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.007000" lon="-8.690000"><ele>135</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.006000" lon="-8.690000"><ele>130</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.005000" lon="-8.690000"><ele>125</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.004000" lon="-8.690000"><ele>120</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.003000" lon="-8.690000"><ele>115</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.002000" lon="-8.690000"><ele>110</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.001000" lon="-8.690000"><ele>105</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.690000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.691000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.692000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.693000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.694000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.695000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.696000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.697000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.698000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.699000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+      <trkpt lat="42.000000" lon="-8.700000"><ele>100</ele><time>2026-11-01T08:00:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

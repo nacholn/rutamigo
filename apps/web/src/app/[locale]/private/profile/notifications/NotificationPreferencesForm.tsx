@@ -9,6 +9,7 @@ import {
 } from '@rutamigo/config';
 import { cn, toast } from '@rutamigo/ui';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
+import { PushPermissionCard } from '@/components/push/PushPermissionCard';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
 import { ListErrorState, ListSkeleton } from '@/components/ui/ListGrid';
 import { Alert, Button } from '@/components/ui/form';
@@ -27,7 +28,8 @@ type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'
 
 /**
  * /private/profile/notifications: one row per type, grouped by category (empty ones hidden),
- * with In-app and Push switches. Email is hidden until something sends it. Explicit Save in the
+ * with In-app and Push switches, plus "Enable notifications on this device" (PushPermissionCard).
+ * Email is hidden until something sends it. Explicit Save in the
  * subfooter sends only what changed (PATCH partial); leaving with changes asks first.
  */
 export function NotificationPreferencesForm() {
@@ -112,6 +114,8 @@ function PreferencesEditor({
   return (
     <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="space-y-6">
       <div className="space-y-2">
+        {/* Push works on the devices where it is enabled (Block 7b); the switches pick the types. */}
+        <PushPermissionCard />
         <Alert tone="info">{t('pushNote')}</Alert>
         <p className="text-sm text-muted-foreground">{t('emailNote')}</p>
       </div>

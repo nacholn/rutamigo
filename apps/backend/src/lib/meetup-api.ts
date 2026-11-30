@@ -46,12 +46,17 @@ function parseBound(value: string, timezone: string, end: boolean): Date | null 
   return localDateTimeToInstant(next, '00:00', timezone);
 }
 
+/** Flags that only exist in the private tier (400 in the public one). */
+const PRIVATE_FLAGS = ['going', 'organized', 'includeCancelled', 'myGroups', 'excludeGoing'];
+
 export type MeetupFiltersResult = { ok: true; filters: MeetupFilters } | { ok: false; field: string };
 
 /**
  * Query string → filters: sport, discipline, level, groupId, municipalityId, provinceCode,
  * near (municipality) + radiusKm, from, to (+ timezone for day bounds), past=true, and in the
- * private tier going=true, organized=true, includeCancelled=true (only with organized).
+ * private tier going=true, organized=true, includeCancelled=true (only with organized),
+ * myGroups=true (upcoming meetups of my active groups; not with past / includeCancelled) and
+ * excludeGoing=true (leave out the ones I am signed up or waitlisted for; not with going).
  */
 export async function parseMeetupFilters(
   params: URLSearchParams,
@@ -62,7 +67,7 @@ export async function parseMeetupFilters(
   const flag = (k: string): boolean | null => {
     const v = get(k);
     if (v === null) return false;
-    if (tier === 'public' && ['going', 'organized', 'includeCancelled'].includes(k)) return null;
+    if (tier === 'public' && PRIVATE_FLAGS.includes(k)) return null;
     return v === 'true' ? true : v === 'false' ? false : null;
   };
 
@@ -94,11 +99,13 @@ export async function parseMeetupFilters(
   if (rawTo !== null && !to) return bad('to');
   if (from && to && from.getTime() >= to.getTime()) return bad('to');
 
-  const flags: Record<'past' | 'going' | 'organized' | 'includeCancelled', boolean> = {
+  const flags: Record<'past' | 'going' | 'organized' | 'includeCancelled' | 'myGroups' | 'excludeGoing', boolean> = {
     past: false,
     going: false,
     organized: false,
     includeCancelled: false,
+    myGroups: false,
+    excludeGoing: false,
   };
   for (const key of Object.keys(flags) as (keyof typeof flags)[]) {
     const value = flag(key);
@@ -107,6 +114,8 @@ export async function parseMeetupFilters(
   }
   if (flags.past && (from || to)) return bad('past');
   if (flags.includeCancelled && !flags.organized) return bad('includeCancelled');
+  if (flags.myGroups && (flags.past || flags.includeCancelled)) return bad('myGroups');
+  if (flags.excludeGoing && flags.going) return bad('excludeGoing');
 
   let near: Map<string, number> | null = null;
   const nearId = get('near');

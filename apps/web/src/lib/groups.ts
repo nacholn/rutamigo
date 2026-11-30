@@ -5,6 +5,7 @@ import {
   isSportSlug,
   type GroupFieldError,
   type GroupMembership,
+  type GroupSort,
   type GroupSport,
   type JoinPolicy,
   type ShowJoinConfirmation,
@@ -88,6 +89,26 @@ export function groupSearchParams(filters: GroupFilterValues): Record<string, st
       params.municipalityId = filters.municipality;
     }
   }
+  return params;
+}
+
+// ── Sort (Discover) ──────────────────────────────────────────────────────────────
+
+/**
+ * Order of the Discover list, kept in the URL as `?sort=members` (name is the default and
+ * leaves the param out). Not one of the filters: it does not count as "filters applied".
+ */
+export const GROUP_SORTS = ['name', 'members'] as const satisfies readonly GroupSort[];
+export const GROUP_SORT_PARAM = 'sort';
+
+export function readGroupSort(value: string | null | undefined): GroupSort {
+  return value === 'members' ? 'members' : 'name';
+}
+
+/** The applied filters plus `sort=members` when chosen (the API default is by name). */
+export function groupListParams(filters: GroupFilterValues, sort: GroupSort): Record<string, string> {
+  const params = groupSearchParams(filters);
+  if (sort === 'members') params.sort = 'members';
   return params;
 }
 

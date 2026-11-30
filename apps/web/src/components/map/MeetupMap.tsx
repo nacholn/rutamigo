@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { Map as MapIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -44,12 +44,25 @@ export function MapPlaceholder({ busy = false, onShow }: { busy?: boolean; onSho
  * scrolls near the viewport (useInView) or when "Show map" is pressed (no IntersectionObserver).
  */
 export function MeetupMap({ point, centroid, label }: { point: LatLng | null; centroid: LatLng; label: string }) {
+  return (
+    <LazyMapRegion label={label}>
+      {() => <LazyLeafletMap center={centroid} point={point} label={label} className="h-56 sm:h-72" />}
+    </LazyMapRegion>
+  );
+}
+
+/**
+ * The box every lazy map lives in: a labelled region that keeps its height, renders `children`
+ * (the dynamic Leaflet component) once it scrolls near the viewport, or "Show map" without
+ * IntersectionObserver. Shared by MeetupMap and RouteMap.
+ */
+export function LazyMapRegion({ label, children }: { label: string; children: () => ReactNode }) {
   const [ref, inView] = useInView<HTMLDivElement>({ once: true, rootMargin: '200px 0px' });
   const [forced, setForced] = useState(false);
   const show = inView || forced;
   return (
     <div ref={ref} role="region" aria-label={label} className="h-56 w-full overflow-hidden rounded-xl sm:h-72">
-      {show ? <LazyLeafletMap center={centroid} point={point} label={label} className="h-56 sm:h-72" /> : <MapPlaceholder onShow={() => setForced(true)} />}
+      {show ? children() : <MapPlaceholder onShow={() => setForced(true)} />}
     </div>
   );
 }

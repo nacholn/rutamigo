@@ -23,4 +23,11 @@ Una página `features/FEATURE_<NOMBRE>.md` por funcionalidad, a medida que se im
 - [FEATURE_MEETUPS.md](features/FEATURE_MEETUPS.md): citas por deporte, apuntarse idempotente, aforo con lista de espera, invitados, cancelación, pasar lista, comentarios y cierre automático.
 - [FEATURE_MEETUP_SERIES.md](features/FEATURE_MEETUP_SERIES.md): citas fijas (series semanales), generación con horizonte, cambios de hora, editar "solo esta" o "esta y las siguientes", pausar y terminar.
 - [FEATURE_NOTIFICATIONS.md](features/FEATURE_NOTIFICATIONS.md): notificaciones in-app (tipos, agrupado, bloqueos), preferencias por tipo y canal, contrato `pg_notify` para el tiempo real.
+- [FEATURE_CHAT.md](features/FEATURE_CHAT.md): chat unificado (privado entre amigos, grupo y cita), membresía sincronizada, no leídos por marca de lectura, reacciones, imágenes y eventos en tiempo real.
+- [FEATURE_RANKINGS.md](features/FEATURE_RANKINGS.md): rankings mensuales de interacción y de organización (general y por deporte), pesos editables, cierre del mes y medallas.
+- [FEATURE_ROUTES.md](features/FEATURE_ROUTES.md): rutas con GPX (distancia, desnivel, circular, municipio de salida, duración por deporte), imagen del recorrido sin claves externas, rutas de grupo y precarga en citas.
+- [FEATURE_HOME.md](features/FEATURE_HOME.md): portada pública (citas y grupos reales con ISR, SEO y JSON-LD) y la home privada Explorar.
+- [FEATURE_WORKER.md](features/FEATURE_WORKER.md): proceso programado (contenedor `rutamigo-worker`): citas fijas, cierre automático, recordatorios y limpiezas, con bloqueo por tarea.
+- [FEATURE_REALTIME.md](features/FEATURE_REALTIME.md): servicio `apps/realtime` (Socket.IO) alimentado por `LISTEN ra_events`: avisos y contadores al instante, presencia y "escribiendo".
+- [FEATURE_PUSH.md](features/FEATURE_PUSH.md): envío push web (cola `push_outbox` en el mismo paso que la notificación, envío desde el worker con reintentos, textos en el idioma de cada usuario, service worker y permiso contextual).
 - [FEATURE_IMAGES.md](features/FEATURE_IMAGES.md): subida y procesado de imágenes (WebP en varios tamaños), avatares, fotos de citas, imágenes de grupo y servicio por `/uploads/`.

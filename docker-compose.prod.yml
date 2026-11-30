@@ -14,7 +14,7 @@
 #                 ├─ ${SUBDOMAIN_WEB}${DOMAIN}        ─► ra-web      ─┐ rewrites /api, /uploads
 #                 ├─ admin${SUBDOMAIN_SUFFIX}.${DOMAIN} ─► ra-webadmin ─┤ to the backend
 #                 └─ api${SUBDOMAIN_SUFFIX}.${DOMAIN}   ─► ra-backend  ◄┘
-#   backend, migrate ─► postgres   (network rutamigo-internal: no Internet, no Traefik)
+#   backend, migrate, worker ─► postgres   (network rutamigo-internal: no Internet, no Traefik)
 #
 # Rules:
 # - No `ports:` anywhere (Docker bypasses UFW). Only the edge Traefik publishes ports.
@@ -195,6 +195,101 @@ services:
     networks:
       - edge
 
+  # Background jobs (cron): meetup series, auto-close, reminders, prunes. No HTTP, no Traefik,
+  # no ports. Several replicas are safe (one advisory lock per job), but container_name keeps it
+  # at one. See docs/features/FEATURE_WORKER.md.
+  worker:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-ghcr.io/nacholn}/rutamigo-worker:${IMAGE_TAG:?IMAGE_TAG is set by deploy.sh}
+    container_name: rutamigo-worker
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rutamigo-postgres:5432/${POSTGRES_DB}
+      DATABASE_SSL: 'false'
+      # push-send (Block 7b) needs VAPID_*; links in future email jobs. No Supabase keys: the worker never calls it.
+      NEXT_PUBLIC_APP_URL: https://${SUBDOMAIN_WEB}${DOMAIN}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hola@rutamigo.com}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@rutamigo.com}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Rutamigo}
+    # The bundle writes nothing to disk.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    # SIGTERM → finish the running jobs (WORKER_SHUTDOWN_GRACE_MS, 25 s) → close the pool.
+    stop_grace_period: 40s
+    healthcheck:
+      test: ['CMD', 'node', 'worker/health.js']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # deploy.sh runs the migrations before `up`; this only matters with --profile migrate.
+      migrate:
+        condition: service_completed_successfully
+        required: false
+    mem_limit: 256m
+    networks:
+      - internal
+      # Outbound HTTPS to the browsers' push services (push-send, docs/features/FEATURE_PUSH.md).
+      # Not the shared edge network: no Traefik, nothing reaches the worker.
+      - egress
+
+  # Socket.IO: LISTENs on Postgres `ra_events` and pushes to the browsers. Routed on the api host
+  # under /socket.io (Traefik proxies the WebSocket upgrade natively). See docs/features/FEATURE_REALTIME.md.
+  realtime:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-ghcr.io/nacholn}/rutamigo-realtime:${IMAGE_TAG:?IMAGE_TAG is set by deploy.sh}
+    container_name: rutamigo-realtime
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      DOMAIN: ${DOMAIN:?DOMAIN is required}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rutamigo-postgres:5432/${POSTGRES_DB}
+      DATABASE_SSL: 'false'
+      SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?NEXT_PUBLIC_SUPABASE_URL is required}
+      SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?NEXT_PUBLIC_SUPABASE_ANON_KEY is required}
+      NEXT_PUBLIC_APP_URL: https://${SUBDOMAIN_WEB}${DOMAIN}
+      NEXT_PUBLIC_ALLOWED_ORIGINS: https://${SUBDOMAIN_WEB}${DOMAIN},https://admin${SUBDOMAIN_SUFFIX}.${DOMAIN}
+      LOG_LEVEL: info
+      # REALTIME_CLUSTER_ADAPTER: postgres   # only with >1 replica + the socket_io_attachments table
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3003/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 256m
+    labels:
+      - 'traefik.enable=true'
+      # Long-lived connections: no compress, no api-ratelimit. Priority above ra-backend (same host).
+      - 'traefik.http.routers.ra-realtime.rule=Host(`api${SUBDOMAIN_SUFFIX}.${DOMAIN}`) && PathPrefix(`/socket.io`)'
+      - 'traefik.http.routers.ra-realtime.entrypoints=websecure'
+      - 'traefik.http.routers.ra-realtime.priority=50'
+      - 'traefik.http.routers.ra-realtime.middlewares=ra-chain@docker'
+      - 'traefik.http.services.ra-realtime.loadbalancer.server.port=3003'
+    networks:
+      - internal
+      - edge
+
 volumes:
   postgres_data:
 
@@ -208,3 +303,6 @@ networks:
   internal:
     name: rutamigo-internal
     external: true
+  # Plain bridge with a route to the Internet, created by compose; only the worker joins it.
+  egress:
+    name: rutamigo-egress

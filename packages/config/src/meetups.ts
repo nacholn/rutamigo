@@ -318,6 +318,11 @@ export interface MeetupDetail extends Omit<MeetupSummary, 'group' | 'municipalit
   myAttendanceStatus: AttendanceStatus | null;
   myWaitlistPosition: number | null;
   permissions: MeetupPermissions;
+  /**
+   * The meetup chat (open `/private/chat/{conversationId}`) when the viewer is a current member
+   * of its conversation; null otherwise. Optional for older fixtures.
+   */
+  conversationId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -17,6 +17,21 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
   },
+  async headers() {
+    return [
+      // The Web Push service worker (docs/features/FEATURE_PUSH.md): always revalidated so a
+      // fix reaches every browser on its next visit; scope = the whole site.
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     // Docker: INTERNAL_API_URL (container to container), fixed at BUILD time. Local: NEXT_PUBLIC_API_URL.
     const apiUrl =

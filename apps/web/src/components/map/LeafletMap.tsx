@@ -25,6 +25,31 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
+ * A Leaflet map over OSM tiles with the shared options: no wheel zoom (the page keeps
+ * scrolling), keyboard on, animations off with prefers-reduced-motion, attribution, label.
+ * Used by LeafletMap (meeting point) and LeafletRouteMap (a route's track).
+ */
+export function createBaseMap(
+  container: HTMLElement,
+  { center, zoom, label }: { center: [number, number]; zoom: number; label: string }
+): L.Map {
+  const still = prefersReducedMotion();
+  const map = L.map(container, {
+    center,
+    zoom,
+    scrollWheelZoom: false,
+    keyboard: true,
+    zoomAnimation: !still,
+    fadeAnimation: !still,
+    markerZoomAnimation: !still,
+    inertia: !still,
+  });
+  L.tileLayer(OSM_TILES, { attribution: OSM_ATTRIBUTION, maxZoom: 19 }).addTo(map);
+  map.getContainer().setAttribute('aria-label', label);
+  return map;
+}
+
+/**
  * The marker: a CSS dot with design tokens (a divIcon), so there are no image paths for the
  * bundler to break (Leaflet's default icon URLs do not survive bundling).
  */
@@ -67,19 +92,11 @@ export function LeafletMap({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const still = prefersReducedMotion();
-    const map = L.map(container, {
+    const map = createBaseMap(container, {
       center: point ? [point.lat, point.lng] : [center.lat, center.lng],
       zoom: point ? POINT_ZOOM : AREA_ZOOM,
-      scrollWheelZoom: false,
-      keyboard: true,
-      zoomAnimation: !still,
-      fadeAnimation: !still,
-      markerZoomAnimation: !still,
-      inertia: !still,
+      label,
     });
-    L.tileLayer(OSM_TILES, { attribution: OSM_ATTRIBUTION, maxZoom: 19 }).addTo(map);
-    map.getContainer().setAttribute('aria-label', label);
     map.on('click', (e: L.LeafletMouseEvent) => {
       const pick = pickRef.current;
       if (pick) pick({ lat: round(e.latlng.lat), lng: round(e.latlng.lng) });

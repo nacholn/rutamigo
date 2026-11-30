@@ -1,9 +1,14 @@
-import { setRequestLocale } from 'next-intl/server';
-import { ComingSoon } from '@/components/layout/ComingSoon';
+'use client';
 
-/** Placeholder until the chat block lands (docs/features/FEATURE_APP_SHELL.md). */
-export default async function ChatPage(props: { params: Promise<{ locale: string }> }) {
-  const { locale } = await props.params;
-  setRequestLocale(locale);
-  return <ComingSoon section="chat" />;
+import { Suspense } from 'react';
+import { ListSkeleton } from '@/components/ui/ListGrid';
+import { ChatView } from './ChatView';
+
+/** /[locale]/private/chat?kind=dm|group|meetup (docs/features/FEATURE_CHAT.md, "Web"). */
+export default function ChatPage() {
+  return (
+    <Suspense fallback={<ListSkeleton count={5} />}>
+      <ChatView />
+    </Suspense>
+  );
 }

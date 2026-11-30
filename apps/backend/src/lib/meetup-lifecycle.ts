@@ -12,7 +12,8 @@ import {
   type SportSlug,
   type Visibility,
 } from '@rutamigo/config';
-import { withTransaction, type Queryable } from './db';
+import { postMeetupSystemMessage, syncMeetupChatMembers } from './chat-membership';
+import { query, withTransaction, type Queryable } from './db';
 import { fieldFailure, meetupFailures, type MeetupFailure } from './meetup-errors';
 import { meetupRef, participantIds, promoteWaitlist, type MeetupRef } from './meetup-participation';
 import { attendanceEnabled, countSeats, getMeetupAccess, type MeetupAccess } from './meetups';
@@ -49,8 +50,50 @@ export async function getGroupContext(db: Queryable, groupId: string): Promise<G
 }
 
 export async function routeExists(db: Queryable, routeId: string): Promise<boolean> {
-  const result = await db.query('/* meetup:route */ SELECT id FROM routes WHERE id = $1 AND is_published', [routeId]);
+  const result = await db.query(
+    '/* meetup:route */ SELECT id FROM routes WHERE id = $1 AND is_published AND deleted_at IS NULL',
+    [routeId]
+  );
   return result.rows.length > 0;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isBlank = (v: unknown) => v === undefined || v === null || v === '';
+
+/**
+ * Block 12: a meetup on a route takes the route's distance, elevation gain and the estimated
+ * time for the meetup's sport for every one of those fields the body leaves empty (what the
+ * organiser typed always wins). Unknown / unpublished routes change nothing (routeExists rejects
+ * them later). Returns a new body; the input is not modified.
+ */
+export async function prefillFromRoute(
+  db: Queryable,
+  body: Record<string, unknown>,
+  sport: unknown = body.sport
+): Promise<Record<string, unknown>> {
+  if (typeof body.routeId !== 'string' || !UUID_RE.test(body.routeId)) return body;
+  const fields = ['distanceKm', 'elevationGainM', 'estimatedMinutes'] as const;
+  if (!fields.some((f) => isBlank(body[f]))) return body;
+  const result = await db.query<{
+    distance_km: string | number | null;
+    elevation_gain_m: number | null;
+    estimated_minutes: number | null;
+  }>(
+    `/* meetup:route-defaults */ SELECT r.distance_km, r.elevation_gain_m,
+            (SELECT rs.estimated_minutes FROM route_sports rs WHERE rs.route_id = r.id AND rs.sport = $2) AS estimated_minutes
+     FROM routes r WHERE r.id = $1 AND r.is_published AND r.deleted_at IS NULL`,
+    [body.routeId.toLowerCase(), typeof sport === 'string' ? sport : null]
+  );
+  const route = result.rows[0];
+  if (!route) return body;
+  const values: Record<(typeof fields)[number], number | null> = {
+    distanceKm: route.distance_km === null || route.distance_km === undefined ? null : Number(route.distance_km),
+    elevationGainM: route.elevation_gain_m ?? null,
+    estimatedMinutes: route.estimated_minutes ?? null,
+  };
+  const out = { ...body };
+  for (const f of fields) if (isBlank(out[f]) && values[f] !== null) out[f] = values[f];
+  return out;
 }
 
 /** Visibility from the group: private groups have private meetups; no group = public only. */
@@ -82,7 +125,7 @@ export type CreateResult = MeetupFailure | { ok: true; id: string; slug: string 
  * public.
  */
 export async function createMeetup(viewer: string, body: Record<string, unknown>, now: Date = new Date()): Promise<CreateResult> {
-  const parsed = parseMeetupPayload(body, { now, requireFuture: true });
+  const parsed = parseMeetupPayload(await prefillFromRoute({ query }, body), { now, requireFuture: true });
   if (!parsed.ok) return fieldFailure(parsed);
   const p = parsed.value;
 
@@ -154,6 +197,8 @@ export async function createMeetup(viewer: string, body: Record<string, unknown>
       `/* meetup:organizer-rsvp */ INSERT INTO meetup_participants (meetup_id, user_id, status) VALUES ($1, $2, 'signed_up')`,
       [id, viewer]
     );
+    // The meetup's chat: organiser + the group's owner / admins.
+    await syncMeetupChatMembers(client, [id], null, { create: true });
     return { ok: true, id, slug };
   });
 }
@@ -277,8 +322,11 @@ export async function updateMeetup(
     }
     if (body.maxParticipants === null) return meetupFailures.field('maxParticipants', 'invalid');
 
-    const merged: Record<string, unknown> = { ...before };
+    let merged: Record<string, unknown> = { ...before };
     for (const key of MEETUP_PAYLOAD_KEYS) if (body[key] !== undefined) merged[key] = body[key];
+    if (body.routeId !== undefined && (body.routeId || null) !== row.route_id) {
+      merged = await prefillFromRoute(client, merged, row.sport);
+    }
     const startsAtChanged =
       body.startsAt !== undefined && Date.parse(String(body.startsAt)) !== new Date(row.starts_at).getTime();
     const parsed = parseMeetupPayload(merged, { now, requireFuture: startsAtChanged });
@@ -389,6 +437,8 @@ export async function cancelMeetup(viewer: string, meetupId: string, reason: str
         WHERE id = $1`,
       [meetupId, viewer, reason]
     );
+    // The chat stays (members keep reading) but becomes read-only, with a system message.
+    await postMeetupSystemMessage(client, [meetupId], 'meetup_cancelled', { reason });
     const notify = await participantIds(client, meetupId, viewer);
     return { ok: true, meetup, status: 'cancelled', changed: true, notify };
   });
@@ -411,6 +461,7 @@ export async function reactivateMeetup(viewer: string, meetupId: string, now: Da
         WHERE id = $1`,
       [meetupId]
     );
+    await postMeetupSystemMessage(client, [meetupId], 'meetup_reactivated');
     const notify = await participantIds(client, meetupId, viewer);
     return { ok: true, meetup, status: 'scheduled', changed: true, notify };
   });

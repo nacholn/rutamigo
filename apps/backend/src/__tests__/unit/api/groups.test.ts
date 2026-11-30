@@ -168,6 +168,99 @@ describe('GET /api/private/groups', () => {
   });
 });
 
+describe('sort=members', () => {
+  const MEMBERS_ORDER = 'ORDER BY g.member_count DESC, g.name, g.id';
+  const ids = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000003'];
+  // The fake returns the rows in the order the SQL would (most members first, then name).
+  const rows = [
+    groupRow({ id: ids[0], name: 'Zeta Trail', member_count: 40 }),
+    groupRow({ id: ids[1], name: 'Alfa Run', member_count: 12 }),
+    groupRow({ id: ids[2], name: 'Beta Run', member_count: 12 }),
+  ];
+  const membersCall = () => callsWith(MEMBERS_ORDER)[0];
+
+  it('orders by member_count DESC, name, id and keeps the default name sort', async () => {
+    extra = (sql) => (sql.includes(MEMBERS_ORDER) ? { rows } : undefined);
+    const res = await SEARCH(req('/api/private/groups?sort=members'), noParams);
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    expect(data.items.map((g: { memberCount: number }) => g.memberCount)).toEqual([40, 12, 12]);
+    expect(data.nextCursor).toBeNull();
+    const [sql, params] = membersCall();
+    expect(sql).not.toContain('ORDER BY g.name, g.id');
+    // No cursor: name, id and count go as NULL parameters.
+    expect(params.slice(8, 10)).toEqual([null, null]);
+    expect(params[12]).toBeNull();
+    expect(params[11]).toBe(false); // mine keeps its position
+
+    vi.clearAllMocks();
+    await SEARCH(req('/api/private/groups?sort=name'), noParams);
+    expect(callsWith('ORDER BY g.name, g.id')).toHaveLength(1);
+    expect(callsWith(MEMBERS_ORDER)).toHaveLength(0);
+  });
+
+  it('cursor round-trip: the next page starts after (count, name, id), all as parameters', async () => {
+    extra = (sql) => (sql.includes(MEMBERS_ORDER) ? { rows } : undefined);
+    const first = (await (await SEARCH(req('/api/private/groups?sort=members&limit=2'), noParams)).json()).data;
+    expect(first.items).toHaveLength(2);
+    expect(first.nextCursor).toBe(encodeCursor({ k: '12:Alfa Run', id: ids[1], s: 'members' }));
+
+    vi.clearAllMocks();
+    extra = (sql) => (sql.includes(MEMBERS_ORDER) ? { rows: [rows[2]] } : undefined);
+    const res = await SEARCH(req(`/api/private/groups?sort=members&limit=2&cursor=${first.nextCursor}`), noParams);
+    expect(res.status).toBe(200);
+    const second = (await res.json()).data;
+    expect(second.items.map((g: { id: string }) => g.id)).toEqual([ids[2]]);
+    expect(second.nextCursor).toBeNull();
+    const [sql, params] = membersCall();
+    expect(params.slice(8, 11)).toEqual(['Alfa Run', ids[1], 3]);
+    expect(params[12]).toBe(12);
+    expect(sql).toContain('g.member_count < $13::int');
+    expect(sql).toContain('(g.member_count = $13::int AND (g.name, g.id) > ($9::text, $10::uuid))');
+    expect(sql).not.toContain('Alfa Run');
+  });
+
+  it('public tier: the count is the 12th parameter (no mine)', async () => {
+    const cursor = encodeCursor({ k: '7:Run: Vigo', id: ids[0], s: 'members' });
+    const res = await PUBLIC_SEARCH(req(`/api/public/groups?sort=members&cursor=${cursor}`, 'GET', undefined, false));
+    expect(res.status).toBe(200);
+    const [sql, params] = membersCall();
+    expect(params).toHaveLength(12);
+    expect(params.slice(8, 10)).toEqual(['Run: Vigo', ids[0]]);
+    expect(params[11]).toBe(7);
+    expect(sql).toContain('$12::int');
+  });
+
+  it('a cursor from one sort is rejected (400 cursor) by the other', async () => {
+    const nameCursor = encodeCursor({ k: 'Alfa Run', id: ids[1] });
+    const membersCursor = encodeCursor({ k: '12:Alfa Run', id: ids[1], s: 'members' });
+    for (const url of [
+      `/api/private/groups?sort=members&cursor=${nameCursor}`,
+      `/api/private/groups?sort=name&cursor=${membersCursor}`,
+      `/api/private/groups?cursor=${membersCursor}`,
+      `/api/private/groups?sort=members&cursor=${encodeCursor({ k: 'Alfa Run', id: ids[1], s: 'members' })}`,
+      `/api/private/groups?sort=members&cursor=${encodeCursor({ k: '12:x', id: ids[1], s: 'rating' })}`,
+    ]) {
+      const res = await SEARCH(req(url), noParams);
+      expect(res.status).toBe(400);
+      expect((await res.json()).details).toEqual({ field: 'cursor' });
+    }
+    const pub = await PUBLIC_SEARCH(req(`/api/public/groups?cursor=${membersCursor}`, 'GET', undefined, false));
+    expect((await pub.json()).details).toEqual({ field: 'cursor' });
+    expect(callsWith('FROM groups g')).toHaveLength(0);
+  });
+
+  it('400 sort for an unknown value', async () => {
+    for (const res of [
+      await SEARCH(req('/api/private/groups?sort=rating'), noParams),
+      await PUBLIC_SEARCH(req('/api/public/groups?sort=MEMBERS', 'GET', undefined, false)),
+    ]) {
+      expect(res.status).toBe(400);
+      expect((await res.json()).details).toEqual({ field: 'sort' });
+    }
+  });
+});
+
 describe('public groups', () => {
   it('only lists public, active groups and never a membership', async () => {
     extra = (sql) => (sql.includes('ORDER BY g.name, g.id') ? { rows: [groupRow()] } : undefined);
@@ -241,6 +334,29 @@ describe('GET /api/private/groups/:id/overview', () => {
 
   it('400 for an id that is neither a uuid nor a slug', async () => {
     expect((await OVERVIEW(req('/x'), routeParams({ id: 'Not A Slug' }))).status).toBe(400);
+  });
+
+  it('conversationId: the group chat for active members, null for everyone else', async () => {
+    const CONVERSATION_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    let row = overviewRow({ my_status: 'active', my_role: 'member', conversation_id: CONVERSATION_ID });
+    extra = (sql) => (sql.includes('AS pending_count') ? { rows: [row] } : undefined);
+    let { data } = await (await OVERVIEW(req('/x'), groupParams())).json();
+    expect(data.conversationId).toBe(CONVERSATION_ID);
+    const [sql, params] = callsWith('AS pending_count')[0];
+    expect(sql).toContain('cm.user_id = $1::uuid AND cm.left_at IS NULL');
+    expect(sql).toContain('WHERE c.group_id = g.id');
+    expect(params).toEqual([USER_ID, GROUP_ID]);
+
+    // A pending member (or a stale chat row) never gets it; a public visitor has no chat row.
+    row = overviewRow({ my_status: 'pending', my_role: 'member', conversation_id: CONVERSATION_ID });
+    ({ data } = await (await OVERVIEW(req('/x'), groupParams())).json());
+    expect(data.conversationId).toBeNull();
+    row = overviewRow({ conversation_id: null });
+    ({ data } = await (await OVERVIEW(req('/x'), groupParams())).json());
+    expect(data.conversationId).toBeNull();
+    row = overviewRow({ my_status: 'active', my_role: 'owner', conversation_id: null });
+    ({ data } = await (await OVERVIEW(req('/x'), groupParams())).json());
+    expect(data.conversationId).toBeNull();
   });
 });
 
@@ -534,5 +650,60 @@ describe('DELETE /api/private/groups/:id/members/:userId', () => {
     world.members[USER_ID] = { role: 'owner', status: 'active' };
     expect((await (await remove()).json()).data.removed).toBe(false);
     expect((await remove(USER_ID)).status).toBe(400);
+  });
+});
+
+describe('group chat membership sync (same transaction)', () => {
+  const syncs = () =>
+    client.query.mock.calls
+      .filter(([sql]) => String(sql).includes('/* chat:sync-group */'))
+      .map(([, params]) => params as unknown[]);
+
+  it('joining an open group adds me to its chat; a pending request does not', async () => {
+    expect((await JOIN(req('/x', 'POST'), groupParams())).status).toBe(201);
+    expect(syncs()).toEqual([[GROUP_ID, [USER_ID]]]);
+    expect(callsWith('/* chat:sync-group-meetups */')[0][1]).toEqual([GROUP_ID, [USER_ID]]);
+    expect(mockedQuery.mock.calls.some(([sql]) => String(sql).includes('/* chat:'))).toBe(false);
+
+    vi.clearAllMocks();
+    delete world.members[USER_ID];
+    world.group!.join_policy = 'approval';
+    await JOIN(req('/x', 'POST'), groupParams());
+    expect(syncs()).toEqual([]);
+  });
+
+  it('leave, approve, remove, promote, demote and transfer resync the people involved', async () => {
+    world.members[USER_ID] = { role: 'member', status: 'active' };
+    await LEAVE(req('/x', 'DELETE'), groupParams());
+    expect(syncs()).toEqual([[GROUP_ID, [USER_ID]]]);
+
+    const manage = (action: string) => MANAGE(req('/x', 'PATCH', { action }), groupParams({ userId: OTHER_USER_ID }));
+    world.members[USER_ID] = { role: 'owner', status: 'active' };
+    world.members[OTHER_USER_ID] = { role: 'member', status: 'pending' };
+    vi.clearAllMocks();
+    await manage('approve');
+    await manage('promote');
+    await manage('demote');
+    await manage('transfer_ownership');
+    expect(syncs()).toEqual([
+      [GROUP_ID, [OTHER_USER_ID]],
+      [GROUP_ID, [OTHER_USER_ID]],
+      [GROUP_ID, [OTHER_USER_ID]],
+      [GROUP_ID, [USER_ID, OTHER_USER_ID]],
+    ]);
+
+    world.members[USER_ID] = { role: 'owner', status: 'active' };
+    world.members[OTHER_USER_ID] = { role: 'member', status: 'active' };
+    world.members[THIRD_USER_ID] = { role: 'member', status: 'active' };
+    vi.clearAllMocks();
+    await REMOVE(req('/x', 'DELETE'), groupParams({ userId: THIRD_USER_ID }));
+    expect(syncs()).toEqual([[GROUP_ID, [THIRD_USER_ID]]]);
+  });
+
+  it('rejecting a pending request touches no chat', async () => {
+    world.members[USER_ID] = { role: 'admin', status: 'active' };
+    world.members[OTHER_USER_ID] = { role: 'member', status: 'pending' };
+    await MANAGE(req('/x', 'PATCH', { action: 'reject' }), groupParams({ userId: OTHER_USER_ID }));
+    expect(syncs()).toEqual([]);
   });
 });

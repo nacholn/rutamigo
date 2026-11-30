@@ -11,9 +11,12 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/private/meetups?sport=&discipline=&level=&groupId=&municipalityId=&provinceCode=
- *   &near=&radiusKm=&from=&to=&timezone=&past=&going=&organized=&includeCancelled=&cursor=&limit=
+ *   &near=&radiusKm=&from=&to=&timezone=&past=&going=&organized=&includeCancelled=&myGroups=
+ *   &excludeGoing=&cursor=&limit=
  * `CursorPage<MeetupSummary>` sorted by start (keyset on starts_at, id; `past=true` = most recent
  * first). Without dates: what is still on. Cancelled ones only with organized=true&includeCancelled=true.
+ * `myGroups=true`: upcoming, scheduled meetups of my active groups; `excludeGoing=true`: without
+ * the ones I am signed up or waitlisted for.
  */
 export const GET = withAuth(async (request) => {
   try {

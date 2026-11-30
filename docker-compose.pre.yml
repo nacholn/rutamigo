@@ -19,3 +19,7 @@ services:
     mem_limit: 512m
   webadmin:
     mem_limit: 384m
+  worker:
+    mem_limit: 192m
+  realtime:
+    mem_limit: 192m

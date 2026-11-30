@@ -10,6 +10,7 @@ import {
   type GroupType,
   type PaginatedData,
 } from '@rutamigo/config';
+import { syncGroupChatMembers } from './chat-membership';
 import { query, withTransaction, type Queryable } from './db';
 import { containsPattern } from './admin-users';
 import {
@@ -103,6 +104,8 @@ export async function createGroupInTx(
     [id, ownerUserId, createdBy]
   );
   await refreshMemberCount(db, id);
+  // Creates the group's conversation with the owner in it.
+  await syncGroupChatMembers(db, id, [ownerUserId]);
   return { id, slug };
 }
 
@@ -330,6 +333,7 @@ export async function setMemberRole(groupId: string, userId: string, role: Group
       [groupId, userId, role, admin]
     );
     await refreshMemberCount(client, groupId);
+    await syncGroupChatMembers(client, groupId, [userId, previousOwner]);
     return { kind: 'done', changed: true, previousOwner };
   });
 }

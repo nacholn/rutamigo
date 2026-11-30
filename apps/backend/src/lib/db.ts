@@ -24,6 +24,13 @@ export function getDbPool(): Pool {
   return pool;
 }
 
+/** Ends the pool (the worker's graceful shutdown). The next getDbPool() opens a new one. */
+export async function closeDbPool(): Promise<void> {
+  const current = pool;
+  pool = null;
+  if (current) await current.end();
+}
+
 /** Parameterized queries only: `query('... WHERE id = $1', [id])`. */
 export async function query<R extends QueryResultRow = QueryResultRow>(
   text: string,

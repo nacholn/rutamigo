@@ -32,14 +32,23 @@ export type NextRouteHandler = (
 /**
  * last_seen_at  = last activity (written at most every 5 minutes per user).
  * last_login_at = last access: bumped when the user comes back after 30+ minutes idle.
+ * user_activity_days = the local day (Europe/Madrid) of that write, for the monthly rankings'
+ * "active days". Same statement and same 5-minute throttle: one round trip, and the INSERT
+ * only runs when the UPDATE did (a conflicting day is a no-op).
  */
-export const ACTIVITY_UPDATE_SQL = `UPDATE profiles SET
+export const ACTIVITY_UPDATE_SQL = `WITH touched AS (
+   UPDATE profiles SET
      last_login_at = CASE
        WHEN last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL '30 minutes'
        THEN NOW() ELSE last_login_at END,
      last_seen_at = NOW()
    WHERE user_id = $1
-     AND (last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL '5 minutes')`;
+     AND (last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL '5 minutes')
+   RETURNING user_id
+ )
+ INSERT INTO user_activity_days (user_id, day)
+ SELECT user_id, (NOW() AT TIME ZONE 'Europe/Madrid')::date FROM touched
+ ON CONFLICT DO NOTHING`;
 
 /**
  * A blocked account (profiles.is_active = false, set from the admin panel). No profile yet

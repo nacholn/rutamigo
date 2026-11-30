@@ -363,3 +363,18 @@ describe('group suggestions', () => {
     expect((await MY_SUGGESTIONS(req('/x?cursor=zzz'), noParams)).status).toBe(400);
   });
 });
+
+describe('group chat membership sync on invitations', () => {
+  it('accepting an invitation adds me to the group chat in the same transaction', async () => {
+    world.invitations[INVITATION_ID] = pendingInvitation();
+    await RESPOND(req('/x', 'PATCH', { action: 'accept' }), routeParams({ id: INVITATION_ID }));
+    const syncs = client.query.mock.calls.filter(([sql]) => String(sql).includes('/* chat:sync-group */'));
+    expect(syncs.map(([, params]) => params)).toEqual([[GROUP_ID, [USER_ID]]]);
+  });
+
+  it('declining touches no chat', async () => {
+    world.invitations[INVITATION_ID] = pendingInvitation();
+    await RESPOND(req('/x', 'PATCH', { action: 'decline' }), routeParams({ id: INVITATION_ID }));
+    expect(client.query.mock.calls.some(([sql]) => String(sql).includes('/* chat:'))).toBe(false);
+  });
+});

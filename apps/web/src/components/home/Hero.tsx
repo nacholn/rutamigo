@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { ArrowRight, CalendarDays, MapPin, Mountain, Timer, Users } from 'lucide-react';
+import { CalendarDays, MapPin, Mountain, Timer, Users } from 'lucide-react';
 import { SportBadge } from '@rutamigo/ui';
+import { AccountCta } from './AccountCta';
 
 /** The route that draws itself across the hero. Same path feeds the moving runner dot. */
 const ROUTE_PATH =
@@ -82,13 +82,12 @@ export async function Hero() {
           </h1>
           <p className="ra-rise mt-6 max-w-xl text-lg text-paper/75 [--d:160ms]">{t('subtitle')}</p>
           <div className="ra-rise mt-10 flex flex-wrap gap-4 [--d:240ms]">
-            <Link
-              href={`/${locale}/register`}
+            <AccountCta
+              locale={locale}
+              labels={{ register: t('cta'), onboarding: t('ctaOnboarding'), meetups: t('ctaSignedIn') }}
               className="group inline-flex h-14 items-center gap-2 rounded-full bg-sun px-7 text-base font-extrabold text-ink shadow-glow transition-transform hover:-translate-y-0.5"
-            >
-              {t('cta')}
-              <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
+              iconClassName="size-5 transition-transform group-hover:translate-x-1"
+            />
             <a
               href="#sports"
               className="inline-flex h-14 items-center rounded-full border border-paper/25 px-7 text-base font-bold text-paper transition-colors hover:bg-paper/10"

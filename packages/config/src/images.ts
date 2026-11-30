@@ -23,12 +23,13 @@ export type ImageSize = keyof typeof IMAGE_WIDTHS;
 export const IMAGE_SIZES = ['thumb', 'small', 'medium', 'large'] as const satisfies readonly ImageSize[];
 
 /** Storage folders, one per kind of entity. The entity id (UUID) is the next path segment. */
-export const IMAGE_FOLDERS = ['profiles', 'groups', 'meetups', 'routes'] as const;
+/** `chats`: photos sent in a conversation (entity = conversation id). */
+export const IMAGE_FOLDERS = ['profiles', 'groups', 'meetups', 'routes', 'chats'] as const;
 export type ImageFolder = (typeof IMAGE_FOLDERS)[number];
 
 /**
  * Sizes written per folder. Avatars are small (thumb + small only); group main image and
- * gallery, meetup and route photos get all four. Ask only for a size the folder has: use the
+ * gallery, meetup and route photos get all four; chat photos thumb, medium and large. Ask only for a size the folder has: use the
  * typed helpers (`avatarUrl`) or `imageUrl`, which falls back to the largest available size.
  */
 export const FOLDER_SIZES = {
@@ -36,6 +37,7 @@ export const FOLDER_SIZES = {
   groups: IMAGE_SIZES,
   meetups: IMAGE_SIZES,
   routes: IMAGE_SIZES,
+  chats: ['thumb', 'medium', 'large'],
 } as const satisfies Record<ImageFolder, readonly ImageSize[]>;
 
 /** Sizes available in a folder, as a type: `FolderSize<'profiles'>` = `'thumb' | 'small'`. */
@@ -140,7 +142,16 @@ export function imageSrcSetAttr(pathBase: string): string {
 // ── API shapes ───────────────────────────────────────────────────────────────────
 
 /** Error codes in `details.code` of image uploads (with `details.field`). */
-export type ImageUploadErrorCode = 'required' | 'too_many' | 'too_large' | 'invalid_image' | 'invalid_file';
+export type ImageUploadErrorCode =
+  | 'required'
+  | 'too_many'
+  | 'too_large'
+  | 'invalid_image'
+  | 'invalid_file'
+  /** GPX with fewer than 2 valid track / route points. */
+  | 'gpx_no_points'
+  /** GPX with more than ROUTE_LIMITS.gpxMaxPoints points. */
+  | 'gpx_too_many_points';
 
 /** PUT /api/private/me/avatar · DELETE → `{ avatarPathBase: null }` */
 export interface AvatarResult {

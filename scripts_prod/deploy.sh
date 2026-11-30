@@ -71,7 +71,7 @@ echo "▶ Starting services"
 if ! compose up -d --remove-orphans --wait --wait-timeout 240; then
   echo "❌ Some services did not become healthy. Recent logs:" >&2
   compose ps >&2
-  compose logs --tail=60 backend web webadmin static-files >&2 || true
+  compose logs --tail=60 backend web webadmin static-files worker realtime >&2 || true
   exit 1
 fi
 

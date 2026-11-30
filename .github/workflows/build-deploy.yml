@@ -86,6 +86,8 @@ jobs:
           - { name: migrate, file: apps/backend/Dockerfile.prod, target: migrate, image: rutamigo-backend, suffix: '-migrate', scan: true }
           - { name: web, file: apps/web/Dockerfile.prod, target: runner, image: rutamigo-web, suffix: '', scan: true }
           - { name: webadmin, file: apps/webadmin/Dockerfile.prod, target: runner, image: rutamigo-webadmin, suffix: '', scan: true }
+          - { name: worker, file: apps/backend/Dockerfile.prod, target: worker, image: rutamigo-worker, suffix: '', scan: true }
+          - { name: realtime, file: apps/realtime/Dockerfile.prod, target: runner, image: rutamigo-realtime, suffix: '', scan: true }
           - { name: deploy-bundle, file: scripts_prod/bundle.Dockerfile, target: '', image: rutamigo-deploy, suffix: '', scan: false }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -267,4 +269,6 @@ jobs:
           prune rutamigo-backend 20   # app + -migrate tags
           prune rutamigo-web 10
           prune rutamigo-webadmin 10
+          prune rutamigo-worker 10
+          prune rutamigo-realtime 10
           prune rutamigo-deploy 10

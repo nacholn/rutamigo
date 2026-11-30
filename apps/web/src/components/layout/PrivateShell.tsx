@@ -3,11 +3,15 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { AccountError } from '@/components/auth/AccountError';
+import { PushPromptHost } from '@/components/push/PushPromptHost';
+import { PushServiceWorker } from '@/components/push/PushServiceWorker';
 import { Spinner } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
+import { RealtimeProvider } from '@/contexts/RealtimeContext';
 import { ShellBadgesProvider } from '@/contexts/ShellBadgesContext';
 import { UnsavedChangesProvider } from '@/contexts/UnsavedChangesContext';
 import { useAccountRedirect } from '@/hooks/useAccountRedirect';
+import { ChatBadgeSync } from '@/hooks/useChatBadge';
 import { FriendRequestBadgeSync } from '@/hooks/useFriendRequestBadge';
 import { NotificationBadgeSync } from '@/hooks/useNotificationBadge';
 import { useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
@@ -48,22 +52,29 @@ export function PrivateShell({ children, subheader, subfooter }: PrivateShellPro
     <ShellBadgesProvider>
       <FriendRequestBadgeSync />
       <NotificationBadgeSync />
-      <ShellSlotsProvider>
-        <UnsavedChangesProvider>
-          <ShellFrame>
-            {subheader && <PageSubheader>{subheader}</PageSubheader>}
-            {subfooter && <PageSubfooter>{subfooter}</PageSubfooter>}
-            {children}
-          </ShellFrame>
-        </UnsavedChangesProvider>
-      </ShellSlotsProvider>
+      <ChatBadgeSync />
+      {/* Web Push (Block 7b): registers /sw.js; the prompt only opens on requestPushPrompt(). */}
+      <PushServiceWorker />
+      <RealtimeProvider>
+        <ShellSlotsProvider>
+          <UnsavedChangesProvider>
+            <ShellFrame>
+              {subheader && <PageSubheader>{subheader}</PageSubheader>}
+              {subfooter && <PageSubfooter>{subfooter}</PageSubfooter>}
+              {children}
+            </ShellFrame>
+            <PushPromptHost />
+          </UnsavedChangesProvider>
+        </ShellSlotsProvider>
+      </RealtimeProvider>
     </ShellBadgesProvider>
   );
 }
 
 /**
  * The layout itself, without the account guard (also used by tests). `data-ra-subheader` /
- * `data-ra-subfooter` switch the layout variables (sticky top, bottom padding).
+ * `data-ra-subfooter` switch the layout variables (sticky top, bottom padding); `data-ra-immersive`
+ * (useImmersiveShell, chat threads) drops the tab bar and its offset.
  */
 export function ShellFrame({ children }: { children: ReactNode }) {
   const slots = useShellSlotState();
@@ -74,13 +85,14 @@ export function ShellFrame({ children }: { children: ReactNode }) {
       data-ra-shell=""
       data-ra-subheader={slots.subheader ? '' : undefined}
       data-ra-subfooter={slots.subfooter ? '' : undefined}
+      data-ra-immersive={slots.immersive ? '' : undefined}
       className="min-h-dvh bg-background"
     >
       <PrivateHeader />
       <SubheaderOutlet />
       <main className="container-page pb-shell-bottom pt-6 sm:pt-8">{children}</main>
       <SubfooterOutlet />
-      <BottomTabBar />
+      {!slots.immersive && <BottomTabBar />}
     </div>
   );
 }

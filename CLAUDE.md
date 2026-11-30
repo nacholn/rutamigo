@@ -23,6 +23,8 @@ The project was called **Ruteiro** until 2026-11; any `ruteiro` left anywhere is
 | `apps/backend` | Next.js API + PostgreSQL (node-pg-migrate) + Supabase Auth | 3001 |
 | `apps/web` | Next.js 15 App Router, next-intl es/en/fr, Tailwind v4 | 3000 |
 | `apps/webadmin` | Admin panel | 3002 |
+| `apps/realtime` | Socket.IO service fed by Postgres `LISTEN ra_events` (`docs/features/FEATURE_REALTIME.md`) | 3003 |
+| `apps/backend/src/worker` | Cron worker, own image `rutamigo-worker` (`npm run worker -w backend`, `docs/features/FEATURE_WORKER.md`) | — |
 | `packages/config` | `@rutamigo/config`: types, sports/levels/pace, meetups, municipalities helpers | — |
 | `packages/ui` | `@rutamigo/ui`: Logo, SportBadge, dialogs, toast + **design tokens** `src/theme.css` | — |
 | `brand/` | Logo and icon SVGs (source of every icon) | — |

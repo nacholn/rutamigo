@@ -232,8 +232,25 @@ export function meetupFilterParams(filters: MeetupFilterValues, timeZone: string
   return params;
 }
 
-/** What each tab fetches. Filters only apply to "Upcoming" (`past` refuses date bounds). */
-export function meetupsTabParams(tab: MeetupsTab, filters: MeetupFilterValues, timeZone: string): Record<string, string> {
+/**
+ * "My groups" chip of the Upcoming tab, kept in the URL as `?groups=mine` (outside the filter
+ * panel, which the public list shares): GET /api/private/meetups?myGroups=true.
+ */
+export const MY_GROUPS_PARAM = 'groups';
+export const MY_GROUPS_VALUE = 'mine';
+
+export const readMyGroups = (value: string | null | undefined): boolean => value === MY_GROUPS_VALUE;
+
+/**
+ * What each tab fetches. Filters (and `myGroups`) only apply to "Upcoming" (`past` refuses date
+ * bounds and `myGroups`).
+ */
+export function meetupsTabParams(
+  tab: MeetupsTab,
+  filters: MeetupFilterValues,
+  timeZone: string,
+  myGroups = false
+): Record<string, string> {
   switch (tab) {
     case 'going':
       return { going: 'true' };
@@ -242,7 +259,7 @@ export function meetupsTabParams(tab: MeetupsTab, filters: MeetupFilterValues, t
     case 'past':
       return { past: 'true' };
     default:
-      return meetupFilterParams(filters, timeZone);
+      return { ...meetupFilterParams(filters, timeZone), ...(myGroups ? { myGroups: 'true' } : {}) };
   }
 }
 

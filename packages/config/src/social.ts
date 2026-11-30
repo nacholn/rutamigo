@@ -57,5 +57,11 @@ export const NOTIFICATION_TYPES = [
   'meetup_cancelled',
   'meetup_reactivated',
   'meetup_comment',
+  // Worker (Block 6)
+  'meetup_reminder',
+  // Chat (added with Block 6 so the chat block needs no migration)
+  'message',
+  'group_message',
+  'meetup_message',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

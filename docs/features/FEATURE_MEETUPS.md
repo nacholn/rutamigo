@@ -156,7 +156,9 @@ Tipos (`packages/config/src/meetups.ts`):
   finishedAt, autoClosedAt, cancelledAt, cancellationReason, organizer: UserSummary | null,
   participants: MeetupParticipant[] (12 primeros con plaza), guests: MeetupGuest[],
   myAttendanceStatus, myWaitlistPosition, permissions: { canEdit, canCancel, canReactivate,
-  canManageAttendance, canJoin, canComment }, createdAt, updatedAt`
+  canManageAttendance, canJoin, canComment }, conversationId?: string | null, createdAt, updatedAt`.
+  `conversationId` = el chat de la cita (`/private/chat/{conversationId}`) solo si soy miembro
+  actual de su conversación (`conversation_members.left_at IS NULL`); si no, `null`
 - `MeetupParticipant = UserSummary & { status, attendanceStatus, joinedAt, waitlistedAt,
   waitlistPosition, isOrganizer }` · `MeetupGuest = { id, name, attendanceStatus, addedBy, createdAt }`
 - `MeetupComment = { id, content, replyToId, isEdited, createdAt, updatedAt, author: UserSummary,
@@ -171,9 +173,9 @@ al grupo (`always · ask · none`).
 
 | Método y ruta | Entrada | Respuesta |
 |---|---|---|
-| `GET /meetups` | `sport, discipline, level, groupId, municipalityId, provinceCode, near + radiusKm (1–200, def. 25), from, to, timezone, past=true, going=true, organized=true, includeCancelled=true` (solo con `organized`), `cursor, limit` | `CursorPage<MeetupSummary>` por `starts_at` ascendente (keyset `starts_at, id`); `past=true` → ya empezadas, más recientes primero. Sin fechas: lo que sigue en pie (`scheduled`/`in_progress`). **Nunca canceladas** salvo `organized&includeCancelled` · 400 `{ field }` |
+| `GET /meetups` | `sport, discipline, level, groupId, municipalityId, provinceCode, near + radiusKm (1–200, def. 25), from, to, timezone, past=true, going=true, organized=true, includeCancelled=true` (solo con `organized`), `myGroups=true`, `excludeGoing=true`, `cursor, limit` | `CursorPage<MeetupSummary>` por `starts_at` ascendente (keyset `starts_at, id`); `past=true` → ya empezadas, más recientes primero. Sin fechas: lo que sigue en pie (`scheduled`/`in_progress`). **Nunca canceladas** salvo `organized&includeCancelled`. `myGroups=true` → solo citas **programadas y futuras** de grupos (activos) donde soy miembro **activo**, públicas o privadas, con las reglas de visibilidad de siempre (una sola consulta: el join `gm` sobre `group_members`); no combina con `past` ni `includeCancelled` (400 `myGroups`). `excludeGoing=true` → quita aquellas en las que ya estoy apuntado o en espera (no combina con `going`: 400 `excludeGoing`) · 400 `{ field }` |
 | `POST /meetups` | `MeetupPayload` | 201 `MeetupDetail` (organizador apuntado en la misma transacción) · 400 · 403 `no_profile \| group_membership_required` |
-| `GET /meetups/:idOrSlug` | — | `MeetupDetail` · 404 |
+| `GET /meetups/:idOrSlug` | — | `MeetupDetail` (con `conversationId`) · 404 |
 | `PATCH /meetups/:id` | subconjunto de `MeetupPayload` | 200 `MeetupDetail` · 400 · 403 `not_meetup_manager` · 409 `meetup_not_editable` |
 | `PUT /meetups/:id/rsvp` | — | 200 `MeetupRsvpResult = { meetupId, status, waitlistPosition, changed, counts }` · 403 `no_profile \| group_membership_required` · 409 `meetup_cancelled \| meetup_closed` |
 | `DELETE /meetups/:id/rsvp` | — | 200 `{ meetupId, left, counts }` · 409 `organizer_cannot_leave \| meetup_closed` |
@@ -193,7 +195,7 @@ al grupo (`always · ask · none`).
 
 | Método y ruta | Entrada | Respuesta |
 |---|---|---|
-| `GET /meetups` | los filtros privados salvo `going`, `organized`, `includeCancelled` (→ 400) | `CursorPage<PublicMeetupSummary>`, nunca canceladas ni privadas |
+| `GET /meetups` | los filtros privados salvo `going`, `organized`, `includeCancelled`, `myGroups`, `excludeGoing` (→ 400) | `CursorPage<PublicMeetupSummary>`, nunca canceladas ni privadas |
 | `GET /meetups/:idOrSlug` | — | `PublicMeetupDetail` (también cancelada, para que el enlace siga funcionando) · 404 privada / grupo privado o inactivo / inexistente |
 
 ## Notificaciones
@@ -261,7 +263,7 @@ Solo `privateApi` en `/private/*` y `publicApi` en las páginas públicas. Texto
 
 | Ruta | Qué hay |
 |---|---|
-| `/private/meetups?tab=upcoming\|going\|organised\|past` | Pestañas: Próximas (filtros deporte, modalidad, nivel, municipio + zona/radio/provincia y rango de días en la URL, `MeetupFilters`), Voy (`going=true`, con chip de lista de espera), Organizo (`organized&includeCancelled`) y Pasadas (`past=true`). Agrupadas por día en la zona del navegador (`MeetupDayGroups`), `MeetupCard` sobre `ListCardShell`, scroll infinito, skeletons y vacíos (Próximas vacía → explorar grupos) |
+| `/private/meetups?tab=upcoming\|going\|organised\|past` | Pestañas: Próximas (filtros deporte, modalidad, nivel, municipio + zona/radio/provincia y rango de días en la URL, `MeetupFilters`, y el chip **Mis grupos** junto a «Filtros»: `?groups=mine` → `myGroups=true`, `readMyGroups` / `meetupsTabParams(…, myGroups)`; vacío propio → explorar grupos), Voy (`going=true`, con chip de lista de espera), Organizo (`organized&includeCancelled`) y Pasadas (`past=true`). Agrupadas por día en la zona del navegador (`MeetupDayGroups`), `MeetupCard` sobre `ListCardShell`, scroll infinito, skeletons y vacíos (Próximas vacía → explorar grupos) |
 | `/private/meetups/new?group=<slug\|id>` | Asistente de 4 pasos (`components/meetups/form/*Step.tsx`): cuándo y dónde · detalles · ruta y ritmo · resumen. Valida cada paso con `parseMeetupPayload` (`validateMeetupDraft`, `lib/meetup-draft.ts`) + reglas de grupo; los `400 { field, code }` vuelven a su paso. Borrador en sessionStorage (`useMeetupDraft`), recuperado tras recargar, guard de cambios sin guardar y "Descartar" con confirmación; salir (tras confirmar) lo descarta |
 | `/private/meetups/[id]` | Detalle: hero (deporte, estado, cuenta atrás, línea de progreso o motivo de cancelación), estadísticas, punto de encuentro, plazas, participantes, organizador, grupo, enlaces y comentarios (`#comments`, "cargar más", responder, borrar). Subfooter según estado (`meetupPrimaryAction`, `meetupManageActions`): apuntarse / lista de espera (confirmación según `showJoinConfirmation`, reutilizando `useJoinConfirmation`), salir, añadir invitado, menú Gestionar (editar, arrancar, terminar, pasar lista, cancelar con motivo, reactivar). 404 → "no disponible" |
 | `/private/meetups/[id]/edit` | Los mismos pasos en una página; grupo y deporte de solo lectura; PATCH solo con lo cambiado (`changedPayload`, comparando entradas para no alterar el ritmo al convertir km/h); aviso de que se notificará |
@@ -278,6 +280,9 @@ Solo `privateApi` en `/private/*` y `publicApi` en las páginas públicas. Texto
   (`meetupErrorKey`).
 - Grupo: "Próxima cita" y "Citas del grupo" reales (`GroupMeetupsSection`, `?groupId=`); "Crear
   cita" lleva a `/private/meetups/new?group=<slug>`. Explorar muestra "Mis próximas citas".
+- **Chat** de la barra inferior: con `conversationId` va directo a `/private/chat/{conversationId}`; sin él
+  (API antigua o `null`) cae en `/private/chat?meetup=` solo si `inMeetupChat`; si no, no se pinta
+  (`entityChatPath`, `lib/chat.ts`).
 - Chip "Se repite" cuando la cita trae `series` (la interfaz de series llega después).
 - Tests: `apps/web/src/__tests__/meetups.test.tsx`.
 - Pendiente en web: interfaz de series, imágenes, mapa embebido, lista de notificaciones (bloque 7)

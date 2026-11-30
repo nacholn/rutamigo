@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { CalendarDays, CalendarPlus, Compass, History, Search } from 'lucide-react';
+import { CalendarDays, CalendarPlus, Check, Compass, History, Route as RouteIcon, Search, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupSummary } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
@@ -13,14 +13,19 @@ import { ListEmptyState, ListErrorState, ListSkeleton } from '@/components/ui/Li
 import { buttonClass } from '@/components/ui/form';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
+import { useUrlParam } from '@/hooks/useUrlParam';
+import { privateRoutesPath } from '@/lib/routes';
 import {
   MEETUPS_TABS,
   MEETUP_FILTER_DEFAULTS,
+  MY_GROUPS_PARAM,
+  MY_GROUPS_VALUE,
   browserTimeZone,
   meetupsTabParams,
   newMeetupPath,
   privateMeetupPath,
   readMeetupsTab,
+  readMyGroups,
   type MeetupsTab,
 } from '@/lib/meetups';
 
@@ -30,15 +35,36 @@ import {
  */
 export function MeetupsView() {
   const t = useTranslations('meetups');
+  const routesT = useTranslations('routes');
   const locale = useLocale();
   const searchParams = useSearchParams();
   const tab = readMeetupsTab(searchParams.get('tab'));
   const timeZone = useMemo(browserTimeZone, []);
   const filters = useUrlFilters(MEETUP_FILTER_DEFAULTS);
-  const params = useMemo(() => meetupsTabParams(tab, filters.applied, timeZone), [tab, filters.applied, timeZone]);
+  const [myGroupsParam, setMyGroupsParam] = useUrlParam(MY_GROUPS_PARAM);
+  const myGroups = readMyGroups(myGroupsParam);
+  const params = useMemo(
+    () => meetupsTabParams(tab, filters.applied, timeZone, myGroups),
+    [tab, filters.applied, timeZone, myGroups]
+  );
   const list = usePagedList<MeetupSummary>('/api/private/meetups', params);
 
   const empty = () => {
+    if (tab === 'upcoming' && myGroups) {
+      return (
+        <ListEmptyState
+          icon={<UsersRound />}
+          title={t('empty.myGroups.title')}
+          body={t('empty.myGroups.body')}
+          action={
+            <Link href={`/${locale}/private/groups?tab=discover`} className={buttonClass('sun')}>
+              <Compass aria-hidden="true" />
+              {t('empty.myGroups.action')}
+            </Link>
+          }
+        />
+      );
+    }
     if (tab === 'upcoming' && filters.hasApplied) {
       return <ListEmptyState icon={<Search />} title={t('empty.noResults.title')} body={t('empty.noResults.body')} />;
     }
@@ -97,16 +123,47 @@ export function MeetupsView() {
           <h1 className="text-3xl font-black sm:text-4xl">{t('title')}</h1>
           <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <Link href={newMeetupPath(locale)} className={buttonClass('sun')}>
-          <CalendarPlus aria-hidden="true" />
-          {t('create')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={privateRoutesPath(locale)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
+          >
+            <RouteIcon className="size-4" aria-hidden="true" />
+            {routesT('title')}
+          </Link>
+          <Link href={newMeetupPath(locale)} className={buttonClass('sun')}>
+            <CalendarPlus aria-hidden="true" />
+            {t('create')}
+          </Link>
+        </div>
       </div>
 
       <MeetupsTabs active={tab} />
 
       <div className="mt-6 space-y-6">
-        {tab === 'upcoming' && <MeetupFilters filters={filters} idPrefix="meetups-filter" timeZone={timeZone} />}
+        {tab === 'upcoming' && (
+          <MeetupFilters
+            filters={filters}
+            idPrefix="meetups-filter"
+            timeZone={timeZone}
+            quickFilters={
+              <button
+                type="button"
+                aria-pressed={myGroups}
+                onClick={() => setMyGroupsParam(myGroups ? null : MY_GROUPS_VALUE)}
+                className={cn(
+                  'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition-colors',
+                  myGroups
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-border bg-card text-foreground hover:bg-muted'
+                )}
+              >
+                {myGroups ? <Check className="size-4" aria-hidden="true" /> : <UsersRound className="size-4" aria-hidden="true" />}
+                {t('filters.myGroups')}
+              </button>
+            }
+          />
+        )}
         {list.status === 'loading' || list.status === 'idle' ? (
           <ListSkeleton />
         ) : list.status === 'error' ? (

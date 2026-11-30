@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { ArrowRight } from 'lucide-react';
 import { LogoMark } from '@rutamigo/ui';
+import { AccountCta } from './AccountCta';
 
 export async function JoinCta() {
   const t = await getTranslations('cta');
@@ -18,13 +17,12 @@ export async function JoinCta() {
           <div className="relative max-w-2xl">
             <h2 className="text-3xl font-black sm:text-5xl">{t('title')}</h2>
             <p className="mt-4 text-lg text-paper/85">{t('text')}</p>
-            <Link
-              href={`/${locale}/register`}
+            <AccountCta
+              locale={locale}
+              labels={{ register: t('button'), onboarding: t('buttonOnboarding'), meetups: t('buttonSignedIn') }}
               className="group mt-8 inline-flex h-14 items-center gap-2 rounded-full bg-ink px-7 font-extrabold text-paper transition-transform hover:-translate-y-0.5"
-            >
-              {t('button')}
-              <ArrowRight className="size-5 text-sun transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
+              iconClassName="size-5 text-sun transition-transform group-hover:translate-x-1"
+            />
           </div>
         </div>
       </div>

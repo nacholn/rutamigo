@@ -5,6 +5,7 @@ import {
   type MeetupGuest,
   type ParticipantStatus,
 } from '@rutamigo/config';
+import { syncMeetupChatMembers } from './chat-membership';
 import { withTransaction, type Queryable } from './db';
 import { isBlockedEitherWay } from './blocks';
 import { meetupFailures, type MeetupFailure } from './meetup-errors';
@@ -148,6 +149,8 @@ export async function joinMeetup(viewer: string, meetupId: string, now: Date = n
        VALUES ($1, $2, $3, ${full ? 'NOW()' : 'NULL'})`,
       [meetupId, viewer, status]
     );
+    // Signed up and waitlisted people both read and write the meetup chat.
+    await syncMeetupChatMembers(client, [meetupId], [viewer]);
     const counts = seatCountsToApi(await countSeats(client, meetupId), access.maxParticipants);
     const position = full ? await getWaitlistPosition(client, meetupId, viewer) : null;
 
@@ -193,6 +196,8 @@ export async function leaveMeetup(viewer: string, meetupId: string): Promise<Lea
       meetupId,
       viewer,
     ]);
+    // Leaves the chat unless they also manage the meetup's group.
+    await syncMeetupChatMembers(client, [meetupId], [viewer]);
     const promoted =
       access.status === 'scheduled' ? await promoteWaitlist(client, meetupId, access.maxParticipants) : [];
     const counts = seatCountsToApi(await countSeats(client, meetupId), access.maxParticipants);

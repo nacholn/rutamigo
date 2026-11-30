@@ -33,12 +33,14 @@ import {
   type SportSlug,
   type Visibility,
 } from '@rutamigo/config';
+import { postMeetupSystemMessage, syncMeetupChatMembers } from './chat-membership';
 import { query, withTransaction, type Queryable } from './db';
 import { blockedEitherWaySql } from './blocks';
 import { getGroupAccess } from './groups';
 import { meetupFailures, type MeetupFailure } from './meetup-errors';
 import {
   getGroupContext,
+  prefillFromRoute,
   resolveCapacity,
   resolveVisibility,
   routeExists,
@@ -140,7 +142,7 @@ const SERIES_COLUMNS = `s.id, s.group_id, s.created_by, s.sport, s.discipline, s
 
 const SERIES_JOINS = `JOIN groups g ON g.id = s.group_id
      JOIN municipalities mun ON mun.id = s.municipality_id
-     LEFT JOIN routes r ON r.id = s.route_id
+     LEFT JOIN routes r ON r.id = s.route_id AND r.deleted_at IS NULL
      LEFT JOIN group_members gm ON gm.group_id = s.group_id AND gm.user_id = $2::uuid
      LEFT JOIN profiles cp ON cp.user_id = s.created_by
      LEFT JOIN group_members cm ON cm.group_id = s.group_id AND cm.user_id = s.created_by`;
@@ -263,7 +265,10 @@ async function generateLocked(db: Queryable, row: SeriesRow, now: Date): Promise
     row.id,
     now.toISOString(),
   ]);
-  return inserted.rows.map((r) => r.id);
+  const ids = inserted.rows.map((r) => r.id);
+  // A chat per new occurrence: organiser + the group's owner / admins.
+  await syncMeetupChatMembers(db, ids, null, { create: true });
+  return ids;
 }
 
 export interface SeriesGenerationResult {
@@ -318,14 +323,19 @@ export type CreateSeriesResult = MeetupFailure | { ok: true; id: string; created
 /**
  * POST: group owner / admins only (403 group_manager_required). Same template rules as a
  * meetup (sport practised by the group, cap ≤ group cap, private group ⇒ private). The first
- * occurrences are generated in the same transaction.
+ * occurrences are generated in the same transaction. A template with a `routeId` takes the
+ * route's distance / elevation / estimated time for its sport where it leaves them empty
+ * (`prefillFromRoute`, as for a meetup).
  */
 export async function createSeries(
   viewer: string,
   body: Record<string, unknown>,
   now: Date = new Date()
 ): Promise<CreateSeriesResult> {
-  const parsed = parseSeriesPayload(body, { now });
+  const input = isPlainObject(body.template)
+    ? { ...body, template: await prefillFromRoute({ query }, body.template as Record<string, unknown>) }
+    : body;
+  const parsed = parseSeriesPayload(input, { now });
   if (!parsed.ok) return meetupFailures.field(parsed.field, parsed.code);
   const { groupId, template: t, recurrence: r } = parsed.value;
 
@@ -507,6 +517,12 @@ async function cancelOccurrences(
       WHERE id = ANY($1::uuid[]) AND status = 'scheduled'`,
     [items.map((r) => r.id), viewer, reason]
   );
+  await postMeetupSystemMessage(
+    db,
+    items.map((r) => r.id),
+    'meetup_cancelled',
+    { reasonCode: reason }
+  );
   const notices: SeriesNotice[] = [];
   for (const row of items) {
     notices.push({
@@ -579,7 +595,8 @@ function changesFor(before: OccurrenceRow, after: SeriesRow, startsAt: string): 
 
 /**
  * PATCH { scope: 'future', template?, recurrence? } — managers only. The stored template /
- * rule merged with the body is validated as a whole. Sport and group are immutable. Then, for
+ * rule merged with the body is validated as a whole; when `template.routeId` changes, the
+ * route fills the distance / elevation / time left empty (`prefillFromRoute`). Sport and group are immutable. Then, for
  * every future (not started), scheduled, non-detached occurrence:
  * - empty (only the organiser, no guests, no comments) → deleted and regenerated from the new
  *   template / rule;
@@ -614,8 +631,12 @@ export async function updateSeries(
     if (body.groupId !== undefined && body.groupId !== row.group_id) return meetupFailures.field('groupId', 'immutable');
     if (tBody.maxParticipants === null) return meetupFailures.field('maxParticipants', 'invalid');
 
-    const mergedTemplate = templateInput(row);
+    let mergedTemplate = templateInput(row);
     for (const key of SERIES_TEMPLATE_KEYS) if (tBody[key] !== undefined) mergedTemplate[key] = tBody[key];
+    // A new route fills the distance / elevation / time the merged template leaves empty.
+    if (tBody.routeId !== undefined && (tBody.routeId || null) !== row.route_id) {
+      mergedTemplate = await prefillFromRoute(client, mergedTemplate, row.sport);
+    }
     const template = parseSeriesTemplate(mergedTemplate);
     if (!template.ok) return meetupFailures.field(template.field, template.code);
     const t = template.value;

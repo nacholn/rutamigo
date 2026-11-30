@@ -50,6 +50,8 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      # The worker image ships an esbuild bundle of apps/backend/src/worker: fail here, not in Docker.
+      - run: npm run worker:build -w backend
 
   database:
     name: Migrations (up, down, up)
@@ -95,7 +97,8 @@ jobs:
           echo "seed OK"
       - name: Migrate down (all) and up again
         run: |
-          npm run migrate:down -w backend -- 3
+          # Every migration, however many there are.
+          npm run migrate:down -w backend -- "$(ls apps/backend/migrations/*.mjs | wc -l)"
           [ "$(psql -h localhost -U rutamigo -d rutamigo_ci -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name <> 'pgmigrations'")" = "0" ] \
             || { echo "::error::down left tables behind"; exit 1; }
           npm run migrate:up -w backend

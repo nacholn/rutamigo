@@ -20,7 +20,7 @@ import {
   seriesHandler,
   type SWorld,
 } from '../../series-fakes';
-import { detailRow, MEETUP_ID, meetupHandler, newMeetupWorld, type MWorld } from '../../meetup-fakes';
+import { detailRow, MEETUP_ID, meetupHandler, newMeetupWorld, ROUTE_ID, type MWorld } from '../../meetup-fakes';
 
 vi.mock('@/lib/db', () => ({ query: vi.fn(), withTransaction: vi.fn() }));
 
@@ -518,5 +518,79 @@ describe('meetup endpoints with series occurrences', () => {
     expect(res.status).toBe(200);
     const [sql] = callsWith('/* meetup:update */')[0];
     expect(sql).toContain('series_detached = (series_detached OR series_id IS NOT NULL)');
+  });
+});
+
+// ── Route prefill (as for a meetup) ──────────────────────────────────────────────
+
+describe('series on a route take its stats for the empty template fields', () => {
+  const routeStats = { distance_km: '21.30', elevation_gain_m: 950, estimated_minutes: 205 };
+  const OTHER_ROUTE_ID = '99999999-9999-4999-8999-999999999999';
+  const routes = new Set([ROUTE_ID, OTHER_ROUTE_ID]);
+
+  beforeEach(() => {
+    useHandler((sql, params) => {
+      if (sql.includes('meetup:route-defaults')) return { rows: routes.has(params[0] as string) ? [routeStats] : [] };
+      if (sql.includes('/* meetup:route */')) return { rows: routes.has(params[0] as string) ? [{ id: params[0] }] : [] };
+      return seriesHandler(world)(sql, params);
+    });
+  });
+
+  const template = (overrides: Record<string, unknown> = {}) => ({
+    sport: 'trail',
+    title: 'Trail de los martes',
+    municipalityId: '36057',
+    ...overrides,
+  });
+
+  it('create: empty distance, elevation and time come from the route (lookup by sport)', async () => {
+    const res = await CREATE(req('/api/private/meetup-series', 'POST', body({ template: template({ routeId: ROUTE_ID }) })), noParams);
+    expect(res.status).toBe(201);
+    const [, params] = callsWith('/* series:insert */')[0];
+    expect(params[4]).toBe(ROUTE_ID);
+    expect(params.slice(11, 14)).toEqual([21.3, 950, 205]);
+    const [sql, lookup] = callsWith('meetup:route-defaults')[0];
+    expect(sql).toContain('deleted_at IS NULL');
+    expect(lookup).toEqual([ROUTE_ID, 'trail']);
+  });
+
+  it('create: what the manager typed wins; without a route nothing is looked up', async () => {
+    let res = await CREATE(
+      req('/api/private/meetup-series', 'POST', body({ template: template({ routeId: ROUTE_ID, distanceKm: 18, elevationGainM: 800 }) })),
+      noParams
+    );
+    expect(res.status).toBe(201);
+    expect(callsWith('/* series:insert */')[0][1].slice(11, 14)).toEqual([18, 800, 205]);
+    vi.clearAllMocks();
+    res = await CREATE(req('/api/private/meetup-series', 'POST', body({ template: template() })), noParams);
+    expect((await json(res)).details).toEqual({ field: 'distanceKm', code: 'required' });
+    expect(callsWith('meetup:route-defaults')).toHaveLength(0);
+  });
+
+  it('PATCH: a new route fills only the empty template fields', async () => {
+    await seed({ distance_km: '10.00', elevation_gain_m: 400, estimated_minutes: null });
+    const res = await PATCH(req('/x', 'PATCH', { scope: 'future', template: { routeId: ROUTE_ID } }), sp);
+    expect(res.status).toBe(200);
+    const [, lookup] = callsWith('meetup:route-defaults')[0];
+    expect(lookup).toEqual([ROUTE_ID, 'trail']);
+    const [, params] = callsWith('/* series:update */')[0];
+    expect(params[2]).toBe(ROUTE_ID);
+    expect(params.slice(9, 12)).toEqual([10, 400, 205]);
+  });
+
+  it('PATCH: no lookup when the route does not change (or is not sent)', async () => {
+    await seed({ route_id: ROUTE_ID, distance_km: '10.00', elevation_gain_m: 400, estimated_minutes: null });
+    let res = await PATCH(req('/x', 'PATCH', { scope: 'future', template: { routeId: ROUTE_ID, title: 'Nuevo' } }), sp);
+    expect(res.status).toBe(200);
+    res = await PATCH(req('/x', 'PATCH', { scope: 'future', template: { title: 'Otro' } }), sp);
+    expect(res.status).toBe(200);
+    expect(callsWith('meetup:route-defaults')).toHaveLength(0);
+    expect(callsWith('/* series:update */').at(-1)?.[1].slice(9, 12)).toEqual([10, 400, null]);
+
+    // Switching to another route fills the still-empty time only.
+    res = await PATCH(req('/x', 'PATCH', { scope: 'future', template: { routeId: OTHER_ROUTE_ID } }), sp);
+    expect(res.status).toBe(200);
+    expect(callsWith('meetup:route-defaults')).toHaveLength(1);
+    expect(callsWith('/* series:update */').at(-1)?.[1].slice(9, 12)).toEqual([10, 400, 205]);
   });
 });

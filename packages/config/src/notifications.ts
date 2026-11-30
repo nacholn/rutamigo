@@ -48,11 +48,15 @@ export const NOTIFICATION_DEFAULTS: NotificationPreferences = {
   meetup_cancelled: on(true),
   meetup_reactivated: on(true),
   meetup_comment: on(true),
+  meetup_reminder: on(true),
+  message: on(true),
+  group_message: on(true),
+  meetup_message: on(true),
 };
 
 /**
  * Settings screen sections, in order. Every type is in exactly one category (tested).
- * `messages` has no types until the chat block lands: the UI hides empty categories.
+ * The UI hides empty categories.
  */
 export const NOTIFICATION_CATEGORY_IDS = ['social', 'groups', 'meetups', 'messages'] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORY_IDS)[number];
@@ -82,9 +86,10 @@ export const NOTIFICATION_CATEGORIES: readonly {
       'meetup_cancelled',
       'meetup_reactivated',
       'meetup_comment',
+      'meetup_reminder',
     ],
   },
-  { id: 'messages', types: [] },
+  { id: 'messages', types: ['message', 'group_message', 'meetup_message'] },
 ];
 
 export function notificationCategoryOf(type: NotificationType): NotificationCategory {
@@ -153,9 +158,23 @@ export function parseNotificationPreferencesPatch(value: unknown): NotificationP
  * Types where a new event updates the recipient's unread notification for the same related
  * entity (within NOTIFICATION_COLLAPSE_WINDOW_HOURS) instead of adding another row. The row
  * gets the latest actor and `data.count` (≥ 2) = how many events it stands for.
+ *
+ * The key is (user_id, type, related_type, related_id), so the three chat types collapse per
+ * conversation only if the chat block passes `relatedType: 'conversation'` and
+ * `relatedId: <conversation uuid>` (see FEATURE_NOTIFICATIONS.md). Never delete their rows per
+ * message: a collapsed row stands for several messages.
  */
-export const COLLAPSIBLE_NOTIFICATION_TYPES: readonly NotificationType[] = ['meetup_participant_joined'];
+export const COLLAPSIBLE_NOTIFICATION_TYPES: readonly NotificationType[] = [
+  'meetup_participant_joined',
+  'message',
+  'group_message',
+  'meetup_message',
+];
 export const NOTIFICATION_COLLAPSE_WINDOW_HOURS = 6;
+
+/** `data.window` of a `meetup_reminder`: sent 24 h and 2 h before `starts_at` (the worker). */
+export const MEETUP_REMINDER_WINDOWS = ['24h', '2h'] as const;
+export type MeetupReminderWindow = (typeof MEETUP_REMINDER_WINDOWS)[number];
 
 /** pruneOldNotifications: read rows older than readDays, unread older than unreadDays. */
 export const NOTIFICATION_RETENTION = { readDays: 90, unreadDays: 180 } as const;
@@ -172,6 +191,8 @@ export const NOTIFICATION_RELATED_TYPES = [
   'group_invitation',
   'group_suggestion',
   'meetup',
+  /** Chat conversation (DM, group or meetup chat): the collapsing key of the message types. */
+  'conversation',
 ] as const;
 export type NotificationRelatedType = (typeof NOTIFICATION_RELATED_TYPES)[number];
 

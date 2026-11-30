@@ -2,9 +2,10 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { CalendarDays, ChevronRight, Search } from 'lucide-react';
+import { CalendarDays, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupSummary } from '@rutamigo/config';
+import { ExploreEmpty, ExploreError, ExploreSection } from '@/components/explore/ExploreSection';
 import { ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
 import { buttonClass } from '@/components/ui/form';
 import { usePagedList } from '@/hooks/usePagedList';
@@ -21,39 +22,33 @@ export function MyNextMeetups() {
   const list = usePagedList<MeetupSummary>('/api/private/meetups', GOING, { pageSize: 3 });
 
   return (
-    <section aria-labelledby="my-next-meetups" className="rounded-2xl border border-border bg-card p-6 shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="my-next-meetups" className="flex items-center gap-2 text-xl font-extrabold">
-          <CalendarDays className="size-5 text-primary" aria-hidden="true" />
-          {t('title')}
-        </h2>
-        <Link
-          href={`/${locale}/private/meetups?tab=going`}
-          className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
-        >
-          {t('seeAll')}
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="mt-4">
-        {list.status === 'loading' || list.status === 'idle' ? (
-          <ListSkeleton count={1} />
-        ) : list.status === 'error' || list.items.length === 0 ? (
-          <div className="flex flex-col items-start gap-3">
-            <p className="text-muted-foreground">{t('empty')}</p>
+    <ExploreSection
+      id="my-next-meetups"
+      icon={<CalendarDays />}
+      title={t('title')}
+      seeAll={{ href: `/${locale}/private/meetups?tab=going`, label: t('seeAll') }}
+    >
+      {list.status === 'loading' || list.status === 'idle' ? (
+        <ListSkeleton count={1} />
+      ) : list.status === 'error' ? (
+        <ExploreError onRetry={list.retry} />
+      ) : list.items.length === 0 ? (
+        <ExploreEmpty
+          text={t('empty')}
+          action={
             <Link href={`/${locale}/private/meetups`} className={buttonClass('sun')}>
               <Search aria-hidden="true" />
               {t('find')}
             </Link>
-          </div>
-        ) : (
-          <ListGrid label={t('title')}>
-            {list.items.map((m) => (
-              <MeetupCard key={m.id} meetup={m} href={privateMeetupPath(locale, m.id)} timeZone={timeZone} />
-            ))}
-          </ListGrid>
-        )}
-      </div>
-    </section>
+          }
+        />
+      ) : (
+        <ListGrid label={t('title')}>
+          {list.items.map((m) => (
+            <MeetupCard key={m.id} meetup={m} href={privateMeetupPath(locale, m.id)} timeZone={timeZone} />
+          ))}
+        </ListGrid>
+      )}
+    </ExploreSection>
   );
 }

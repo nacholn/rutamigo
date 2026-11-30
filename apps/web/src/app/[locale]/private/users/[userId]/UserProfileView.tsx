@@ -8,6 +8,7 @@ import type { UserOverview } from '@rutamigo/config';
 import { ConfirmDialog, SportBadge } from '@rutamigo/ui';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
 import { UserAvatar } from '@/components/people/UserAvatar';
+import { RankingBadges } from '@/components/rankings/RankingBadges';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
 import { ListEmptyState, ListErrorState } from '@/components/ui/ListGrid';
 import { Alert, Button, buttonClass } from '@/components/ui/form';
@@ -268,6 +269,8 @@ function ReadyProfile({
           )}
         </Section>
       )}
+
+      {relationship !== 'blocked_by_me' && <RankingBadges userId={overview.userId} />}
 
       {overview.bio && (
         <Section title={t('profile.about')}>

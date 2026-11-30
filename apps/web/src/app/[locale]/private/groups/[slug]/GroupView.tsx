@@ -23,6 +23,7 @@ import { GroupMainImageEditor } from '@/components/groups/GroupMainImageEditor';
 import { groupSeriesPath } from '@/lib/meetup-series';
 import { GroupNotFound, GroupPageSkeleton, GroupSection } from '@/components/groups/GroupStates';
 import { GroupMeetupsSection } from '@/components/meetups/GroupMeetupsSection';
+import { GroupRoutesSection } from '@/components/routes/GroupRoutesSection';
 import { JoinConfirmDialog } from '@/components/groups/JoinConfirmDialog';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
 import { UserAvatar } from '@/components/people/UserAvatar';
@@ -34,6 +35,7 @@ import { useGroupMembership, useJoinConfirmation } from '@/hooks/useGroupMembers
 import { useGroupOverview } from '@/hooks/useGroupOverview';
 import { useGuardedRouter } from '@/hooks/useGuardedRouter';
 import { groupErrorKey, groupErrorReason, groupPrimaryAction, privateGroupPath } from '@/lib/groups';
+import { entityChatPath } from '@/lib/chat';
 import { newMeetupPath } from '@/lib/meetups';
 
 const subfooterButton = 'flex-1 sm:flex-none';
@@ -119,6 +121,7 @@ function ReadyGroup({
   const role = overview.membership?.status === 'active' ? overview.membership.role : null;
   const manager = isGroupManager(role);
   const groupHref = privateGroupPath(locale, overview.slug);
+  const chatHref = entityChatPath(locale, overview.conversationId, { kind: 'group', groupId: overview.id }, primary === 'member');
   const membersHref = `${groupHref}/members`;
   const isPrivate = overview.visibility === 'private';
 
@@ -199,6 +202,8 @@ function ReadyGroup({
       <MembersCard overview={overview} membersHref={membersHref} manager={manager} />
 
       <GroupMeetupsSection groupId={overview.id} groupSlug={overview.slug} isMember={primary === 'member'} />
+
+      <GroupRoutesSection groupId={overview.id} groupSlug={overview.slug} limit={4} />
 
       {role && (
         <Link
@@ -332,13 +337,12 @@ function ReadyGroup({
               <CalendarPlus aria-hidden="true" />
               {t('actions.createMeetup')}
             </Link>
-            <Link
-              href={`/${locale}/private/chat?group=${encodeURIComponent(overview.id)}`}
-              className={buttonClass('sun', memberButton)}
-            >
-              <MessageCircle aria-hidden="true" />
-              {t('actions.chat')}
-            </Link>
+            {chatHref && (
+              <Link href={chatHref} className={buttonClass('sun', memberButton)}>
+                <MessageCircle aria-hidden="true" />
+                {t('actions.chat')}
+              </Link>
+            )}
           </>
         )}
       </PageSubfooter>

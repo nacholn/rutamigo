@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, ChevronRight, Contact, Eye } from 'lucide-react';
+import { Bell, ChevronRight, Contact, Eye, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   PROFILE_BIO_MAX_LENGTH,
@@ -20,6 +20,7 @@ import { PageSubfooter } from '@/components/layout/ShellSlots';
 import { NavBadge, NavBadgeLabel } from '@/components/layout/private-nav';
 import { MunicipalityPicker } from '@/components/profile/MunicipalityPicker';
 import { AvatarEditor } from '@/components/profile/AvatarEditor';
+import { RankingBadges } from '@/components/rankings/RankingBadges';
 import { SportPreferencesEditor } from '@/components/profile/SportPreferencesEditor';
 import { Button, Field, TextArea, TextInput, inputClass } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
@@ -41,10 +42,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 const FORM_ID = 'profile-settings-form';
 
-/** Contacts (with the friend-request badge), how others see you and notification settings. */
+/** Contacts (with the friend-request badge), how others see you, rankings and notification settings. */
 function ProfileLinks({ userId }: { userId: string }) {
   const t = useTranslations('social');
   const notificationsT = useTranslations('notifications.preferences');
+  const rankingsT = useTranslations('rankings');
   const locale = useLocale();
   const { badges } = useShellBadges();
   const row =
@@ -64,6 +66,14 @@ function ProfileLinks({ userId }: { userId: string }) {
       <Link href={`/${locale}/private/users/${userId}`} className={row}>
         <Eye className="size-5 shrink-0 text-secondary" aria-hidden="true" />
         <span className="min-w-0 flex-1">{t('profile.viewPublic')}</span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
+      <Link href={`/${locale}/private/rankings`} className={row}>
+        <Trophy className="size-5 shrink-0 text-secondary" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block">{rankingsT('link')}</span>
+          <span className="block truncate text-sm font-normal text-muted-foreground">{rankingsT('linkHint')}</span>
+        </span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Link>
       <Link href={`/${locale}/private/profile/notifications`} className={row}>
@@ -164,6 +174,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
       <ProfileLinks userId={profile.userId} />
 
       <AvatarEditor profile={profile} onChange={setProfile} className="mt-6" />
+
+      <RankingBadges className="mt-6" />
 
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
         <Section title={t('settings.about')}>

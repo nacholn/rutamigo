@@ -20,6 +20,9 @@ interface ShellSlotsValue {
   /** How many pages currently fill each slot (normally 0 or 1). */
   counts: Record<SlotName, number>;
   register: (slot: SlotName) => () => void;
+  /** Pages that take the whole viewport (a chat thread): no tab bar on mobile. */
+  immersive: number;
+  registerImmersive: () => () => void;
 }
 
 const ShellSlotsContext = createContext<ShellSlotsValue | null>(null);
@@ -36,6 +39,7 @@ export function ShellSlotsProvider({ children }: { children: ReactNode }) {
     subfooter: null,
   });
   const [counts, setCounts] = useState<Record<SlotName, number>>({ subheader: 0, subfooter: 0 });
+  const [immersive, setImmersive] = useState(0);
 
   const setTarget = useCallback((slot: SlotName, element: HTMLElement | null) => {
     setTargets((current) => (current[slot] === element ? current : { ...current, [slot]: element }));
@@ -46,14 +50,35 @@ export function ShellSlotsProvider({ children }: { children: ReactNode }) {
     return () => setCounts((current) => ({ ...current, [slot]: Math.max(0, current[slot] - 1) }));
   }, []);
 
-  const value = useMemo(() => ({ targets, setTarget, counts, register }), [targets, setTarget, counts, register]);
+  const registerImmersive = useCallback(() => {
+    setImmersive((current) => current + 1);
+    return () => setImmersive((current) => Math.max(0, current - 1));
+  }, []);
+
+  const value = useMemo(
+    () => ({ targets, setTarget, counts, register, immersive, registerImmersive }),
+    [targets, setTarget, counts, register, immersive, registerImmersive]
+  );
   return <ShellSlotsContext.Provider value={value}>{children}</ShellSlotsContext.Provider>;
 }
 
 /** Which slots are filled, for the shell root's data attributes (layout offsets). */
-export function useShellSlotState(): { subheader: boolean; subfooter: boolean } {
+export function useShellSlotState(): { subheader: boolean; subfooter: boolean; immersive: boolean } {
   const context = useContext(ShellSlotsContext);
-  return { subheader: (context?.counts.subheader ?? 0) > 0, subfooter: (context?.counts.subfooter ?? 0) > 0 };
+  return {
+    subheader: (context?.counts.subheader ?? 0) > 0,
+    subfooter: (context?.counts.subfooter ?? 0) > 0,
+    immersive: (context?.immersive ?? 0) > 0,
+  };
+}
+
+/**
+ * While mounted, the page owns the whole viewport under the header (a chat thread, like
+ * Bicicita's conversation screen): the mobile tab bar is not rendered and the nav offset is 0.
+ */
+export function useImmersiveShell(): void {
+  const register = useContext(ShellSlotsContext)?.registerImmersive;
+  useEffect(() => register?.(), [register]);
 }
 
 function useOutlet(slot: SlotName) {

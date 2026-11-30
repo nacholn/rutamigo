@@ -1,0 +1,55 @@
+# Rutamigo realtime (Socket.IO + LISTEN ra_events) — production image.
+# Build context: repo root.  docker build -f apps/realtime/Dockerfile.prod .
+#
+# No secrets here: DATABASE_URL and the Supabase URL/anon key come from docker-compose.prod.yml
+# at runtime. The image needs no build args (nothing is baked in).
+
+FROM node:24-alpine AS base
+WORKDIR /app
+ENV TURBO_TELEMETRY_DISABLED=1
+
+# ── 1. Dependencies (cached until a package.json or the lockfile changes) ──────
+# Every workspace's package.json: npm ci checks the lockfile against all of them.
+FROM base AS deps
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json ./apps/backend/
+COPY apps/web/package.json ./apps/web/
+COPY apps/webadmin/package.json ./apps/webadmin/
+COPY apps/realtime/package.json ./apps/realtime/
+COPY packages/config/package.json ./packages/config/
+COPY packages/ui/package.json ./packages/ui/
+RUN npm ci --no-audit --no-fund
+
+# Production dependencies of realtime only (and of the workspaces it links: @rutamigo/config).
+FROM deps AS prod-deps
+RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules && \
+    npm ci --omit=dev --workspace=realtime --no-audit --no-fund
+
+# ── 2. Build ───────────────────────────────────────────────────────────────────
+FROM base AS builder
+COPY --from=deps /app ./
+COPY package.json package-lock.json turbo.json tsconfig.json ./
+COPY packages/config ./packages/config
+COPY apps/realtime ./apps/realtime
+RUN npx turbo run build --filter=realtime
+
+# ── 3. Runtime ─────────────────────────────────────────────────────────────────
+FROM base AS runner
+ARG GIT_SHA=unknown
+ENV NODE_ENV=production \
+    PORT=3003 \
+    GIT_SHA=${GIT_SHA}
+RUN addgroup --system --gid 1001 realtime && adduser --system --uid 1001 --ingroup realtime realtime
+
+COPY --from=prod-deps --chown=realtime:realtime /app/node_modules ./node_modules
+COPY --from=builder --chown=realtime:realtime /app/packages/config/package.json ./packages/config/package.json
+COPY --from=builder --chown=realtime:realtime /app/packages/config/dist ./packages/config/dist
+COPY --from=builder --chown=realtime:realtime /app/apps/realtime/package.json ./apps/realtime/package.json
+COPY --from=builder --chown=realtime:realtime /app/apps/realtime/dist ./apps/realtime/dist
+
+USER realtime
+WORKDIR /app/apps/realtime
+EXPOSE 3003
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3003/health || exit 1
+CMD ["node", "dist/index.js"]

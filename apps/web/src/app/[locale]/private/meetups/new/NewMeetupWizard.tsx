@@ -11,6 +11,7 @@ import { MeetupDetailsStep } from '@/components/meetups/form/MeetupDetailsStep';
 import { MeetupPlanStep } from '@/components/meetups/form/MeetupPlanStep';
 import { MeetupSummaryStep } from '@/components/meetups/form/MeetupSummaryStep';
 import { loadMeetupGroup } from '@/components/meetups/form/group-context';
+import { loadMeetupRoute } from '@/components/meetups/form/MeetupRouteField';
 import { SeriesRepeatFields } from '@/components/meetups/form/SeriesRepeatFields';
 import { useFieldErrors } from '@/components/meetups/form/shared';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
@@ -28,8 +29,10 @@ import {
   stepOfField,
   validateMeetupDraft,
   withGroup,
+  withRoute,
   type MeetupDraft,
   type MeetupDraftGroup,
+  type MeetupDraftRoute,
   type MeetupFormError,
 } from '@/lib/meetup-draft';
 import { browserTimeZone, meetupErrorKey, privateMeetupPath } from '@/lib/meetups';
@@ -64,6 +67,7 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const groupParam = searchParams.get('group') ?? '';
+  const routeParam = searchParams.get('route') ?? '';
   const { profile } = useAuth();
   const timeZone = useMemo(browserTimeZone, []);
 
@@ -82,11 +86,13 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
 
   const initialRef = useRef(initial);
   initialRef.current = initial;
-  const state = useMeetupDraft(groupParam, initial);
+  // A stored draft belongs to the links it was started from (group and route).
+  const state = useMeetupDraft(routeParam ? `${groupParam}#route=${routeParam}` : groupParam, initial);
   const { draft, step, setStep, reset } = state;
   const [errors, setErrors] = useState<MeetupFormError[]>([]);
   const [groupMissing, setGroupMissing] = useState(false);
-  const [loadingGroup, setLoadingGroup] = useState(Boolean(groupParam));
+  const [routeMissing, setRouteMissing] = useState(false);
+  const [loadingGroup, setLoadingGroup] = useState(Boolean(groupParam || routeParam));
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
@@ -94,27 +100,42 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
   const [repeat, setRepeat] = useState<RepeatDraft>(() => defaultRepeat(''));
   const [repeatError, setRepeatError] = useState<SeriesFormError | null>(null);
   const seriesT = useTranslations('series');
+  const routeT = useTranslations('routes.meetup');
   const preselected = useRef<MeetupDraftGroup | null>(null);
+  const preselectedRoute = useRef<MeetupDraftRoute | null>(null);
   const error = useFieldErrors(errors);
 
   const myGroups = usePagedList<GroupSummary>('/api/private/groups', MINE, { pageSize: 50 });
   const groups = myGroups.items.filter((g) => g.membership?.status === 'active');
 
-  // ?group= preselects the group (sports, cap and visibility come with it).
+  /** The pristine draft with whatever the links preselected. */
+  const preselectedDraft = useCallback((base: MeetupDraft) => {
+    let next = preselected.current ? withGroup(base, preselected.current) : base;
+    if (preselectedRoute.current) next = withRoute(next, preselectedRoute.current, { adopt: true });
+    return next;
+  }, []);
+
+  // ?group= preselects the group (sports, cap and visibility come with it); ?route= the route
+  // (a personal meetup also takes its sport and starting town).
   useEffect(() => {
-    if (!groupParam) return;
+    if (!groupParam && !routeParam) return;
     let cancelled = false;
-    void loadMeetupGroup(groupParam).then((group) => {
+    void Promise.all([
+      groupParam ? loadMeetupGroup(groupParam) : Promise.resolve(undefined),
+      routeParam ? loadMeetupRoute(routeParam) : Promise.resolve(undefined),
+    ]).then(([group, route]) => {
       if (cancelled) return;
       setLoadingGroup(false);
-      if (!group) return setGroupMissing(true);
-      preselected.current = group;
-      reset(withGroup(initialRef.current(), group));
+      if (group === null) setGroupMissing(true);
+      if (route === null) setRouteMissing(true);
+      if (group) preselected.current = group;
+      if (route) preselectedRoute.current = route;
+      if (group || route) reset(preselectedDraft(initialRef.current()));
     });
     return () => {
       cancelled = true;
     };
-  }, [groupParam, reset]);
+  }, [groupParam, routeParam, reset, preselectedDraft]);
 
   // Navigate once the guard has seen the clean state.
   useEffect(() => {
@@ -253,6 +274,7 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
       <div className="mt-6 space-y-4">
         {state.restored && <Alert tone="info">{t('wizard.restored')}</Alert>}
         {groupMissing && <Alert>{t('wizard.groupMissing')}</Alert>}
+        {routeMissing && <Alert>{routeT('missing')}</Alert>}
         {stepName === 'basics' && (
           <>
             <MeetupBasicsStep {...props} groups={groups} groupsLoading={loadingGroup} onGroupChange={(id) => void changeGroup(id)} />
@@ -322,7 +344,7 @@ export function NewMeetupWizard({ now }: { now?: Date } = {}) {
         onConfirm={() => {
           state.discard();
           setErrors([]);
-          if (preselected.current) reset(withGroup(initial(), preselected.current));
+          if (preselected.current || preselectedRoute.current) reset(preselectedDraft(initial()));
         }}
       />
     </div>

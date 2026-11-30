@@ -29,7 +29,9 @@
       "pace": "6:30–7:15 /km",
       "going": "going",
       "seats": "6 spots left"
-    }
+    },
+    "ctaSignedIn": "Go to my meetups",
+    "ctaOnboarding": "Finish my profile"
   },
   "facts": {
     "sports": "sports and {disciplines} disciplines",
@@ -124,8 +126,31 @@
   },
   "cta": {
     "title": "Your next meetup starts here",
-    "text": "Rutamigo is on its way. Very soon you will be able to create your group and your first meetups.",
-    "button": "Tell me when it launches"
+    "text": "Find your group, sign up for the next meetup and hit the trail with people at your level.",
+    "button": "Create my account",
+    "buttonSignedIn": "Go to my meetups",
+    "buttonOnboarding": "Finish my profile"
+  },
+  "home": {
+    "meetups": {
+      "title": "Upcoming meetups",
+      "subtitle": "Meetups open to everyone. Pick one and join in.",
+      "seeAll": "See all meetups",
+      "seatsLeft": "{count, plural, one {# spot left} other {# spots left}}",
+      "full": "Full · waitlist",
+      "noLimit": "Spots available"
+    },
+    "groups": {
+      "title": "Popular groups",
+      "subtitle": "Running, trail and hiking groups that meet every week.",
+      "seeAll": "See all groups"
+    },
+    "sportLinks": {
+      "meetups": "Meetups",
+      "groups": "Groups",
+      "meetupsLabel": "{sport} meetups",
+      "groupsLabel": "{sport} groups"
+    }
   },
   "footer": {
     "tagline": "Group running, trail, hiking and cycling.",
@@ -333,37 +358,39 @@
     "home": {
       "greeting": "Hi, {name}",
       "subtitle": "Here's what's on near {town}.",
+      "subtitleNoTown": "Add your town to see what's on nearby.",
       "yourSports": "Your sports",
       "editProfile": "Edit profile",
-      "soon": "Coming soon",
-      "groupsTitle": "Groups",
-      "groupsText": "Very soon you will be able to find groups in your area and join them.",
-      "meetupsTitle": "Meetups",
-      "meetupsText": "Meetups arrive right after groups."
+      "noTown": {
+        "text": "Add your town to your profile and we'll show you meetups and groups near you.",
+        "cta": "Add my town"
+      },
+      "nearby": {
+        "title": "Meetups for you",
+        "seeAll": "See all",
+        "empty": "No meetups for your sports nearby yet. Why not organise the first one?",
+        "create": "Create a meetup",
+        "search": "Find meetups",
+        "fromGroups": "From your groups",
+        "nearTown": "Near {town}"
+      },
+      "groupsForYou": {
+        "title": "Groups for you",
+        "seeAll": "See all",
+        "empty": "We couldn't find new groups for your sports nearby.",
+        "search": "Find groups",
+        "suggest": "Suggest a group"
+      },
+      "notifications": {
+        "title": "Unread notifications",
+        "seeAll": "See all",
+        "empty": "You're all caught up: no unread notifications.",
+        "all": "See notifications"
+      }
     },
     "error": {
       "title": "We couldn't load your account",
       "text": "It may be the connection. Try again in a moment."
-    },
-    "soon": {
-      "heading": "Coming soon",
-      "backToExplore": "Back to Explore",
-      "meetups": {
-        "title": "Meetups",
-        "body": "Here you will see meetups for your sports near you, and the ones you join."
-      },
-      "groups": {
-        "title": "Groups",
-        "body": "Very soon you will be able to find groups in your area and join them."
-      },
-      "chat": {
-        "title": "Chat",
-        "body": "Talk to your group and to the people at each meetup. We are working on it."
-      },
-      "notifications": {
-        "title": "Notifications",
-        "body": "We will let you know about new meetups, changes and friend requests."
-      }
     }
   },
   "lists": {
@@ -672,6 +699,11 @@
       "empty": {
         "title": "No groups yet",
         "body": "Missing one? Suggest it and we'll review it."
+      },
+      "sort": {
+        "label": "Sort by",
+        "name": "Name",
+        "members": "Most members"
       }
     },
     "suggest": {
@@ -893,7 +925,8 @@
       "from": "From",
       "to": "Until",
       "chipFrom": "From {date}",
-      "chipTo": "Until {date}"
+      "chipTo": "Until {date}",
+      "myGroups": "My groups"
     },
     "empty": {
       "noResults": {
@@ -917,6 +950,11 @@
       "past": {
         "title": "No past meetups",
         "body": "Meetups you went to will show up here."
+      },
+      "myGroups": {
+        "title": "No meetups in your groups",
+        "body": "When your groups plan meetups they will show up here. Discover more groups for more plans.",
+        "action": "Explore groups"
       }
     },
     "errors": {
@@ -977,7 +1015,8 @@
         "finished": "This meetup has finished.",
         "inProgress": "This meetup is under way.",
         "closed": "Sign-ups are closed."
-      }
+      },
+      "chat": "Chat"
     },
     "dialogs": {
       "cancel": "Cancel"
@@ -1031,7 +1070,6 @@
       "meetingPoint": "Meeting point",
       "townCentre": "Centre of {town}",
       "openMap": "Open in the map",
-      "route": "Route",
       "places": "Places",
       "participants": "{count, plural, one {# person going} other {# people going}}",
       "participantsLabel": "People going",
@@ -1322,7 +1360,11 @@
       "meetup_updated": "{hasChanges, select, true {“{title}” has changed: {changes}} other {“{title}” has changed. Check the details.}}",
       "meetup_cancelled": "{reasonCode, select, series_changed {“{title}” is cancelled because its series changed} series_ended {“{title}” is cancelled because its series ended} reason {“{title}” is cancelled: {reason}} other {“{title}” is cancelled}}",
       "meetup_reactivated": "“{title}” is back on",
-      "meetup_comment": "{reply, select, true {{actor} replied to you in “{title}”} other {{actor} commented on “{title}”}}"
+      "meetup_comment": "{reply, select, true {{actor} replied to you in “{title}”} other {{actor} commented on “{title}”}}",
+      "meetup_reminder": "{window, select, 2h {“{title}” starts in under 2 hours, at {time}} other {Reminder: “{title}” is on {day} at {time}}}",
+      "message": "{count, plural, one {{actor} sent you a message} other {{actor} sent you # messages}}",
+      "group_message": "{count, plural, one {{actor} wrote in “{group}”} other {# new messages in “{group}”}}",
+      "meetup_message": "{count, plural, one {{actor} wrote in the chat of “{title}”} other {# new messages in the chat of “{title}”}}"
     },
     "preferences": {
       "title": "Notifications",
@@ -1333,7 +1375,7 @@
         "inApp": "In the app",
         "push": "Push"
       },
-      "pushNote": "Push notifications are coming soon: your choice is saved and will apply then.",
+      "pushNote": "Push only reaches the devices where you enable notifications (below). These switches choose which alerts reach you by push.",
       "emailNote": "Email alerts aren’t available yet.",
       "toggle": "{channel}: {type}",
       "categories": {
@@ -1356,7 +1398,11 @@
         "meetup_updated": "Changes to your meetups",
         "meetup_cancelled": "Cancelled meetups",
         "meetup_reactivated": "Meetups back on",
-        "meetup_comment": "Comments on your meetups"
+        "meetup_comment": "Comments on your meetups",
+        "meetup_reminder": "Reminders before your meetups",
+        "message": "Private messages",
+        "group_message": "Messages in your group chats",
+        "meetup_message": "Messages in your meetup chats"
       },
       "save": "Save changes",
       "saved": "Preferences saved",
@@ -1568,6 +1614,595 @@
       "emptyManager": "Create a meetup and turn on “Repeat every week”.",
       "next": "Next: {when}",
       "noNext": "No upcoming meetups"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "subtitle": "Your friends, your groups and the people at each meetup.",
+    "filters": {
+      "label": "Filter conversations",
+      "all": "All",
+      "dm": "Friends",
+      "group": "Groups",
+      "meetup": "Meetups"
+    },
+    "list": {
+      "label": "Conversations",
+      "unread": "{count} unread",
+      "muted": "Muted",
+      "unknown": "Account not available",
+      "empty": {
+        "title": "No conversations yet",
+        "body": "Message your friends or join a group to talk to its people.",
+        "findFriends": "Find people",
+        "exploreGroups": "Explore groups"
+      },
+      "emptyFiltered": {
+        "dm": "You haven't talked to any friend yet.",
+        "group": "Your group chats will show up here.",
+        "meetup": "Chats of the meetups you join will show up here."
+      }
+    },
+    "preview": {
+      "none": "No messages yet",
+      "you": "You: {text}",
+      "from": "{name}: {text}",
+      "photo": "Photo",
+      "hidden": "Hidden message",
+      "deleted": "Message deleted",
+      "member_joined": "{name} joined",
+      "member_left": "{name} left",
+      "meetup_cancelled": "Meetup cancelled",
+      "meetup_reactivated": "Meetup back on"
+    },
+    "system": {
+      "someone": "Someone",
+      "member_joined": "{name} joined the group",
+      "member_left": "{name} left the group",
+      "meetup_cancelled": "The meetup was cancelled",
+      "meetup_cancelledReason": "The meetup was cancelled: “{reason}”",
+      "meetup_reactivated": "The meetup is back on",
+      "hidden": "Notice about a blocked person"
+    },
+    "open": {
+      "opening": "Opening the chat…",
+      "title": "We couldn't open the chat",
+      "backToList": "See my chats",
+      "errors": {
+        "not_friends": "You can only message your friends. Send a friend request first.",
+        "user_not_available": "This person is not available.",
+        "no_profile": "Complete your profile to chat.",
+        "conversation_not_found": "We can't find this chat. You may not be a member.",
+        "network": "No connection. Check your network and try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
+    "thread": {
+      "backToList": "Back to chats",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "online": "Online",
+      "viewProfile": "View profile",
+      "viewGroup": "View group",
+      "viewMeetup": "View meetup",
+      "log": "Messages",
+      "loadOlder": "Load earlier messages",
+      "loadingOlder": "Loading earlier messages…",
+      "olderError": "We couldn't load the earlier messages.",
+      "start": "This is the start of the conversation",
+      "empty": "No messages yet. Break the ice!",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "jumpToLatest": "Go to new messages",
+      "quoteNotLoaded": "Scroll up to see the original message.",
+      "notFound": {
+        "title": "This chat is not available",
+        "body": "You may no longer be a member, or the conversation is gone."
+      },
+      "error": "We couldn't load the chat."
+    },
+    "mute": {
+      "menu": "Mute chat",
+      "title": "Mute notifications",
+      "options": {
+        "1h": "For 1 hour",
+        "8h": "For 8 hours",
+        "1d": "For 1 day",
+        "forever": "Until I turn them back on"
+      },
+      "unmute": "Turn notifications on",
+      "mutedUntil": "Muted until {time}",
+      "mutedForever": "Muted",
+      "saved": "Chat muted",
+      "unmuted": "Notifications on",
+      "error": "We couldn't change it. Try again."
+    },
+    "message": {
+      "you": "You",
+      "unknownSender": "Account not available",
+      "hidden": "Message from a blocked person",
+      "deleted": "Message deleted",
+      "edited": "edited",
+      "photo": "Photo",
+      "photoAlt": "Photo sent by {name}",
+      "openPhoto": "View the photo full screen",
+      "photos": "Chat photos",
+      "replyTo": "Reply to {name}. Go to the original message",
+      "replyGone": "Message not available",
+      "actions": "Message actions",
+      "reply": "Reply",
+      "edit": "Edit",
+      "delete": "Delete",
+      "close": "Close",
+      "sending": "Sending…",
+      "failed": "Not sent",
+      "retry": "Retry",
+      "discard": "Discard",
+      "sentBy": "{name}, {time}"
+    },
+    "reactions": {
+      "picker": "React",
+      "add": "React with {emoji}",
+      "summary": "{emoji}: {count, plural, one {# reaction} other {# reactions}}",
+      "error": "We couldn't save the reaction."
+    },
+    "edit": {
+      "editing": "Editing the message",
+      "cancel": "Cancel editing",
+      "save": "Save",
+      "windowClosed": "It can no longer be edited: only for {minutes} minutes after sending.",
+      "error": "We couldn't save the change."
+    },
+    "deleteDialog": {
+      "title": "Delete the message?",
+      "description": "It will be deleted for everyone. This cannot be undone.",
+      "moderatorDescription": "You are deleting someone else's message for the whole chat.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "error": "We couldn't delete the message."
+    },
+    "composer": {
+      "label": "Message",
+      "placeholder": "Write a message…",
+      "captionPlaceholder": "Add a caption…",
+      "hint": "Enter to send, Shift + Enter for a new line.",
+      "send": "Send",
+      "attach": "Add a photo",
+      "removePhoto": "Remove the photo",
+      "photoPreview": "Photo ready to send",
+      "counter": "{count} of {max} characters",
+      "replyingTo": "Replying to {name}",
+      "cancelReply": "Cancel reply"
+    },
+    "errors": {
+      "rateLimited": "You're going too fast. Wait {seconds} s and try again.",
+      "readOnly": "You can't write in this chat anymore.",
+      "tooLong": "The message is too long ({max} characters max).",
+      "replyGone": "The message you were replying to is no longer available.",
+      "network": "No connection. Check your network.",
+      "generic": "It couldn't be sent."
+    },
+    "readOnly": {
+      "not_friends": "You're no longer friends: you can read the history but not write.",
+      "user_not_available": "This account is no longer available: you can't write.",
+      "meetup_cancelled": "The meetup is cancelled: the chat is read-only.",
+      "read_only": "This chat is read-only."
+    },
+    "typing": {
+      "one": "{name} is typing…",
+      "two": "{first} and {second} are typing…",
+      "many": "Several people are typing…",
+      "someone": "Someone is typing…"
+    }
+  },
+  "rankings": {
+    "title": "Rankings",
+    "subtitle": "Who gets out the most this month. Going together counts the most.",
+    "categories": {
+      "label": "Ranking type",
+      "general": "Interaction",
+      "organizers": "Organisers"
+    },
+    "sportFilter": "Sport",
+    "allSports": "All",
+    "period": {
+      "label": "Month",
+      "current": "This month",
+      "closed": "{month} · closed"
+    },
+    "status": {
+      "updated": "Updated {when}",
+      "final": "Month closed: final positions",
+      "pending": "Not calculated yet"
+    },
+    "podium": "Podium",
+    "list": "Standings",
+    "rowLabel": "Position {rank}: {name}, {points}",
+    "rowLabelMe": "Position {rank}: you, {points}",
+    "points": "{count, plural, one {# point} other {# points}}",
+    "you": "You",
+    "empty": {
+      "title": "Nobody in this ranking yet",
+      "body": "When people go to meetups this month they will show up here. Fancy joining one?",
+      "bodyFinal": "Nobody made it into this ranking that month.",
+      "cta": "Find meetups"
+    },
+    "errorTitle": "We couldn't load the ranking",
+    "me": {
+      "title": "Your month",
+      "rank": "#{rank}",
+      "notRanked": "Not ranked yet",
+      "notRankedFinal": "Not ranked that month",
+      "toNext": "{count, plural, one {# point} other {# points}} to move up a place",
+      "leader": "You're in the lead!",
+      "onPodium": "You're on the podium",
+      "podiumGap": "{count, plural, one {# point} other {# points}} to the podium",
+      "hint": {
+        "general": "To get a position, go to at least one meetup this month and open the app on at least one day.",
+        "organizers": "To get a position, organise a meetup that takes place with at least one other person and open the app on at least one day.",
+        "noPoints": "You meet the requirements: score points this month to show up.",
+        "generalCount": "To get a position, go to at least {meetups, plural, =1 {one meetup} other {# meetups}} this month{days, plural, =0 {.} =1 { and open the app on at least one day.} other { and open the app on at least # days.}}",
+        "organizersCount": "To get a position, organise at least {meetups, plural, =1 {one meetup that takes place} other {# meetups that take place}} with at least one other person{days, plural, =0 {.} =1 { and open the app on at least one day.} other { and open the app on at least # days.}}"
+      },
+      "excluded": "Your account does not take part in the rankings, so it does not appear in the standings or earn medals.",
+      "breakdown": {
+        "show": "See how you score",
+        "hide": "Hide breakdown",
+        "title": "How you score this month",
+        "signal": "What",
+        "count": "Count",
+        "points": "Points",
+        "onlyAll": "Only in All",
+        "onlyAllNote": "Friendships, groups and active days only count in the all-sports ranking.",
+        "capNote": "Each item counts up to a monthly maximum; penalties subtract.",
+        "total": "Total"
+      }
+    },
+    "signals": {
+      "meetupAttended": "Meetups with confirmed attendance",
+      "meetupJoined": "Meetups you had a place in",
+      "meetupSignup": "Places in other people's meetups",
+      "noShow": "No-shows",
+      "comment": "Comments on meetups",
+      "photo": "Meetup photos",
+      "friendship": "New friendships",
+      "groupJoined": "Groups you joined",
+      "activeDay": "Active days in the app",
+      "meetupHeld": "Organised meetups held",
+      "participant": "Participants in your meetups",
+      "seriesOccurrence": "Recurring meetups held",
+      "lateCancellation": "Last-minute cancellations"
+    },
+    "teaser": {
+      "title": "Rankings",
+      "ranked": "You're #{rank} this month",
+      "rankedBody": "You have {points}. Keep getting out to climb.",
+      "unranked": "See who gets out the most this month and climb onto the podium.",
+      "cta": "See rankings"
+    },
+    "badges": {
+      "title": "Medals",
+      "places": {
+        "gold": "Gold",
+        "silver": "Silver",
+        "bronze": "Bronze"
+      },
+      "label": "{place}: {category} · {sport} · {month}",
+      "labelAll": "{place}: {category} · {month}"
+    },
+    "link": "Rankings",
+    "linkHint": "Your position this month and your medals"
+  },
+  "routes": {
+    "title": "Routes",
+    "subtitle": "Routes to run, hit the trails or hike. Pick one and meet up to do it together.",
+    "create": "New route",
+    "tabsLabel": "Route sections",
+    "tabs": {
+      "explore": "Explore",
+      "mine": "My routes"
+    },
+    "resultsLabel": "Routes found",
+    "empty": {
+      "noResults": {
+        "title": "No routes match those filters",
+        "body": "Try another town, a bigger radius or another distance."
+      },
+      "mine": {
+        "title": "You haven't uploaded any routes yet",
+        "body": "Upload a GPX or describe a route by hand and use it in your meetups."
+      },
+      "explore": {
+        "title": "No routes yet",
+        "body": "Be the first: upload a route for your area."
+      }
+    },
+    "filters": {
+      "button": "Filters",
+      "title": "Search routes",
+      "name": "Name",
+      "namePlaceholder": "Reservoir loop…",
+      "sport": "Sport",
+      "any": "Any",
+      "municipality": "Starting town",
+      "radius": "Around",
+      "radiusHint": "Choose a town first.",
+      "radiusTown": "That town only",
+      "radiusKm": "Within {km} km",
+      "distanceMin": "From (km)",
+      "distanceMax": "To (km)",
+      "remove": "Remove filter: {label}",
+      "chipNear": "{town} · {km} km",
+      "chipMin": "From {km} km",
+      "chipMax": "Up to {km} km"
+    },
+    "card": {
+      "distance": "{km} km",
+      "gain": "+{m} m",
+      "loss": "−{m} m",
+      "away": "{km} km away",
+      "circular": "Loop",
+      "unpublished": "Unpublished"
+    },
+    "routeType": {
+      "circular": "Loop",
+      "point_to_point": "Point to point",
+      "out_and_back": "Out and back"
+    },
+    "terrain": {
+      "asphalt": "Asphalt",
+      "dirt_track": "Dirt track",
+      "trail": "Trail",
+      "technical": "Technical",
+      "rock": "Rock",
+      "snow": "Snow",
+      "sand": "Sand",
+      "mixed": "Mixed"
+    },
+    "stats": {
+      "distance": "Distance",
+      "gain": "Elevation gain",
+      "loss": "Elevation loss",
+      "maxAltitude": "Max. altitude",
+      "minAltitude": "Min. altitude",
+      "difficulty": "Difficulty",
+      "points": "Track points",
+      "terrain": "Type and terrain",
+      "km": "{value} km",
+      "m": "{value} m"
+    },
+    "estimates": {
+      "title": "Estimated time",
+      "none": "No estimate",
+      "manual": "Set by the uploader",
+      "auto": "Calculated"
+    },
+    "map": {
+      "label": "Route map: {title}",
+      "start": "Start",
+      "finish": "Finish"
+    },
+    "detail": {
+      "title": "Route",
+      "loadError": "We couldn't load the route.",
+      "sports": "Sports",
+      "unpublished": "This route is not published: only you and its groups' managers can see it.",
+      "edit": "Edit",
+      "description": "Description",
+      "track": "Track",
+      "download": "Download GPX",
+      "noGpx": "Route without a track: distance and elevation were entered by hand.",
+      "link": "More info",
+      "creator": "Created by",
+      "you": "You",
+      "creatorHidden": "Profile not available",
+      "meetups": "{count, plural, =0 {Not used in any meetup yet} one {Used in # meetup} other {Used in # meetups}}",
+      "groups": "Groups with this route",
+      "noGroups": "No group has it yet.",
+      "delete": "Delete route",
+      "createMeetup": "Create a meetup with this route"
+    },
+    "delete": {
+      "title": "Delete this route?",
+      "description": "The route, its track and its photos will be deleted. This can't be undone.",
+      "descriptionInUse": "This route is used in {count, plural, one {# meetup} other {# meetups}}: it will disappear, but those meetups stay.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "soft": "Route removed. Meetups that used it are kept.",
+      "hard": "Route deleted."
+    },
+    "photos": {
+      "title": "Photos",
+      "titleCount": "Photos ({count})",
+      "label": "Route photos",
+      "empty": "No photos of this route yet.",
+      "uploaded": "{count, plural, one {Photo uploaded} other {# photos uploaded}}",
+      "deleted": "Photo deleted",
+      "delete": "Delete photo",
+      "deleteTitle": "Delete this photo?",
+      "deleteDescription": "It will no longer show on the route.",
+      "cancel": "Cancel",
+      "loadError": "We couldn't load the photos."
+    },
+    "form": {
+      "newTitle": "New route",
+      "editTitle": "Edit route",
+      "trackTitle": "Track",
+      "sourceLabel": "How you create the route",
+      "sourceGpx": "Upload GPX",
+      "sourceManual": "Manual route",
+      "sourceManualHint": "No file: enter the distance, elevation and starting town yourself.",
+      "gpx": "GPX file",
+      "gpxCurrent": "Current GPX: {name}",
+      "gpxReplace": "Change GPX",
+      "gpxPick": "Choose GPX",
+      "gpxSelected": "{name}",
+      "gpxRemove": "Remove the file",
+      "gpxReplaceHint": "Uploading another GPX recalculates distance, elevation and map.",
+      "gpxHint": "A .gpx file up to {mb} MB. We calculate distance, elevation and the map.",
+      "gpxUnnamed": "track.gpx",
+      "statsTitle": "Distance and elevation",
+      "statsFromGpx": "They come from the GPX: they can't be typed.",
+      "distance": "Distance (km)",
+      "gain": "Elevation gain (m)",
+      "loss": "Elevation loss (m)",
+      "maxAltitude": "Max. altitude (m)",
+      "basicsTitle": "Route details",
+      "title": "Name",
+      "titlePlaceholder": "Reservoir loop",
+      "sports": "Sports",
+      "sportsHint": "Choose 1 to {max}.",
+      "municipality": "Starting town",
+      "municipalityGpxHint": "If you don't choose one, we use the closest to the GPX start.",
+      "difficulty": "Difficulty",
+      "notSet": "Not set",
+      "routeType": "Route type",
+      "routeTypeGpxHint": "If not set, we work it out from the GPX (loop or point to point).",
+      "terrain": "Terrain",
+      "description": "Description",
+      "url": "Link (Wikiloc, Strava…)",
+      "estimatesTitle": "Estimated time per sport",
+      "estimatesHint": "Leave it empty and we calculate it from distance and elevation. If you type a time, it stays fixed.",
+      "minutes": "{sport} (minutes)",
+      "estimateManual": "Time set by you. Clear it to go back to the calculation.",
+      "estimatePending": "Calculated once the GPX is uploaded.",
+      "estimateNone": "Enter the distance to calculate it.",
+      "estimateAuto": "Calculated: {time}",
+      "uploading": "Uploading and reading the GPX…",
+      "create": "Create route",
+      "save": "Save changes",
+      "created": "Route created!",
+      "saved": "Changes saved",
+      "noChanges": "There are no changes to save.",
+      "fixErrors": "Check the highlighted fields.",
+      "notEditable": "You can't edit this route.",
+      "back": "Back to the route"
+    },
+    "fieldErrors": {
+      "required": "This field is required.",
+      "invalid": "Check this value.",
+      "too_short": "Too short (at least {min} characters).",
+      "too_long": "Too long.",
+      "too_many": "Above the allowed maximum.",
+      "duplicate": "It is repeated.",
+      "not_applicable": "With a GPX this comes from the file.",
+      "not_found": "It doesn't exist or isn't available.",
+      "municipalityNearby": "There is no town within {km} km of the GPX start: choose one."
+    },
+    "gpxErrors": {
+      "required": "Choose a GPX file (or switch to a manual route).",
+      "too_many": "Upload a single GPX file.",
+      "too_large": "The file is larger than {mb} MB.",
+      "invalid_file": "This file is not a valid GPX.",
+      "gpx_no_points": "The GPX has no track: it needs at least two points.",
+      "gpx_too_many_points": "The GPX has more than {points} points. Simplify it and upload it again.",
+      "extension": "Only .gpx files are allowed.",
+      "empty": "The file is empty.",
+      "not_xml": "This file doesn't look like a GPX."
+    },
+    "errors": {
+      "notFound": "This route is no longer available.",
+      "noProfile": "Complete your profile before uploading routes.",
+      "notEditor": "You can't edit this route.",
+      "notOwner": "Only whoever uploaded it can delete it.",
+      "notManager": "Only the group's managers can do that.",
+      "imageLimit": "This route already has {max} photos.",
+      "groupRoutesLimit": "The group already has {max} routes.",
+      "network": "No connection. Try again.",
+      "generic": "Something went wrong. Try again."
+    },
+    "notFound": {
+      "title": "Route not available",
+      "body": "It may have been deleted or is no longer published.",
+      "action": "See routes"
+    },
+    "picker": {
+      "close": "Close",
+      "search": "Search route",
+      "searchPlaceholder": "Route name",
+      "sportOnly": "Only {sport} routes.",
+      "groupRoutes": "Group routes",
+      "allRoutes": "Other routes",
+      "loading": "Searching routes…",
+      "empty": "No routes with that name.",
+      "loadMore": "More routes",
+      "chosen": "{title} (already chosen)",
+      "choose": "Choose {title}"
+    },
+    "meetup": {
+      "title": "Route",
+      "remove": "Remove the route",
+      "prefill": "If you leave distance, elevation or duration empty, they are filled in from the route.",
+      "change": "Change route",
+      "choose": "Choose route",
+      "hint": "Use a saved route: its distance, elevation and time are reused for the meetup.",
+      "missing": "The route in the link isn't available; you can choose another one in step 3.",
+      "sectionTitle": "Route"
+    },
+    "group": {
+      "title": "Group routes",
+      "titleCount": "Group routes ({count})",
+      "seeAll": "See all",
+      "empty": "This group has no routes yet.",
+      "emptyManager": "Add the routes you usually do to have them at hand when creating meetups.",
+      "removeNamed": "Remove {title} from the group",
+      "add": "Add route",
+      "count": "{count} of {max}",
+      "removeTitle": "Remove the route from the group?",
+      "removeDescription": "“{title}” still exists; it just stops showing in the group.",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "added": "Route added to the group",
+      "removed": "Route removed from the group",
+      "pageTitle": "Group routes"
+    },
+    "explore": {
+      "title": "Routes near you",
+      "titleAll": "Routes",
+      "seeAll": "See routes",
+      "empty": "No routes around you yet. Upload the first one!",
+      "create": "Upload route",
+      "search": "Search routes"
+    },
+    "public": {
+      "title": "Routes",
+      "subtitle": "Routes for running, trail running and hiking, with their track, elevation and estimated time.",
+      "emptyBody": "No published routes yet. Sign in and upload the first one.",
+      "metaTitle": "Running, trail and hiking routes | Rutamigo",
+      "metaDescription": "Find routes with GPX track, distance, elevation and estimated time, and meet up to do them together.",
+      "detailMetaTitle": "Route | Rutamigo",
+      "allRoutes": "All routes",
+      "by": "Uploaded by {name}",
+      "ctaTitle": "Hit the route with people",
+      "ctaText": "Join Rutamigo to save routes, upload yours and meet up to do them together.",
+      "ctaOpen": "Open in Rutamigo",
+      "ctaJoin": "Sign in to Rutamigo",
+      "ctaRegister": "Create account"
+    }
+  },
+  "push": {
+    "card": {
+      "title": "Notifications on this device",
+      "body": "We let you know right away when someone joins your meetup, writes to you or something changes, even when Rutamigo is closed.",
+      "enable": "Enable notifications on this device",
+      "disable": "Turn off on this device",
+      "enabled": "Push notifications are on for this device.",
+      "enabledToast": "Notifications enabled",
+      "disabledToast": "Notifications turned off on this device",
+      "unsupported": "This browser cannot receive push notifications. Try another browser or install the app.",
+      "needsInstall": "On iPhone and iPad notifications only work with Rutamigo installed: tap Share, then “Add to Home Screen”, and open it from there.",
+      "deniedTitle": "Notifications are blocked",
+      "denied": "You blocked notifications from Rutamigo in this browser. To turn them on, open the site settings (the icon next to the address), allow notifications and reload the page."
+    },
+    "prompt": {
+      "title": "Want us to let you know?",
+      "meetupJoin": "Turn on notifications and we will tell you if the meetup changes, is cancelled and before it starts.",
+      "firstMessage": "Turn on notifications and we will tell you when they reply, even if you close Rutamigo.",
+      "later": "Not now",
+      "close": "Close"
+    },
+    "errors": {
+      "subscribe": "We could not enable notifications. Please try again.",
+      "unsubscribe": "We could not turn notifications off. Please try again."
     }
   }
 }

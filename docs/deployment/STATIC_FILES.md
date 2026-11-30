@@ -48,8 +48,10 @@ El backend corre con UID 1001 y escribe en esas carpetas. El nginx las monta en 
 
 Implementadas: validación con sharp, conversión a WebP en los tamaños de cada carpeta y path
 base en la base de datos. Endpoints, tamaños, límites y helpers de URL en
-[FEATURE_IMAGES.md](../features/FEATURE_IMAGES.md). Los GPX (`local-files.ts`, `saveRouteGpx`)
-quedan listos para el endpoint de rutas.
+[FEATURE_IMAGES.md](../features/FEATURE_IMAGES.md). Los GPX los suben `POST` / `PATCH
+/api/private/routes` (`saveRouteGpx`: `routes/<routeId>/<uuid>.gpx`, nunca se sobrescribe; el
+sustituido se borra tras el COMMIT) y la vista previa del mapa va a `images/routes/…` como una
+foto más. Ver [FEATURE_ROUTES.md](../features/FEATURE_ROUTES.md).
 
 `apps/web/public/uploads` no debe existir: en PRE/PRO Traefik nunca lo serviría. Un test del
 backend lo comprueba, junto con que `public/images` y `public/files` del backend estén en

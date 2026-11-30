@@ -6,6 +6,7 @@ import {
   type GroupInvitationStatus,
   type GroupType,
 } from '@rutamigo/config';
+import { syncGroupChatMembers } from './chat-membership';
 import { query, withTransaction } from './db';
 import { blockedEitherWaySql, isBlockedEitherWay } from './blocks';
 import { activeRole, getGroupAccess, refreshMemberCount } from './groups';
@@ -242,6 +243,7 @@ export async function respondToInvitation(
         [inv.group_id, viewer]
       );
       await refreshMemberCount(client, inv.group_id);
+      await syncGroupChatMembers(client, inv.group_id, [viewer]);
     }
     const updated = await client.query<{ responded_at: Date }>(
       `UPDATE group_invitations SET status = $2, responded_at = NOW() WHERE id = $1 RETURNING responded_at`,

@@ -1,8 +1,8 @@
 # Notificaciones (bloque 7)
 
-Bandeja in-app de cada persona, preferencias por tipo y canal, y el contrato `pg_notify` para el
-futuro servicio de tiempo real. El envío push (bloque 7b) y el tiempo real todavía no existen:
-el backend deja el punto de enganche preparado.
+Bandeja in-app de cada persona, preferencias por tipo y canal, y el contrato `pg_notify` del
+servicio de tiempo real. El **push** (bloque 7b, hecho) se encola en la misma sentencia de
+`notify()` y lo envía el worker: ver [FEATURE_PUSH.md](FEATURE_PUSH.md).
 
 Corrige los defectos de Bicicita: el contador sale de un endpoint propio (no de los 20 primeros),
 la lista tiene tope (50), cada evento tiene su tipo (nada de `system`), no se guarda texto
@@ -50,8 +50,21 @@ Todos llevan `related_*` y `action_url`; `data` según la tabla. Las de citas ll
 | `meetup_cancelled` | meetups | apuntados y en cola | cancelación | `meetup` / id | `/private/meetups/{id}` | `reason`; series: `reasonCode` (`series_changed \| series_ended`), `seriesId` |
 | `meetup_reactivated` | meetups | apuntados y en cola | reactivación | `meetup` / id | `/private/meetups/{id}` | — |
 | `meetup_comment` | meetups | organizador y autor respondido | comentario nuevo | `meetup` / id | `/private/meetups/{id}#comments` | `commentId, reply` |
+| `meetup_reminder` | meetups | apuntados con plaza (no la cola) | worker, 24 h y 2 h antes ([FEATURE_WORKER.md](FEATURE_WORKER.md)); sin actor | `meetup` / id | `/private/meetups/{id}` | `window` (`24h \| 2h`), `timezone` |
+| `message` | messages | el otro participante (no silenciado) | mensaje en un DM ([FEATURE_CHAT.md](FEATURE_CHAT.md)) | `conversation` / id | `/private/chat/{conversationId}` | `conversationId`; `count` si se agrupó |
+| `group_message` | messages | miembros activos del chat del grupo (no silenciados) | mensaje en el chat de un grupo | `conversation` / id | ídem | `conversationId, groupId, groupSlug, groupName`; `count` |
+| `meetup_message` | messages | miembros del chat de la cita: organizador, apuntados, cola y gestores del grupo (no silenciados) | mensaje en el chat de una cita | `conversation` / id | ídem | `conversationId, meetupId, meetupSlug, title, startsAt`; `count` |
 
-`messages` es la cuarta categoría, vacía hasta que llegue el chat. Borrados que limpian
+Los cuatro últimos se añadieron en el bloque 6 (migración `1801000000000`) para que el chat no
+necesite otra migración. **Cómo los usa el chat** (bloque 9, hecho): **una** llamada a `notify()`
+por mensaje con todos los destinatarios (miembros activos salvo quien escribe, los silenciados y
+quien ya leyó hasta ese mensaje), con
+`relatedType: 'conversation'` y `relatedId` = el uuid de la conversación (DM, grupo o cita), y
+nunca borrar estas notificaciones por mensaje (una agrupada representa varios). Los tres tipos de
+mensaje son agrupables, así que los no leídos de la misma conversación se juntan en una fila
+(`data.count` = mensajes; la web pinta "Ana te ha enviado 3 mensajes" / "4 mensajes nuevos en
+«Grupo»") con el último remitente como actor. Leer la conversación hasta el último mensaje
+(`POST /conversations/:id/read`) marca leídas sus notificaciones. Borrados que limpian
 notificaciones: cancelar una solicitud de amistad, bloquear (`friend_*` entre los dos), cancelar o
 rechazar una solicitud de grupo, cancelar una invitación y borrar un comentario.
 
@@ -77,8 +90,12 @@ notify({ userId | userIds, type, actorId?, relatedType?, relatedId?, actionUrl?,
 - **Una sola sentencia** (CTE): de los destinatarios únicos quita al actor, a las cuentas
   inactivas, a quien tenga `inApp` desactivado para el tipo (preferencia guardada o, si no hay,
   `NOTIFICATION_DEFAULTS`) y a quien tenga un bloqueo con el actor en cualquier sentido
-  (`blockedEitherWaySql`); agrupa si procede e inserta el resto de golpe.
-- **Agrupación** (`COLLAPSIBLE_NOTIFICATION_TYPES` = `meetup_participant_joined`): si el
+  (`blockedEitherWaySql`); agrupa si procede e inserta el resto de golpe. En la misma sentencia
+  encola en `push_outbox` las filas guardadas cuyo destinatario tiene `push` activo para el tipo y
+  algún dispositivo (salvo una agrupación en una fila tocada hace menos de 2 min); cada
+  `DeliveredNotification` lleva `pushQueued` ([FEATURE_PUSH.md](FEATURE_PUSH.md)).
+- **Agrupación** (`COLLAPSIBLE_NOTIFICATION_TYPES` = `meetup_participant_joined`, `message`,
+  `group_message`, `meetup_message`): si el
   destinatario tiene una no leída del mismo tipo y la misma entidad de menos de
   `NOTIFICATION_COLLAPSE_WINDOW_HOURS` (6 h), se actualiza en lugar de insertar: `created_at =
   NOW()` (sube arriba), último actor, `data` nueva y `data.count` + 1 (la primera vale 1 sin
@@ -86,8 +103,8 @@ notify({ userId | userIds, type, actorId?, relatedType?, relatedId?, actionUrl?,
   otra. No hay columna `group_key`: la clave es `(user_id, type, related_type, related_id)`. No se
   agrupan tipos cuyas filas se borran por actor o por comentario (`group_join_request`,
   `meetup_comment`), porque borrar una agrupada se llevaría los demás eventos.
-- Después: un `pg_notify` por fila (ver abajo) y `dispatchPush(delivered)`, el **enganche del
-  bloque 7b** (hoy no hace nada).
+- Después: un `pg_notify` por fila (ver abajo). El push nunca se envía dentro de la petición:
+  lo manda la tarea `push-send` del worker. El antiguo enganche `dispatchPush` se quitó.
 
 ## Contrato `pg_notify` (para el servicio de tiempo real)
 
@@ -102,15 +119,17 @@ notify({ userId | userIds, type, actorId?, relatedType?, relatedId?, actionUrl?,
   ```
 - El servicio hace `LISTEN ra_events`, filtra por `kind`, envía al socket del `userId` y la web
   vuelve a pedir `unread-count` (y la lista si está abierta). Un `id` repetido = agrupada:
-  sustituir la fila. Otros `kind` (chat) usarán el mismo canal.
+  sustituir la fila. El chat usa el mismo canal con `kind: 'message'` y `kind: 'membership'`
+  ([FEATURE_CHAT.md](FEATURE_CHAT.md)).
 - Sin listener las notificaciones se pierden sin efecto: la bandeja en BD es la fuente de verdad.
 
 ## Preferencias
 
 `profiles.notification_preferences jsonb` = `{ [type]: { inApp, push, email } }`, parcial: lo que
 falte toma `NOTIFICATION_DEFAULTS` (in-app siempre activo; push activo salvo
-`meetup_participant_joined`; email desactivado, todavía no se envía). Hoy solo `inApp` tiene efecto
-(lo lee `notify()` en SQL); `push` lo leerá el bloque 7b y `email` uno posterior.
+`meetup_participant_joined`; email desactivado, todavía no se envía). `inApp` y `push` tienen efecto
+(los lee `notify()` en SQL; el worker vuelve a mirar `push` al enviar); `email`, un bloque posterior.
+El push solo llega a los dispositivos donde la persona lo activó (`push_subscriptions`).
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
@@ -143,14 +162,11 @@ paginada puede repetirse en otra página (la web deduplica por `id`).
 
 `pruneOldNotifications(now, db?, batchSize = 5000)` borra las leídas de más de 90 días y las no
 leídas de más de 180 (`NOTIFICATION_RETENTION`, por `created_at`), en lotes, y devuelve cuántas.
-La llamará el worker (todavía no existe).
+La ejecuta a diario el worker (tarea `notifications-prune`, 03:30 Europe/Madrid).
 
 ## Pendiente
 
-- **7b push**: rellenar `dispatchPush` (leer `push` de las preferencias y `push_subscriptions`,
-  encolar para el worker), endpoints de suscripción.
 - **Tiempo real**: servicio aparte que escuche `ra_events` (contrato arriba).
-- **Worker**: ejecutar `pruneOldNotifications` a diario.
 - Email: canal guardado pero sin envío.
 
 ## Código
@@ -180,11 +196,15 @@ La llamará el worker (todavía no existe).
   externas). Botones de 44px: leída/no leída y borrar. "Marcar todo leído" = `POST /read-all` con
   `before` = `createdAt` más nuevo cargado. Todo es optimista y se deshace con un toast si falla.
 - **Textos** `notifications.types.<type>` (es/en/fr) con ICU: `meetup_participant_joined` pluraliza
-  `others = count - 1` ("Ana y 2 personas más…"), `meetup_cancelled` distingue `reasonCode`
+  `others = count - 1` ("Ana y 2 personas más…"), los de mensajes pluralizan `count` (total de
+  mensajes), `meetup_reminder` distingue `window` con el día y la hora en la zona de la cita
+  (`reminderWhen`), `meetup_cancelled` distingue `reasonCode`
   (`series_changed` / `series_ended`), motivo o ninguno; `meetup_updated` lista `changes[]`.
 - **Ajustes** en `/private/profile/notifications` (enlazado desde el perfil): una tarjeta por
-  categoría con tipos (`messages` oculta), interruptores **En la app** y **Push** por tipo. **Email
-  oculto** hasta que exista el envío (solo una nota); push se guarda pero aún no tiene efecto (nota).
+  categoría con tipos (`messages` visible desde el bloque 6), interruptores **En la app** y **Push** por tipo. **Email
+  oculto** hasta que exista el envío (solo una nota). Encima, `PushPermissionCard` ("Activar
+  notificaciones en este dispositivo") y una nota: el push llega a los dispositivos donde se active
+  ([FEATURE_PUSH.md](FEATURE_PUSH.md)).
   Guardar explícito en el subfooter con el guard de cambios sin guardar; envía solo lo cambiado
   (`preferencesPatch`) y marca la fila de un 400 `{ field }`.
 - Tests: `apps/web/src/__tests__/notifications.test.tsx`.

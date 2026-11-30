@@ -10,6 +10,7 @@ import { StepCard } from './shared';
 /** Step 4: everything at a glance, each block with "Edit" back to its step. */
 export function MeetupSummaryStep({ draft, onEditStep }: { draft: MeetupDraft; onEditStep: (step: number) => void }) {
   const t = useTranslations('meetups.form');
+  const routeT = useTranslations('routes.meetup');
   const sportsT = useTranslations('sports');
   const levelsT = useTranslations('levels');
   const locale = useLocale();
@@ -38,6 +39,7 @@ export function MeetupSummaryStep({ draft, onEditStep }: { draft: MeetupDraft; o
     { step: 0, label: t('municipality'), value: draft.municipality ? `${draft.municipality.name} · ${draft.municipality.provinceName}` : '—' },
     { step: 1, label: t('title'), value: draft.title.trim() || '—' },
     { step: 1, label: t('meetingPoint'), value: draft.meetingPointName.trim() || t('townCentre') },
+    ...(draft.route ? [{ step: 2, label: routeT('title'), value: draft.route.title }] : []),
     {
       step: 2,
       label: t('plan'),

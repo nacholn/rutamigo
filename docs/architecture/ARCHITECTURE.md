@@ -4,6 +4,7 @@
 navegador ─► web (Next 15, :3000) ──rewrite /api/*──►┐
 admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (Next API, :3001) ─► PostgreSQL
                                                       └──────────────────────────── Supabase Auth
+navegador ─► realtime (Socket.IO, :3003, /socket.io) ◄── LISTEN ra_events ── PostgreSQL ◄── NOTIFY (backend)
 ```
 
 ## Backend (`apps/backend`)
@@ -42,6 +43,16 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
   - `meetup-series.ts`, `meetup-series-api.ts`: citas fijas (series semanales dentro de un
     grupo, generación idempotente `generateSeriesOccurrences` para el worker, edición "esta y
     las siguientes"). Ver [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md).
+  - `chat.ts`, `chat-messages.ts`, `chat-membership.ts`, `chat-events.ts`, `chat-api.ts`: chat
+    (conversaciones DM / grupo / cita en un solo modelo, permisos, lista en una consulta, keyset
+    por id, marca de lectura, reacciones, sincronización de miembros en las transacciones de grupos
+    y citas, `pg_notify` de mensajes). Ver [FEATURE_CHAT.md](../features/FEATURE_CHAT.md).
+  - `gpx.ts`, `route-map.ts`, `routes.ts`, `route-write.ts`, `route-images.ts`, `admin-routes.ts`,
+    `route-api.ts`: rutas (parser GPX acotado, estadísticas, mapa estático sin teselas, permisos,
+    borrado lógico, rutas de grupo). Ver [FEATURE_ROUTES.md](../features/FEATURE_ROUTES.md).
+- **Worker** en `src/worker/` (segunda entrada del backend, contenedor `rutamigo-worker`): tareas
+  periódicas con candado por tarea, `job_runs` y latido. Ver
+  [FEATURE_WORKER.md](../features/FEATURE_WORKER.md).
 - **CORS** en `src/middleware.ts` + `src/lib/cors.ts`: orígenes de la lista y subdominios
   https de `DOMAIN`.
 
@@ -71,8 +82,11 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
 | `POST /api/private/meetups/:id/{cancel,reactivate,start,finish}` · `PATCH …/attendance` | private | Ciclo de vida y asistencia (organizador y admins del grupo) |
 | `GET·POST /api/private/meetups/:id/comments` · `DELETE …/comments/:commentId` | private | Comentarios paginados y respuestas |
 | `GET·POST /api/private/meetup-series` · `GET·PATCH /api/private/meetup-series/:id` · `POST …/{pause,resume,end}` | private | Citas fijas: alta (owner/admin del grupo), lista del grupo, detalle con próximas ocurrencias, edición `scope: future`, pausar/reanudar/terminar (ver [FEATURE_MEETUP_SERIES.md](../features/FEATURE_MEETUP_SERIES.md)) |
+| `GET /api/private/conversations?kind=&cursor=` · `GET·PATCH …/:id` · `POST /api/private/conversations/dm` · `GET·POST …/:id/messages?before=&after=` · `PATCH·DELETE …/:id/messages/:messageId` · `PUT·DELETE …/:messageId/reactions` · `POST …/:id/images` · `POST …/:id/read` · `GET /api/private/chat/unread-count` | private | Chat: DM entre amigos, grupo y cita (ver [FEATURE_CHAT.md](../features/FEATURE_CHAT.md)) |
 | `GET /api/private/notifications?cursor=&limit=&unreadOnly=` · `GET …/unread-count` · `PATCH·DELETE …/:id` · `POST …/read-all` | private | Bandeja de notificaciones (ver [FEATURE_NOTIFICATIONS.md](../features/FEATURE_NOTIFICATIONS.md)) |
 | `GET·PATCH /api/private/notification-preferences` | private | Preferencias por tipo y canal (`inApp`, `push`, `email`) |
+| `GET·POST /api/private/routes` · `GET·PATCH·DELETE /api/private/routes/:idOrSlug` · `GET·POST …/:id/images` · `DELETE …/images/:imageId` · `GET /api/private/groups/:id/routes` · `POST·DELETE …/routes/:routeId` | private | Rutas: subida GPX o manual, buscador, detalle con polilínea, fotos, rutas de grupo (ver [FEATURE_ROUTES.md](../features/FEATURE_ROUTES.md)) |
+| `GET /api/public/routes` · `GET /api/public/routes/:slug` | public | Rutas publicadas |
 | `POST /api/webadmin/auth/login` · `POST /api/webadmin/auth/refresh` | webadmin | Sesión del panel |
 | `GET /api/webadmin/sports` | webadmin | Catálogo completo, también lo inactivo |
 | `GET /api/webadmin/municipalities` | webadmin | Mismo buscador que el público |
@@ -81,6 +95,7 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
 | `GET /api/webadmin/group-suggestions` · `GET·PATCH /api/webadmin/group-suggestions/:id` | webadmin | Revisar sugerencias (aprobar crea el grupo con su owner en una transacción) |
 | `GET·POST /api/webadmin/groups` · `GET·PATCH·DELETE /api/webadmin/groups/:id` | webadmin | Grupos: alta con owner, edición, borrado lógico |
 | `GET·PATCH /api/webadmin/groups/:id/members` | webadmin | Miembros y cambio de rol / owner |
+| `GET /api/webadmin/routes` · `GET·PATCH·DELETE /api/webadmin/routes/:id` | webadmin | Rutas: búsqueda, publicar / editar, borrado físico si nadie la usa |
 
 ## Web (`apps/web`)
 
@@ -100,6 +115,19 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
 - `adminApi('/api/webadmin/…')`: el tipo del parámetro impide llamar a otra capa.
 - Páginas: panel, usuarios (bloqueo), deportes y municipios.
 
+## Realtime (`apps/realtime`)
+
+- Servicio Node aparte (Socket.IO 4, puerto **3003**; en PRE/PRO, Traefik enruta
+  `PathPrefix(/socket.io)` del host `api.` a él). Escucha `ra_events` con una conexión pg
+  dedicada y empuja eventos a las salas `user:<id>`; nunca escribe en la BD.
+- Autentica el token de Supabase como `withAuth` (`auth.getUser`) más perfil activo; caducidad
+  vigilada por socket (`auth:expired` / `auth:refresh`).
+- Chat: `conversation:join` tras `canJoinConversation` (miembro activo, conversación visible); los
+  eventos `message` de la BD se leen una vez y se reparten adaptados a cada destinatario
+  (`message:*` a la sala, `conversation:activity` y `badge:update { chat }` a cada miembro).
+- Contrato tipado en `@rutamigo/config` (`realtime.ts`, `chat.ts`). Ver
+  [FEATURE_REALTIME.md](../features/FEATURE_REALTIME.md).
+
 ## Paquetes
 
 - **`@rutamigo/config`**:
@@ -111,6 +139,8 @@ admin     ─► webadmin (:3002) ─rewrite /api/webadmin/*─►┤ backend (N
     `describeRule`, tipos de la API);
   - municipios (`normalizeSearch`, `isMunicipalityId`, `boundingBox`, `haversineKm`);
   - reglas del perfil (`parseProfilePayload`, `parseProfileSports`), compartidas por web y backend;
+  - chat (`chat.ts`): tipos de la API, límites, `REACTION_EMOJIS`, `parseMessageBody`,
+    `parseMessageId`;
   - grupos (`groups.ts`): tipos, límites, `canManageMember` (matriz de roles), `parseGroupPayload`,
     `parseGroupSuggestionPayload`, `slugifyGroupName`;
   - tipos de la API.

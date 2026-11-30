@@ -8,6 +8,7 @@ import {
 } from '@rutamigo/config';
 import { withTransaction, type Queryable } from './db';
 import { blockedEitherWaySql } from './blocks';
+import { syncGroupChatMembers } from './chat-membership';
 import { activeRole, getGroupAccess, refreshMemberCount, type GroupAccess } from './groups';
 import { getProfileStates } from './users';
 
@@ -85,6 +86,7 @@ export async function joinGroup(viewer: string, groupId: string): Promise<JoinOu
         [groupId, viewer]
       );
       await refreshMemberCount(client, groupId);
+      await syncGroupChatMembers(client, groupId, [viewer]);
       return {
         kind: 'joined',
         membership: { status: 'active', role: 'member' },
@@ -101,6 +103,7 @@ export async function joinGroup(viewer: string, groupId: string): Promise<JoinOu
         [groupId, viewer]
       );
       await refreshMemberCount(client, groupId);
+      await syncGroupChatMembers(client, groupId, [viewer]);
       return { kind: 'joined', membership: { status: 'active', role: 'member' }, group, viaInvitation: null };
     }
 
@@ -160,7 +163,10 @@ export async function leaveGroup(viewer: string, groupId: string): Promise<Leave
     await client.query('DELETE FROM group_members WHERE group_id = $1 AND user_id = $2', [groupId, viewer]);
     const wasPending = access.myStatus === 'pending';
     if (wasPending) await deleteJoinRequestNotifications(client, groupId, viewer);
-    else await refreshMemberCount(client, groupId);
+    else {
+      await refreshMemberCount(client, groupId);
+      await syncGroupChatMembers(client, groupId, [viewer]);
+    }
     return { kind: 'done', left: true, wasPending };
   });
 }
@@ -217,6 +223,7 @@ export async function manageMember(
           [groupId, target, actor]
         );
         await refreshMemberCount(client, groupId);
+        await syncGroupChatMembers(client, groupId, [target]);
         return { kind: 'done', group, member: { userId: target, role: 'member', status: 'active' }, changed: true };
       }
       case 'reject': {
@@ -237,6 +244,8 @@ export async function manageMember(
           target,
           newRole,
         ]);
+        // Managers are members of the group's meetup chats.
+        await syncGroupChatMembers(client, groupId, [target]);
         return { kind: 'done', group, member: { userId: target, role: newRole, status: 'active' }, changed: true };
       }
       case 'transfer_ownership': {
@@ -251,6 +260,7 @@ export async function manageMember(
           groupId,
           target,
         ]);
+        await syncGroupChatMembers(client, groupId, [actor, target]);
         return { kind: 'done', group, member: { userId: target, role: 'owner', status: 'active' }, changed: true };
       }
     }
@@ -283,7 +293,10 @@ export async function removeMember(actor: string, groupId: string, target: strin
 
     await client.query('DELETE FROM group_members WHERE group_id = $1 AND user_id = $2', [groupId, target]);
     if (member.status === 'pending') await deleteJoinRequestNotifications(client, groupId, target);
-    else await refreshMemberCount(client, groupId);
+    else {
+      await refreshMemberCount(client, groupId);
+      await syncGroupChatMembers(client, groupId, [target]);
+    }
     return { kind: 'done', removed: true };
   });
 }

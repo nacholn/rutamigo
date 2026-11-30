@@ -9,6 +9,7 @@ import { CapacityMeter, MyStatusChip } from '@/components/meetups/MeetupBadges';
 import { MeetupComments } from '@/components/meetups/MeetupComments';
 import { MeetupPhotos } from '@/components/meetups/MeetupPhotos';
 import { MeetupMap } from '@/components/map/MeetupMap';
+import { MeetupRouteSection } from '@/components/routes/MeetupRouteSection';
 import { EditScopeDialog } from '@/components/meetups/EditScopeDialog';
 import { MeetupHero, MeetupMeetingPoint, MeetupStatGrid } from '@/components/meetups/MeetupInfo';
 import { MeetupNotFound, MeetupPageSkeleton, MeetupSection } from '@/components/meetups/MeetupStates';
@@ -132,12 +133,9 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
             label={mapT('label', { place: meetup.meetingPointName ?? meetup.municipality.name })}
           />
         </div>
-        {meetup.route && (
-          <p className="mt-3 text-sm">
-            {t('detail.route')}: <span className="font-bold">{meetup.route.title}</span>
-          </p>
-        )}
       </MeetupSection>
+
+      {meetup.route && <MeetupRouteSection route={meetup.route} />}
 
       <MeetupSection title={t('detail.places')}>
         <CapacityMeter counts={meetup.counts} />

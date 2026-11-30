@@ -21,7 +21,7 @@ defects fixed (see the end).
   `/private/meetups`, Groups `/private/groups`, Chat `/private/chat`, Profile `/private/profile`.
   Explore is active only on `/private` itself; the rest also on nested pages. Active links get
   `aria-current="page"`. The same list renders as the desktop header nav from `lg` up.
-- Chat is still a placeholder (`ComingSoon`) until its block lands; Meetups, Groups and Notifications are real pages now.
+- Every tab is a real page now (Explore, Meetups, Groups, Chat, Profile); the `ComingSoon` placeholder was removed with the chat block.
 
 ### Layout variables (`packages/ui/src/theme.css`)
 
@@ -153,7 +153,7 @@ return (
 
 ## Files
 
-`apps/web/src/components/layout/{PrivateShell,PrivateHeader,BottomTabBar,ShellSlots,private-nav,ComingSoon}.tsx`,
+`apps/web/src/components/layout/{PrivateShell,PrivateHeader,BottomTabBar,ShellSlots,private-nav}.tsx`,
 `contexts/{ShellBadgesContext,UnsavedChangesContext}.tsx`,
 `hooks/{useUnsavedChanges,useGuardedRouter,usePagedList,useInView,useUrlFilters,useVirtualKeyboard}.ts`,
 `components/ui/{ListGrid,ListCardShell,DetailSubheader,BackButton,FilterPanel}.tsx`,

@@ -9,9 +9,11 @@ import {
   JOIN_CONFIRM_SKIP_KEY,
   groupErrorKey,
   groupFieldErrorKey,
+  groupListParams,
   groupPrimaryAction,
   groupSearchParams,
   readGroupMembersTab,
+  readGroupSort,
   readGroupsTab,
   shouldConfirmJoin,
 } from '@/lib/groups';
@@ -300,6 +302,23 @@ describe('group page', () => {
     expect((await screen.findAllByRole('link', { name: es.groups.manage })).length).toBeGreaterThan(0);
   });
 
+  it('Chat goes straight to the conversation with conversationId, else ChatResolver or nothing', async () => {
+    const member = { status: 'active', role: 'member' } as const;
+    const first = renderGroup(overview({ membership: member, conversationId: 'conv-1' }));
+    expect(await screen.findByRole('link', { name: es.groups.actions.chat })).toHaveAttribute('href', '/es/private/chat/conv-1');
+    first.unmount();
+
+    // null for a member (not in the conversation yet): the resolver explains why.
+    const second = renderGroup(overview({ membership: member, conversationId: null }));
+    expect(await screen.findByRole('link', { name: es.groups.actions.chat })).toHaveAttribute('href', `/es/private/chat?group=${GROUP_ID}`);
+    second.unmount();
+
+    // Not a member: no Chat at all.
+    renderGroup(overview({ conversationId: null }));
+    expect(await screen.findByRole('button', { name: es.groups.actions.join })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: es.groups.actions.chat })).not.toBeInTheDocument();
+  });
+
   it('explains why the owner cannot leave', async () => {
     routeApi({
       '/api/private/groups/trail-sierra-norte/overview': () => ok(overview({ membership: { status: 'active', role: 'owner' } })),
@@ -473,6 +492,35 @@ describe('groups list', () => {
     expect(screen.getByRole('link', { name: es.groups.tabs.discover })).toHaveAttribute('aria-current', 'page');
     // The town chip names the area.
     expect(await screen.findByRole('button', { name: /A 50 km de Madrid/ })).toBeInTheDocument();
+  });
+
+  it('Discover sorts by most members from the URL and the toggle writes ?sort=', async () => {
+    nav.search = 'tab=discover&sport=trail&sort=members';
+    nav.replace.mockClear();
+    api.mockResolvedValue(page([]));
+    render(<GroupsView />, { wrapper });
+    await screen.findByText(es.groups.discover.noResults.title);
+    expect(api.mock.calls.map(([url]) => url)).toContain('/api/private/groups?sport=trail&sort=members&limit=20');
+    const sort = screen.getByRole('group', { name: es.groups.discover.sort.label });
+    expect(within(sort).getByRole('button', { name: es.groups.discover.sort.members })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(sort).getByRole('button', { name: es.groups.discover.sort.name }));
+    expect(nav.replace).toHaveBeenCalledWith('/es/private/groups?tab=discover&sport=trail', { scroll: false });
+  });
+
+  it('Discover by name leaves sort out; Most members adds it', async () => {
+    nav.search = 'tab=discover';
+    nav.replace.mockClear();
+    api.mockResolvedValue(page([]));
+    render(<GroupsView />, { wrapper });
+    await screen.findByText(es.groups.discover.empty.title);
+    expect(api.mock.calls.map(([url]) => url)).toContain('/api/private/groups?limit=20');
+    expect(screen.getByRole('button', { name: es.groups.discover.sort.name })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: es.groups.discover.sort.members }));
+    expect(nav.replace).toHaveBeenCalledWith('/es/private/groups?tab=discover&sort=members', { scroll: false });
+    expect(groupListParams({ ...GROUP_FILTER_DEFAULTS, q: 'x' }, 'members')).toEqual({ q: 'x', sort: 'members' });
+    expect(groupListParams(GROUP_FILTER_DEFAULTS, 'name')).toEqual({});
+    expect(readGroupSort('members')).toBe('members');
+    expect(readGroupSort('popular')).toBe('name');
   });
 });
 

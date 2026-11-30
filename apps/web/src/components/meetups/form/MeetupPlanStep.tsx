@@ -12,14 +12,16 @@ import {
 import { cn } from '@rutamigo/ui';
 import { Field, TextInput, inputClass } from '@/components/ui/form';
 import { draftCapacityLimit, forcedVisibility } from '@/lib/meetup-draft';
+import { MeetupRouteField } from './MeetupRouteField';
 import { OptionalLabel, StepCard, type MeetupStepProps } from './shared';
 
 /**
- * Step 3: distance, elevation, duration (required ones per MEETUP_REQUIRED_FIELDS), level,
+ * Step 3: the optional route (its stats fill what is left empty), distance, elevation, duration (required ones per MEETUP_REQUIRED_FIELDS), level,
  * pace range as m:ss/km (running, trail) or km/h (cycling; the parser converts it with
  * speedKmhToPace), the sport's meetup attributes, seats and visibility.
  */
-export function MeetupPlanStep({ draft, set, error, idPrefix }: MeetupStepProps) {
+export function MeetupPlanStep(props: MeetupStepProps) {
+  const { draft, set, error, idPrefix } = props;
   const t = useTranslations('meetups.form');
   const sportsT = useTranslations('sports');
   const levelsT = useTranslations('levels');
@@ -34,6 +36,8 @@ export function MeetupPlanStep({ draft, set, error, idPrefix }: MeetupStepProps)
 
   return (
     <StepCard title={t('steps.plan')}>
+      <MeetupRouteField {...props} />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${idPrefix}-distanceKm`} label={label('distanceKm', t('distance'))} error={error('distanceKm')}>
           {(aria) => (

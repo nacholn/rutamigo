@@ -14,6 +14,9 @@ import {
   type MeetupFieldError,
   type MeetupPayload,
   type Municipality,
+  type RouteDetail,
+  type RouteSport,
+  type RouteSummary,
   type SportSlug,
   type Visibility,
 } from '@rutamigo/config';
@@ -40,9 +43,26 @@ export interface MeetupDraftGroup {
   canManage?: boolean;
 }
 
+/**
+ * The route a meetup follows, as much as the form needs: its stats fill distance, elevation and
+ * duration when those are left empty (the backend does the same, prefillFromRoute).
+ */
+export interface MeetupDraftRoute {
+  id: string;
+  slug: string;
+  title: string;
+  /** Unknown (null) when only the meetup's route reference is loaded (edit). */
+  distanceKm: number | null;
+  elevationGainM: number | null;
+  sports: RouteSport[];
+  municipality?: Pick<Municipality, 'id' | 'name' | 'provinceName'> | null;
+}
+
 export interface MeetupDraft {
   /** null = personal meetup (always public, cap ≤ DEFAULT_MAX_MEETUP_PARTICIPANTS). */
   group: MeetupDraftGroup | null;
+  /** Optional route (step 3). Older stored drafts may lack it: read it with `?? null`. */
+  route?: MeetupDraftRoute | null;
   sport: SportSlug | '';
   discipline: string;
   /** Wall clock in `timezone`: "2026-12-05" and "09:30". */
@@ -79,9 +99,10 @@ export type MeetupStep = (typeof MEETUP_STEPS)[number];
 
 /** Which step asks each field (backend errors jump there). */
 export const MEETUP_STEP_FIELDS: Record<Exclude<MeetupStep, 'summary'>, readonly MeetupField[]> = {
-  basics: ['groupId', 'routeId', 'sport', 'discipline', 'startsAt', 'timezone', 'municipalityId'],
+  basics: ['groupId', 'sport', 'discipline', 'startsAt', 'timezone', 'municipalityId'],
   details: ['title', 'description', 'meetingPointName', 'meetingLatitude', 'meetingLongitude', 'instagramUrl', 'facebookUrl', 'stravaUrl'],
   plan: [
+    'routeId',
     'distanceKm',
     'elevationGainM',
     'estimatedMinutes',
@@ -126,6 +147,7 @@ export function emptyMeetupDraft({
 }): MeetupDraft {
   const draft: MeetupDraft = {
     group: null,
+    route: null,
     sport: '',
     discipline: '',
     // Tomorrow morning in the viewer's zone (not in UTC).
@@ -188,6 +210,45 @@ export function withSport(draft: MeetupDraft, sport: SportSlug | ''): MeetupDraf
   };
 }
 
+/** What a route fills in for `sport` (the estimate is that sport's, as in route_sports). */
+export function routeDefaults(
+  route: MeetupDraftRoute | null | undefined,
+  sport: string
+): { distanceKm: number | null; elevationGainM: number | null; estimatedMinutes: number | null } {
+  if (!route) return { distanceKm: null, elevationGainM: null, estimatedMinutes: null };
+  return {
+    distanceKm: route.distanceKm,
+    elevationGainM: route.elevationGainM,
+    estimatedMinutes: route.sports.find((s) => s.sport === sport)?.estimatedMinutes ?? null,
+  };
+}
+
+/** A route summary / detail as the draft's route. */
+export function toDraftRoute(route: RouteSummary | RouteDetail): MeetupDraftRoute {
+  return {
+    id: route.id,
+    slug: route.slug,
+    title: route.title,
+    distanceKm: route.distanceKm,
+    elevationGainM: route.elevationGainM,
+    sports: route.sports,
+    municipality: route.municipality,
+  };
+}
+
+/**
+ * Sets the route. `adopt` (the `?route=` prefill): a personal meetup also takes the route's
+ * first sport (when its own is not one of the route's) and its starting town.
+ */
+export function withRoute(draft: MeetupDraft, route: MeetupDraftRoute | null, { adopt = false }: { adopt?: boolean } = {}): MeetupDraft {
+  let next: MeetupDraft = { ...draft, route };
+  if (!route || !adopt) return next;
+  const sports = route.sports.map((s) => s.sport);
+  if (!draft.group && sports.length && !sports.includes(draft.sport as SportSlug)) next = withSport(next, sports[0]!);
+  if (route.municipality) next = { ...next, municipality: { ...route.municipality } };
+  return next;
+}
+
 /** "5:30" (also 5'30, 5.30) → 330 s/km; '' → null; anything else → 'invalid' (the parser says so). */
 export function paceInput(value: string): number | null | 'invalid' {
   const text = value.trim();
@@ -224,10 +285,15 @@ export function draftToBody(draft: MeetupDraft): Record<string, unknown> {
   const attributes = Object.fromEntries(
     Object.entries(draft.attributes).filter(([key, on]) => on && allowed.includes(key))
   );
+  const route = draft.route ?? null;
+  const fromRoute = routeDefaults(route, sport);
+  const blank = (v: string) => !v.trim();
+  const duration = durationInput(draft.durationHours, draft.durationMinutes);
   const body: Record<string, unknown> = {
     sport,
     discipline: draft.discipline || null,
     groupId: draft.group?.id ?? null,
+    routeId: route?.id ?? null,
     title: draft.title,
     description: draft.description,
     startsAt: draftStartsAt(draft),
@@ -236,9 +302,10 @@ export function draftToBody(draft: MeetupDraft): Record<string, unknown> {
     meetingPointName: draft.meetingPointName,
     meetingLatitude: draft.meetingLatitude,
     meetingLongitude: draft.meetingLongitude,
-    distanceKm: draft.distanceKm,
-    elevationGainM: draft.elevationGainM,
-    estimatedMinutes: durationInput(draft.durationHours, draft.durationMinutes),
+    // Left empty with a route: the route's values, as the backend would fill them.
+    distanceKm: blank(draft.distanceKm) && fromRoute.distanceKm !== null ? fromRoute.distanceKm : draft.distanceKm,
+    elevationGainM: blank(draft.elevationGainM) && fromRoute.elevationGainM !== null ? fromRoute.elevationGainM : draft.elevationGainM,
+    estimatedMinutes: duration === null && fromRoute.estimatedMinutes !== null ? fromRoute.estimatedMinutes : duration,
     level: draft.level || null,
     paceMinSecPerKm: null,
     paceMaxSecPerKm: null,
@@ -390,6 +457,9 @@ export function detailToDraft(meetup: MeetupDetail): MeetupDraft {
           maxMeetupParticipants: meetup.group.maxMeetupParticipants,
         }
       : null,
+    route: meetup.route
+      ? { id: meetup.route.id, slug: meetup.route.slug, title: meetup.route.title, distanceKm: null, elevationGainM: null, sports: [] }
+      : null,
     sport: meetup.sport,
     discipline: meetup.discipline ?? '',
     date: dayKeyOf(meetup.startsAt, meetup.timezone),
@@ -428,6 +498,7 @@ export function detailToDraft(meetup: MeetupDetail): MeetupDraft {
 
 /** Draft inputs → the payload keys they feed. */
 const DRAFT_KEY_FIELDS: Partial<Record<keyof MeetupDraft, readonly (keyof MeetupPayload)[]>> = {
+  route: ['routeId'],
   discipline: ['discipline'],
   date: ['startsAt', 'timezone'],
   time: ['startsAt', 'timezone'],
@@ -467,7 +538,9 @@ export const startsAtChanged = (original: MeetupDraft, draft: MeetupDraft) =>
 export function changedPayload(original: MeetupDraft, draft: MeetupDraft, payload: MeetupPayload): Partial<MeetupPayload> {
   const keys = new Set<keyof MeetupPayload>();
   for (const [key, fields] of Object.entries(DRAFT_KEY_FIELDS) as [keyof MeetupDraft, readonly (keyof MeetupPayload)[]][]) {
-    if (JSON.stringify(original[key]) !== JSON.stringify(draft[key])) fields.forEach((f) => keys.add(f));
+    const before = key === 'route' ? (original.route?.id ?? null) : original[key];
+    const after = key === 'route' ? (draft.route?.id ?? null) : draft[key];
+    if (JSON.stringify(before) !== JSON.stringify(after)) fields.forEach((f) => keys.add(f));
   }
   const patch: Partial<MeetupPayload> = {};
   for (const key of keys) (patch as Record<string, unknown>)[key] = payload[key];
