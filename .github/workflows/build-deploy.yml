@@ -197,13 +197,23 @@ jobs:
           SSH_KEY: ${{ secrets[format('{0}_SSH_KEY', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
           KNOWN_HOSTS: ${{ secrets[format('{0}_SSH_KNOWN_HOSTS', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
           HOST: ${{ secrets[format('{0}_HOST', inputs.env == 'pro' && 'PRO' || 'PRE')] }}
+          P: ${{ inputs.env == 'pro' && 'PRO' || 'PRE' }}
         run: |
           [ -n "$HOST" ] && [ -n "$SSH_KEY" ] && [ -n "$KNOWN_HOSTS" ] \
             || { echo "::error::secrets ${P}_HOST, ${P}_SSH_KEY and ${P}_SSH_KNOWN_HOSTS are required"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          # Secrets pasted from Windows carry CRLF, which corrupts the base64 key material.
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The secret holds only this environment's server keys, so its host field carries no
+          # information: pin every key under one alias (used as HostKeyAlias in Deploy). This makes
+          # the pin independent of IP vs hostname, a non-22 port ([ip]:port) and hashed entries.
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' \
+            | awk 'NF >= 3 && $1 !~ /^#/ && $1 !~ /^@/ { $1 = "ra-deploy-target"; print }' \
+            > ~/.ssh/known_hosts
+          [ -s ~/.ssh/known_hosts ] \
+            || { echo "::error::${P}_SSH_KNOWN_HOSTS has no key lines: paste the output of ssh-keyscan"; exit 1; }
+          echo "Pinned host key types: $(awk '{print $2}' ~/.ssh/known_hosts | sort -u | tr '\n' ' ')"
 
       # The key can only run the server's gate: `deploy <sha>` with registry credentials on
       # stdin. The gate decides the environment and pulls rutamigo-deploy:<env>-<sha>.
@@ -216,7 +226,8 @@ jobs:
           # Pasted secrets can carry a trailing tab/CR/space: strip every whitespace character.
           HOST="$(printf '%s' "$HOST" | tr -d '[:space:]')"; PORT="$(printf '%s' "$PORT" | tr -d '[:space:]')"
           printf '%s\n%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy_key -p "$PORT" \
-            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=ra-deploy-target \
+            -o BatchMode=yes -o ConnectTimeout=20 \
             "deploy@$HOST" "deploy $SHA"
 
       - name: Public health check

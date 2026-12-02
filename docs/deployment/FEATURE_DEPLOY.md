@@ -201,7 +201,7 @@ migración falla, el despliegue se para y sigue la versión anterior.
 | Síntoma | Causa probable |
 |---|---|
 | `repository variable PRE_DOMAIN is not set` | Faltan las variables `PRE_*` en Settings → Secrets and variables → Actions → Variables |
-| `Host key verification failed` | `PRE_SSH_KNOWN_HOSTS` vacío o el VPS se reinstaló: repite `ssh-keyscan` |
+| `Host key verification failed` / `No ED25519 host key is known` | El secreto no tiene la clave que presenta el servidor (VPS reinstalado o keyscan contra otra máquina): repite `ssh-keyscan -p <puerto> <IP>` y compara con la línea `Pinned host key types` del log. El nombre de host, el puerto y los CRLF del secreto ya no importan: el workflow fija todas las claves bajo el alias `ra-deploy-target` |
 | `command not allowed` | La clave no está registrada con `add-project`, o el comando no es `deploy <sha>` |
 | `denied` al hacer pull en el servidor | El paquete no está vinculado al repo: Packages → paquete → Manage Actions access |
 | `Network 'edge' missing` | Falta `install-server.sh` o `edge-up.sh` en ese servidor |
