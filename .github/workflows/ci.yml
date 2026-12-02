@@ -87,8 +87,17 @@ jobs:
         run: |
           q() { psql -h localhost -U rutamigo -d rutamigo_ci -tAc "$1"; }
           [ "$(q 'SELECT count(*) FROM municipalities')" = "8132" ] || { echo "::error::municipalities seed"; exit 1; }
-          [ "$(q 'SELECT count(*) FROM sports')" = "3" ] || { echo "::error::sports seed"; exit 1; }
-          [ "$(q 'SELECT count(*) FROM sport_disciplines')" = "13" ] || { echo "::error::disciplines seed"; exit 1; }
+          # Expected counts come from the seed files (sports.json + sports-<slug>.json), so adding a
+          # sport never needs this step edited.
+          read -r EXP_SPORTS EXP_DISC < <(node -e '
+            const fs = require("fs"); const d = "apps/backend/data/"; let s = 0, n = 0;
+            for (const f of fs.readdirSync(d).filter((f) => /^sports(-.+)?\.json$/.test(f))) {
+              const j = JSON.parse(fs.readFileSync(d + f, "utf8"));
+              for (const x of Array.isArray(j) ? j : j.sports || [j]) { s++; n += (x.disciplines || []).length; }
+            }
+            console.log(s, n);')
+          [ "$(q 'SELECT count(*) FROM sports')" = "$EXP_SPORTS" ] || { echo "::error::sports seed (expected $EXP_SPORTS)"; exit 1; }
+          [ "$(q 'SELECT count(*) FROM sport_disciplines')" = "$EXP_DISC" ] || { echo "::error::disciplines seed (expected $EXP_DISC)"; exit 1; }
           # A meetup's discipline must belong to its sport (composite FK).
           if q "INSERT INTO meetups (sport, discipline, title, slug, starts_at, municipality_id)
                 VALUES ('running', 'ultra', 'x', 'ci-bad', now(), '36057')" 2>/dev/null; then
