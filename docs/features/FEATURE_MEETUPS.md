@@ -198,6 +198,8 @@ al grupo (`always · ask · none`).
 | `GET /meetups` | los filtros privados salvo `going`, `organized`, `includeCancelled`, `myGroups`, `excludeGoing` (→ 400) | `CursorPage<PublicMeetupSummary>`, nunca canceladas ni privadas |
 | `GET /meetups/:idOrSlug` | — | `PublicMeetupDetail` (también cancelada, para que el enlace siga funcionando) · 404 privada / grupo privado o inactivo / inexistente |
 
+Sitemap y `<head>` de la ficha pública (título, descripción, canonical por slug, `SportsEvent`, noindex si está cancelada): [FEATURE_SEO.md](FEATURE_SEO.md).
+
 ## Notificaciones
 
 `related_type = 'meetup'`, `related_id` = id de la cita. `data` siempre lleva `meetupId,

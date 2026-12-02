@@ -4,12 +4,14 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRight, CloudOff, RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { cn } from '@rutamigo/ui';
 import { Button } from '@/components/ui/form';
 
 /**
- * One card of the private Explore home: icon + h2 title, an optional "See all" link and the
- * body (skeleton, list, ExploreEmpty or ExploreError). `data-explore-section` lets tests check
- * the order.
+ * One block of the private home: icon + h2 title, an optional "See all" link and the body
+ * (skeleton, list, ExploreEmpty or ExploreError). `card` is a flat bordered panel (side rails);
+ * `feed` has no box, its items are the feed's own cards. `data-explore-section` lets tests
+ * check the order.
  */
 export function ExploreSection({
   id,
@@ -17,6 +19,7 @@ export function ExploreSection({
   title,
   subtitle,
   seeAll,
+  variant = 'card',
   children,
 }: {
   /** Base of the heading id (aria-labelledby). */
@@ -26,6 +29,7 @@ export function ExploreSection({
   /** One line under the heading (e.g. where the items come from). */
   subtitle?: string | null;
   seeAll?: { href: string; label: string } | null;
+  variant?: 'card' | 'feed';
   children: ReactNode;
 }) {
   const headingId = `explore-${id}`;
@@ -33,10 +37,10 @@ export function ExploreSection({
     <section
       aria-labelledby={headingId}
       data-explore-section={id}
-      className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6"
+      className={cn(variant === 'card' ? 'rounded-lg border border-border bg-card p-3 sm:p-4' : 'min-w-0')}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id={headingId} className="flex items-center gap-2 text-xl font-extrabold [&_svg]:size-5 [&_svg]:text-primary">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 id={headingId} className="flex items-center gap-2 text-base font-bold [&_svg]:size-4.5 [&_svg]:text-primary">
           <span aria-hidden="true" className="flex">
             {icon}
           </span>
@@ -45,7 +49,7 @@ export function ExploreSection({
         {seeAll && (
           <Link
             href={seeAll.href}
-            className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
+            className="-mr-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary hover:bg-primary-soft"
           >
             {seeAll.label}
             <ChevronRight className="size-4" aria-hidden="true" />
@@ -53,11 +57,11 @@ export function ExploreSection({
         )}
       </div>
       {subtitle && (
-        <p className="text-sm font-semibold text-muted-foreground" data-testid="explore-subtitle">
+        <p className="-mt-1.5 text-xs font-semibold text-muted-foreground" data-testid="explore-subtitle">
           {subtitle}
         </p>
       )}
-      <div className="mt-4">{children}</div>
+      <div className="mt-2">{children}</div>
     </section>
   );
 }
@@ -66,7 +70,7 @@ export function ExploreSection({
 export function ExploreEmpty({ text, action }: { text: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-muted-foreground">{text}</p>
+      <p className="text-sm text-muted-foreground">{text}</p>
       {action}
     </div>
   );

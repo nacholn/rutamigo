@@ -7,7 +7,8 @@ import { Bell, ChevronRight, Contact, Eye, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   PROFILE_BIO_MAX_LENGTH,
-  SUPPORTED_LOCALES,
+  WEB_LOCALES,
+  isWebLocale,
   parseProfilePayload,
   type Municipality,
   type Profile,
@@ -33,7 +34,7 @@ import { switchLocalePath } from '@/lib/utils';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section className="rounded-lg border border-border bg-card p-4 sm:p-5">
       <h2 className="text-lg font-extrabold">{title}</h2>
       <div className="mt-5 space-y-5">{children}</div>
     </section>
@@ -50,7 +51,7 @@ function ProfileLinks({ userId }: { userId: string }) {
   const locale = useLocale();
   const { badges } = useShellBadges();
   const row =
-    'flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 font-bold shadow-card transition-colors hover:bg-muted';
+    'flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-bold shadow-card transition-colors hover:bg-muted';
   return (
     <nav aria-label={t('contacts.title')} className="mt-6 grid gap-3 sm:grid-cols-2">
       <Link href={`/${locale}/private/contacts`} className={row}>
@@ -120,7 +121,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [name, setName] = useState(profile.name);
   const [bio, setBio] = useState(profile.bio ?? '');
   const [municipality, setMunicipality] = useState<Municipality | null>(profile.municipality);
-  const [locale, setLocale] = useState<SupportedLocale>(profile.locale);
+  const [locale, setLocale] = useState<SupportedLocale>(isWebLocale(profile.locale) ? profile.locale : 'en');
   const [sports, setSports] = useState<ProfileSport[]>(profile.sports);
   const [error, setError] = useState<ProfileFieldError | null>(null);
   const [saving, setSaving] = useState(false);
@@ -230,7 +231,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
                 onChange={(e) => setLocale(e.target.value as SupportedLocale)}
                 className={inputClass}
               >
-                {SUPPORTED_LOCALES.map((l) => (
+                {WEB_LOCALES.map((l) => (
                   <option key={l} value={l}>
                     {languagesT(l)}
                   </option>

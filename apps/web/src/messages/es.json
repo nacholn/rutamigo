@@ -9,7 +9,8 @@
     "join": "Únete",
     "language": "Idioma",
     "login": "Entrar",
-    "account": "Mi cuenta"
+    "account": "Mi cuenta",
+    "news": "Noticias"
   },
   "hero": {
     "eyebrow": "Running · Trail · Trekking",
@@ -154,7 +155,9 @@
   },
   "footer": {
     "tagline": "Running, trail, trekking y ciclismo en grupo.",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "news": "Noticias",
+    "links": "Enlaces"
   },
   "languages": {
     "es": "Español",
@@ -386,6 +389,22 @@
         "seeAll": "Ver todas",
         "empty": "Estás al día: no tienes notificaciones sin leer.",
         "all": "Ver notificaciones"
+      },
+      "feed": {
+        "open": "Ver cita",
+        "stats": {
+          "distance": "Distancia",
+          "elevation": "Desnivel",
+          "pace": "Ritmo",
+          "speed": "Velocidad",
+          "level": "Nivel"
+        }
+      },
+      "links": {
+        "label": "Accesos rápidos",
+        "meetups": "Mis citas",
+        "groups": "Mis grupos",
+        "routes": "Rutas"
       }
     },
     "error": {
@@ -854,7 +873,11 @@
       "ctaText": "Crea tu cuenta gratis, elige tus deportes y sal con tu grupo.",
       "ctaJoin": "Únete en Rutamigo",
       "ctaOpen": "Abrir en Rutamigo",
-      "ctaRegister": "Crear cuenta"
+      "ctaRegister": "Crear cuenta",
+      "breadcrumb": "Grupos",
+      "seoIn": "Grupo de {sports} en {place}",
+      "seoAnywhere": "Grupo de {sports}",
+      "seoMembers": "{count, plural, one {# miembro} other {# miembros}}"
     }
   },
   "meetups": {
@@ -1295,7 +1318,10 @@
       "ctaText": "Entra para apuntarte, traer a alguien y hablar con el grupo.",
       "ctaJoin": "Entra para apuntarte",
       "ctaOpen": "Abrir en Rutamigo",
-      "ctaRegister": "Crear una cuenta"
+      "ctaRegister": "Crear una cuenta",
+      "breadcrumb": "Citas",
+      "seoTitle": "{title} · {sport} en {place}",
+      "seoWhen": "{sport} el {when} en {place}"
     },
     "home": {
       "title": "Mis próximas citas",
@@ -1641,7 +1667,11 @@
         "dm": "Todavía no has hablado con ningún amigo.",
         "group": "Los chats de tus grupos aparecerán aquí.",
         "meetup": "Los chats de las citas a las que te apuntes aparecerán aquí."
-      }
+      },
+      "search": "Buscar chats",
+      "searchEmpty": "Ningún chat coincide con «{query}».",
+      "rowActions": "Opciones de «{title}»",
+      "clearSearch": "Borrar la búsqueda"
     },
     "preview": {
       "none": "Aún no hay mensajes",
@@ -1698,7 +1728,10 @@
         "title": "Este chat no está disponible",
         "body": "Puede que ya no seas miembro o que la conversación ya no exista."
       },
-      "error": "No hemos podido cargar el chat."
+      "error": "No hemos podido cargar el chat.",
+      "newCount": "{count, plural, one {# mensaje nuevo} other {# mensajes nuevos}}",
+      "pickConversation": "Elige una conversación",
+      "pickConversationBody": "Tus chats con amigos, grupos y citas aparecen a la izquierda."
     },
     "mute": {
       "menu": "Silenciar chat",
@@ -1737,7 +1770,12 @@
       "failed": "No se ha enviado",
       "retry": "Reintentar",
       "discard": "Descartar",
-      "sentBy": "{name}, {time}"
+      "sentBy": "{name}, {time}",
+      "sent": "Enviado",
+      "copy": "Copiar",
+      "copied": "Mensaje copiado",
+      "copyError": "No se ha podido copiar.",
+      "swipeReply": "Desliza para responder"
     },
     "reactions": {
       "picker": "Reaccionar",
@@ -1792,6 +1830,22 @@
       "two": "{first} y {second} están escribiendo…",
       "many": "Varias personas están escribiendo…",
       "someone": "Alguien está escribiendo…"
+    },
+    "pinned": {
+      "label": "Cita del chat",
+      "nextMeetup": "Próxima cita",
+      "open": "Ver la cita «{title}»",
+      "join": "Me apunto",
+      "joinWaitlist": "Lista de espera",
+      "collapse": "Ocultar los detalles de la cita",
+      "expand": "Mostrar los detalles de la cita"
+    },
+    "swipe": {
+      "mute": "Silenciar",
+      "unmute": "Activar",
+      "read": "Leído",
+      "markedRead": "Marcado como leído",
+      "readError": "No hemos podido marcarlo como leído."
     }
   },
   "rankings": {
@@ -2167,16 +2221,21 @@
       "title": "Rutas",
       "subtitle": "Rutas para correr, hacer trail y senderismo, con su track, desnivel y tiempo estimado.",
       "emptyBody": "Todavía no hay rutas publicadas. Entra y sube la primera.",
-      "metaTitle": "Rutas para correr, trail y senderismo | Rutamigo",
+      "metaTitle": "Rutas para correr, trail y senderismo",
       "metaDescription": "Encuentra rutas con track GPX, distancia, desnivel y tiempo estimado, y queda para hacerlas en grupo.",
-      "detailMetaTitle": "Ruta | Rutamigo",
+      "detailMetaTitle": "Ruta",
       "allRoutes": "Todas las rutas",
       "by": "Subida por {name}",
       "ctaTitle": "Sal a la ruta con gente",
       "ctaText": "Entra en Rutamigo para guardar rutas, subir las tuyas y quedar para hacerlas juntos.",
       "ctaOpen": "Abrir en Rutamigo",
       "ctaJoin": "Entrar en Rutamigo",
-      "ctaRegister": "Crear cuenta"
+      "ctaRegister": "Crear cuenta",
+      "breadcrumb": "Rutas",
+      "seoTitle": "{title} · {distance} en {place}",
+      "seoTitleNoDistance": "{title} en {place}",
+      "seoFrom": "Ruta de {sports} desde {place}",
+      "seoGain": "{meters} m de desnivel"
     }
   },
   "push": {
@@ -2204,5 +2263,54 @@
       "subscribe": "No hemos podido activar las notificaciones. Inténtalo de nuevo.",
       "unsubscribe": "No hemos podido desactivar las notificaciones. Inténtalo de nuevo."
     }
+  },
+  "articles": {
+    "sections": {
+      "news": {
+        "title": "Noticias",
+        "intro": "Competiciones, eventos, clubes y novedades de running, trail, trekking y ciclismo, con el foco en Madrid y su sierra.",
+        "metaTitle": "Noticias de running, trail, trekking y ciclismo",
+        "metaDescription": "Carreras, campeonatos, eventos y clubes de running, trail, trekking y ciclismo en Madrid, y novedades de Rutamigo para salir en grupo."
+      }
+    },
+    "readingTime": "{count, plural, one {# min de lectura} other {# min de lectura}}",
+    "empty": "Todavía no hay noticias publicadas.",
+    "pagination": "Páginas de noticias",
+    "previous": "Anteriores",
+    "next": "Siguientes",
+    "pageOf": "Página {page} de {pages}",
+    "rss": "Suscríbete por RSS",
+    "breadcrumb": "Ruta de navegación",
+    "breadcrumbHome": "Inicio",
+    "publishedOn": "Publicado el {date}",
+    "updatedOn": "actualizado el {date}",
+    "ctaLabel": "Únete a Rutamigo",
+    "ctaTitle": "Sal a la ruta en compañía",
+    "ctaText": "Encuentra grupos y citas de tu deporte, nivel y ritmo en tu municipio.",
+    "ctaJoin": "Crear cuenta gratis",
+    "ctaGroups": "Ver grupos",
+    "more": "Más noticias",
+    "feedTitle": "Rutamigo · Noticias",
+    "feedDescription": "Las últimas noticias de Rutamigo.",
+    "teaser": {
+      "title": "Novedades",
+      "seeAll": "Ver todas"
+    },
+    "categories": {
+      "competition": "Competición",
+      "event": "Eventos",
+      "club": "Clubes",
+      "general": "Actualidad"
+    },
+    "filters": {
+      "label": "Filtrar noticias",
+      "category": "Tipo de noticia",
+      "sport": "Deporte",
+      "allCategories": "Todas",
+      "allSports": "Todos los deportes"
+    },
+    "emptyFiltered": "No hay noticias con estos filtros.",
+    "clearFilters": "Ver todas las noticias",
+    "photoCredit": "Foto: {credit}"
   }
 }

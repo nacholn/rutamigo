@@ -92,7 +92,7 @@ export function ReadySeries({ series, onChanged, now }: { series: MeetupSeriesDe
     <div className="mx-auto max-w-3xl space-y-6">
       <DetailSubheader title={series.title} backFallbackHref={privateGroupPath(locale, series.group.slug)} />
 
-      <header className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+      <header className="rounded-lg border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <SportBadge sport={series.sport}>
             {series.discipline ? sportsT(`disciplines.${series.sport}.${series.discipline}`) : sportsT(`${series.sport}.name`)}

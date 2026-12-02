@@ -100,6 +100,179 @@
   }
 }
 
+/*
+ * Chat wallpaper (CHAT_UX.md): the lanes of the "r" tiled very faintly behind the thread. The
+ * colour comes from a token (foreground, or the meetup's sport via --ra-pattern-color), so it
+ * follows the theme. Put it on a positioned element that does not scroll.
+ */
+.ra-chat-wallpaper {
+  isolation: isolate;
+}
+
+.ra-chat-wallpaper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--ra-pattern-color, var(--foreground));
+  opacity: var(--chat-pattern-opacity);
+  -webkit-mask: url('/chat-pattern.svg') repeat 0 0 / 200px 200px;
+  mask: url('/chat-pattern.svg') repeat 0 0 / 200px 200px;
+}
+
+/* A new bubble rises in (base duration); the jump-to highlight flashes and fades. */
+.ra-bubble-in {
+  animation: ra-bubble-in var(--ra-dur-base) var(--ra-ease-emphasized-out) both;
+}
+
+.ra-flash {
+  animation: ra-flash 1.2s var(--ra-ease-standard) both;
+}
+
+/* A screen pushed from the right (opening a chat on a phone, like a native push). */
+.ra-slide-in {
+  animation: ra-slide-in var(--ra-dur-slow) var(--ra-ease-emphasized-out) both;
+}
+
+@keyframes ra-slide-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(24%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The three dots of "typing…". */
+.ra-typing-dot {
+  animation: ra-typing 1.1s var(--ra-ease-standard) infinite;
+}
+
+@keyframes ra-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes ra-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Body of a published article (HTML rendered from Markdown and sanitised in the backend). Only
+ * the tags the renderer emits are styled; colours, radius and fonts come from the theme tokens.
+ */
+.article-body {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.article-body > * + * {
+  margin-top: 1.25rem;
+}
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  font-family: var(--font-heading);
+  line-height: 1.3;
+}
+.article-body h2 {
+  margin-top: 2.5rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+.article-body h3 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.article-body h4 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.article-body a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 1.5rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body li + li {
+  margin-top: 0.4rem;
+}
+.article-body li::marker {
+  color: var(--primary);
+}
+.article-body blockquote {
+  border-left: 4px solid var(--primary);
+  background: var(--primary-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1rem 1.25rem;
+  font-weight: 500;
+}
+.article-body code {
+  background: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.95em;
+}
+.article-body pre {
+  background: var(--muted);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.95rem;
+}
+.article-body pre code {
+  background: none;
+  padding: 0;
+}
+.article-body img {
+  width: 100%;
+  border-radius: var(--radius-2xl);
+}
+.article-body hr {
+  border-color: var(--border);
+  margin-block: 2.5rem;
+}
+
+@keyframes ra-flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 4px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

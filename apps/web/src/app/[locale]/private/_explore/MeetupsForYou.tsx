@@ -6,8 +6,8 @@ import { CalendarHeart, Plus, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupSummary, Profile } from '@rutamigo/config';
 import { ExploreEmpty, ExploreError, ExploreSection } from '@/components/explore/ExploreSection';
-import { MeetupCard } from '@/components/meetups/MeetupCard';
-import { ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
+import { FeedMeetupCard } from '@/components/feed/FeedMeetupCard';
+import { FeedList, FeedPanel, FeedSkeleton } from '@/components/feed/FeedList';
 import { buttonClass } from '@/components/ui/form';
 import { usePagedList } from '@/hooks/usePagedList';
 import {
@@ -38,10 +38,17 @@ export function MeetupsForYou({ profile }: { profile: Pick<Profile, 'municipalit
   const locale = useLocale();
   const timeZone = useMemo(browserTimeZone, []);
 
-  const groupList = usePagedList<MeetupSummary>('/api/private/meetups', EXPLORE_GROUP_MEETUPS_PARAMS, {
-    pageSize: EXPLORE_FETCH_SIZE,
-  });
-  const groupItems = useMemo(() => groupList.items.filter(notMineYet).slice(0, EXPLORE_SHOW), [groupList.items]);
+  const groupList = usePagedList<MeetupSummary>(
+    '/api/private/meetups',
+    EXPLORE_GROUP_MEETUPS_PARAMS,
+    {
+      pageSize: EXPLORE_FETCH_SIZE,
+    }
+  );
+  const groupItems = useMemo(
+    () => groupList.items.filter(notMineYet).slice(0, EXPLORE_SHOW),
+    [groupList.items]
+  );
   const source: ExploreMeetupsSource | null =
     groupList.status === 'ready' && groupItems.length > 0
       ? 'groups'
@@ -49,16 +56,29 @@ export function MeetupsForYou({ profile }: { profile: Pick<Profile, 'municipalit
         ? 'near'
         : null;
 
-  const nearParams = useMemo(() => (source === 'near' ? exploreNearParams(profile, 'meetups') : null), [source, profile]);
-  const nearList = usePagedList<MeetupSummary>('/api/private/meetups', nearParams, { pageSize: EXPLORE_FETCH_SIZE });
+  const nearParams = useMemo(
+    () => (source === 'near' ? exploreNearParams(profile, 'meetups') : null),
+    [source, profile]
+  );
+  const nearList = usePagedList<MeetupSummary>('/api/private/meetups', nearParams, {
+    pageSize: EXPLORE_FETCH_SIZE,
+  });
   const mine = useMemo(() => profileSports(profile), [profile]);
   const nearItems = useMemo(
-    () => nearList.items.filter((m) => notMineYet(m) && sharesSport([m.sport], mine)).slice(0, EXPLORE_SHOW),
+    () =>
+      nearList.items
+        .filter((m) => notMineYet(m) && sharesSport([m.sport], mine))
+        .slice(0, EXPLORE_SHOW),
     [nearList.items, mine]
   );
 
   const town = profile.municipality?.name ?? null;
-  const subtitle = source === 'groups' ? t('fromGroups') : source === 'near' && town ? t('nearTown', { town }) : null;
+  const subtitle =
+    source === 'groups'
+      ? t('fromGroups')
+      : source === 'near' && town
+        ? t('nearTown', { town })
+        : null;
   const seeAll =
     source === 'groups'
       ? { href: exploreGroupMeetupsHref(locale), label: t('seeAll') }
@@ -67,41 +87,59 @@ export function MeetupsForYou({ profile }: { profile: Pick<Profile, 'municipalit
         : null;
 
   const list = (items: MeetupSummary[]) => (
-    <ListGrid label={t('title')}>
+    <FeedList label={t('title')}>
       {items.map((m) => (
-        <MeetupCard key={m.id} meetup={m} href={privateMeetupPath(locale, m.id)} timeZone={timeZone} />
+        <FeedMeetupCard
+          key={m.id}
+          meetup={m}
+          href={privateMeetupPath(locale, m.id)}
+          timeZone={timeZone}
+        />
       ))}
-    </ListGrid>
+    </FeedList>
   );
 
   return (
-    <ExploreSection id="meetups-for-you" icon={<CalendarHeart />} title={t('title')} subtitle={subtitle} seeAll={seeAll}>
+    <ExploreSection
+      id="meetups-for-you"
+      icon={<CalendarHeart />}
+      title={t('title')}
+      subtitle={subtitle}
+      seeAll={seeAll}
+      variant="feed"
+    >
       {source === null ? (
-        <ListSkeleton count={EXPLORE_SHOW} />
+        <FeedSkeleton />
       ) : source === 'groups' ? (
         list(groupItems)
       ) : !nearParams ? (
-        <CompleteTownCta />
+        <FeedPanel>
+          <CompleteTownCta />
+        </FeedPanel>
       ) : nearList.status === 'loading' || nearList.status === 'idle' ? (
-        <ListSkeleton count={EXPLORE_SHOW} />
+        <FeedSkeleton />
       ) : nearList.status === 'error' ? (
-        <ExploreError onRetry={nearList.retry} />
+        <FeedPanel>
+          <ExploreError onRetry={nearList.retry} />
+        </FeedPanel>
       ) : nearItems.length === 0 ? (
-        <ExploreEmpty
-          text={t('empty')}
-          action={
-            <div className="flex flex-wrap gap-2">
-              <Link href={newMeetupPath(locale)} className={buttonClass('sun')}>
-                <Plus aria-hidden="true" />
-                {t('create')}
-              </Link>
-              <Link href={`/${locale}/private/meetups`} className={buttonClass('outline')}>
-                <Search aria-hidden="true" />
-                {t('search')}
-              </Link>
-            </div>
-          }
-        />
+        <FeedPanel>
+          <ExploreEmpty
+            text={t('empty')}
+            action={
+              <div className="flex flex-wrap gap-2">
+                <Link href={newMeetupPath(locale)} className={buttonClass('sun')}>
+                  <Plus aria-hidden="true" />
+                  {t('create')}
+                </Link>
+                <Link href={`/${locale}/private/meetups`} className={buttonClass('outline')}>
+                  <Search aria-hidden="true" />
+                  {t('search')}
+                </Link>
+              </div>
+            }
+          />
+        </FeedPanel>
       ) : (
         list(nearItems)
       )}

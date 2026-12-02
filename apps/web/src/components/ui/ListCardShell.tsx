@@ -51,8 +51,8 @@ export function ListCardShell({
 }: ListCardShellProps) {
   const hasMeta = Boolean(meta || aside);
   const article = cn(
-    'flex h-full min-h-24 overflow-hidden rounded-2xl border transition-shadow hover:shadow-card',
-    highlighted ? 'border-primary bg-primary-soft' : 'border-border bg-card',
+    'flex h-full min-h-20 overflow-hidden rounded-lg border transition-colors',
+    highlighted ? 'border-primary bg-primary-soft' : 'border-border bg-card pointer-fine:hover:bg-muted/40',
     className
   );
 
@@ -61,7 +61,7 @@ export function ListCardShell({
       {thumbnail !== undefined && (
         <div
           className={cn(
-            'relative flex w-24 shrink-0 items-center justify-center self-stretch overflow-hidden [&_svg]:size-8',
+            'relative flex w-20 shrink-0 items-center justify-center self-stretch overflow-hidden [&_svg]:size-7',
             thumbnailClassName ?? 'bg-muted text-muted-foreground'
           )}
           aria-hidden="true"
@@ -69,23 +69,23 @@ export function ListCardShell({
           {thumbnail}
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col p-3">
+      <div className="flex min-w-0 flex-1 flex-col p-2.5">
         {hasMeta && (
-          <div className={cn('flex min-h-7 items-start gap-2', action && 'pr-12')}>
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">{meta}</div>
+          <div className={cn('flex min-h-6 items-start gap-2', action && 'pr-10')}>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-xs">{meta}</div>
             {aside}
           </div>
         )}
         <h3
           className={cn(
-            'line-clamp-1 text-lg font-extrabold text-card-foreground',
-            hasMeta && 'mt-1',
-            action && !hasMeta && 'pr-12'
+            'line-clamp-1 text-base font-bold text-card-foreground',
+            hasMeta && 'mt-0.5',
+            action && !hasMeta && 'pr-10'
           )}
         >
           {title}
         </h3>
-        {subtitle && <div className="mt-auto truncate pt-1 text-sm text-muted-foreground">{subtitle}</div>}
+        {subtitle && <div className="mt-auto truncate pt-0.5 text-sm text-muted-foreground">{subtitle}</div>}
         {footer && <div className="relative z-[2] mt-auto pt-2">{footer}</div>}
       </div>
     </>
@@ -96,11 +96,11 @@ export function ListCardShell({
       {footer ? (
         <article className={cn('relative', article)}>
           {/* Stretched link under the footer, so the footer's own links never nest in it. */}
-          <Link href={href} aria-label={title} className="absolute inset-0 z-[1] rounded-2xl" />
+          <Link href={href} aria-label={title} className="absolute inset-0 z-[1] rounded-lg" />
           {content}
         </article>
       ) : (
-        <Link href={href} className="block h-full rounded-2xl">
+        <Link href={href} className="block h-full rounded-lg">
           <article className={article}>{content}</article>
         </Link>
       )}
@@ -109,7 +109,10 @@ export function ListCardShell({
   );
 }
 
-/** The round icon button for a card's `action` slot (44px target). A link when `href` is set. */
+/**
+ * The round icon button for a card's `action` slot: 36px visible, 44px target (the ::before).
+ * A link when `href` is set.
+ */
 export function ListCardAction({
   label,
   icon,
@@ -127,7 +130,7 @@ export function ListCardAction({
   done?: boolean;
 }) {
   const classes = cn(
-    'inline-flex size-11 items-center justify-center rounded-full border transition-colors disabled:opacity-60 [&_svg]:size-5',
+    "press relative inline-flex size-9 items-center justify-center rounded-full border before:absolute before:-inset-1 before:content-[''] disabled:opacity-60 [&_svg]:size-4.5",
     done ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card text-primary hover:bg-primary-soft'
   );
   if (href) {

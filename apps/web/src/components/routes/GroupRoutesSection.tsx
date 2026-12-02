@@ -106,7 +106,7 @@ export function GroupRoutesSection({ groupId, groupSlug, limit }: { groupId: str
       {shown.length === 0 ? (
         <ListEmptyState headingLevel={3} className="border-none px-0 py-4 shadow-none" icon={<RouteIcon />} title={t('empty')} body={state.canManage ? t('emptyManager') : undefined} />
       ) : (
-        <ListGrid className="md:grid-cols-1 lg:grid-cols-2" label={t('title')}>
+        <ListGrid className="@4xl:grid-cols-2" label={t('title')}>
           {shown.map((route) => (
             <RouteCard
               key={route.id}

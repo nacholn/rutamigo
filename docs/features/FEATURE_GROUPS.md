@@ -188,6 +188,8 @@ con la otra responde 400 `cursor`.
 | `GET /groups` | los mismos filtros salvo `mine` (→ 400), con `sort=name\|members` | `CursorPage<GroupSummary>` (solo públicos y activos, `membership: null`) |
 | `GET /groups/:slug` | — | `PublicGroupDetail` (sin lista de miembros) · 404 privado / inactivo / inexistente |
 
+Sitemap y `<head>` de la ficha pública (`SportsOrganization`): [FEATURE_SEO.md](FEATURE_SEO.md).
+
 ### Panel (`/api/webadmin/*`, `withAdmin`)
 
 | Método y ruta | Entrada | Respuesta |

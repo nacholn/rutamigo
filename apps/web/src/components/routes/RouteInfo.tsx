@@ -14,7 +14,7 @@ export function RouteHero({ route, children }: { route: HeroData; children?: Rea
   const t = useTranslations('routes');
   const sportsT = useTranslations('sports');
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+    <section className="-mx-4 overflow-hidden border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x">
       {route.mainImagePathBase && (
         <ResponsiveImage pathBase={route.mainImagePathBase} alt="" size="medium" loading="eager" className="aspect-[1200/630] w-full" />
       )}
@@ -76,14 +76,14 @@ export function RouteStatGrid({ route }: { route: StatsData }) {
   ).filter((tile): tile is Tile => Boolean(tile));
 
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <dl className="-mx-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border bg-card px-4 py-3 sm:mx-0 sm:grid-cols-3 sm:rounded-lg sm:border-x">
       {tiles.map((tile) => (
-        <div key={tile.key} className="rounded-2xl border border-border bg-card p-4 shadow-card">
-          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground [&_svg]:size-4">
+        <div key={tile.key} className="min-w-0">
+          <dt className="flex items-center gap-1 text-xs text-muted-foreground [&_svg]:size-3.5">
             <span aria-hidden="true">{tile.icon}</span>
             {tile.label}
           </dt>
-          <dd className="mt-1 text-xl font-black tabular">{tile.value}</dd>
+          <dd className="text-xl font-bold leading-tight tabular">{tile.value}</dd>
         </div>
       ))}
     </dl>

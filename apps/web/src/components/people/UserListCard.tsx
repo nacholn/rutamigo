@@ -5,15 +5,15 @@ import { MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { UserSummary } from '@rutamigo/config';
 import { SportBadge } from '@rutamigo/ui';
-import { ListCardShell } from '@/components/ui/ListCardShell';
+import { ListRow } from '@/components/ui/ListRow';
 import { UserAvatar } from './UserAvatar';
 
 export const userProfilePath = (locale: string, userId: string) => `/${locale}/private/users/${userId}`;
 
 /**
- * The person row of every people list (friends, requests, blocked, search): avatar, main
- * sport, name and town, linking to the profile. One variant on top of ListCardShell; lists
- * add an `aside` (relationship pill), an `action` (icon button) or a `footer` (inline buttons).
+ * The person row of every people list (friends, requests, blocked, search): round avatar,
+ * name, main sport and town, linking to the profile. A dense ListRow (Strava athlete row);
+ * lists add an `aside` (relationship pill), an `action` (icon button) or a `footer` (inline buttons).
  */
 export function UserListCard({
   user,
@@ -32,17 +32,16 @@ export function UserListCard({
   const sportsT = useTranslations('sports');
 
   return (
-    <ListCardShell
+    <ListRow
       href={userProfilePath(locale, user.userId)}
       title={user.name}
-      thumbnail={<UserAvatar name={user.name} sport={user.primarySport} pathBase={user.avatarPathBase} />}
-      thumbnailClassName="bg-muted"
+      leading={<UserAvatar name={user.name} sport={user.primarySport} pathBase={user.avatarPathBase} className="size-11 text-sm" />}
       meta={user.primarySport ? <SportBadge sport={user.primarySport}>{sportsT(`${user.primarySport}.name`)}</SportBadge> : undefined}
       aside={aside}
       subtitle={
         user.municipality ? (
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-4 shrink-0" aria-hidden="true" />
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
             {user.municipality.name}
             <span className="sr-only">,</span>
             <span aria-hidden="true">·</span>

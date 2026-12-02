@@ -99,6 +99,19 @@ o fotos).
   `z-dialog` < `z-toast`. Los diálogos siempre por encima de la barra de pestañas.
 - Detalle en `docs/features/FEATURE_APP_SHELL.md`.
 
+### Área privada: plana y densa (dic. 2026)
+
+La app privada sigue a Strava: fondo de página gris cálido (`--surface-page`), superficies
+blancas con borde fino, radios pequeños (cards 8 px, burbujas 16 px), casi sin sombras y listas
+densas. La home es un feed de actividad (citas) con cifras grandes. La paleta no cambia: Coral
+sigue siendo la acción, Sun el botón de enviar. La portada pública conserva su tono expresivo
+(radios grandes, `shadow-glow`). Reglas concretas en [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#radios-y-elevación).
+
+## Cómo se aplica
+
+Uso en la interfaz (escalas, estados, movimiento, patrones y chat): [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md),
+[UI_PATTERNS.md](UI_PATTERNS.md), [UX_PRINCIPLES.md](UX_PRINCIPLES.md) y [CHAT_UX.md](CHAT_UX.md).
+
 ## Dónde se toca
 
 - **Solo** en `packages/ui/src/theme.css`, que contiene los tokens HSL/hex, el modo oscuro

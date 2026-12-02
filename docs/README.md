@@ -7,6 +7,10 @@
 
 ## Guías
 - [BRAND.md](guides/BRAND.md): imagen corporativa (símbolo, color, tipografía, tono).
+- [UX_PRINCIPLES.md](guides/UX_PRINCIPLES.md): principios de UX, referentes por área y lista de revisión de diseño.
+- [DESIGN_SYSTEM.md](guides/DESIGN_SYSTEM.md): la marca aplicada en Tailwind v4 (auditoría de uso real, tipografía, espaciado, radios, estados, movimiento, preparación para Capacitor y tokens propuestos).
+- [UI_PATTERNS.md](guides/UI_PATTERNS.md): navegación, menús, listas, fichas, hojas y diálogos, formularios, filtros, feedback y transiciones, con el componente de cada uno.
+- [CHAT_UX.md](guides/CHAT_UX.md): diseño objetivo del chat (estilo WhatsApp/Telegram con la marca Rutamigo) y backlog del rediseño.
 
 ## Despliegue
 - [FEATURE_DEPLOY.md](deployment/FEATURE_DEPLOY.md): CI/CD con GitHub Actions, PRE y PRO, rollback.
@@ -31,3 +35,5 @@ Una página `features/FEATURE_<NOMBRE>.md` por funcionalidad, a medida que se im
 - [FEATURE_REALTIME.md](features/FEATURE_REALTIME.md): servicio `apps/realtime` (Socket.IO) alimentado por `LISTEN ra_events`: avisos y contadores al instante, presencia y "escribiendo".
 - [FEATURE_PUSH.md](features/FEATURE_PUSH.md): envío push web (cola `push_outbox` en el mismo paso que la notificación, envío desde el worker con reintentos, textos en el idioma de cada usuario, service worker y permiso contextual).
 - [FEATURE_IMAGES.md](features/FEATURE_IMAGES.md): subida y procesado de imágenes (WebP en varios tamaños), avatares, fotos de citas, imágenes de grupo y servicio por `/uploads/`.
+- [FEATURE_SEO.md](features/FEATURE_SEO.md): sitemap con citas futuras, grupos y rutas, y `<head>` propio de cada ficha pública (título, descripción, canonical, Open Graph, JSON-LD `SportsEvent` / `SportsOrganization`, 404 real).
+- [FEATURE_ARTICLES.md](features/FEATURE_ARTICLES.md): noticias en es/en (`/es/noticias` ↔ `/en/news`) desde webadmin, traducción automática (DeepL + Google), SEO (hreflang, JSON-LD, sitemap, RSS), «Novedades» y la web limitada a es/en.

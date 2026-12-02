@@ -133,6 +133,8 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       EMAIL_FROM: ${EMAIL_FROM:-noreply@rutamigo.com}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Rutamigo}
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+      GOOGLE_TRANSLATE_API_KEY: ${GOOGLE_TRANSLATE_API_KEY:-}
       FILES_STORAGE_PATH: /app/apps/backend/public/files
       IMAGES_STORAGE_PATH: /app/apps/backend/public/images
     volumes:

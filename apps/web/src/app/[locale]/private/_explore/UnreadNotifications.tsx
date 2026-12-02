@@ -102,17 +102,17 @@ function TeaserRow({
       href={href}
       onClick={() => onOpen(item)}
       data-testid="notification-teaser"
-      className="flex min-h-16 items-center gap-3 rounded-xl px-1 py-2 hover:bg-muted"
+      className="flex min-h-14 items-center gap-3 rounded-md px-1 py-1.5 hover:bg-muted"
     >
       {item.actor ? (
-        <UserAvatar name={item.actor.name} sport={item.actor.primarySport} pathBase={item.actor.avatarPathBase} />
+        <UserAvatar name={item.actor.name} sport={item.actor.primarySport} pathBase={item.actor.avatarPathBase} className="size-10 text-sm" />
       ) : (
-        <span aria-hidden="true" className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ink">
-          <LogoMark className="size-8" title="" />
+        <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-ink">
+          <LogoMark className="size-6" title="" />
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 font-semibold">{notificationText(t, item, locale)}</span>
+        <span className="line-clamp-2 text-sm font-semibold">{notificationText(t, item, locale)}</span>
         <time dateTime={item.createdAt} className="text-xs text-muted-foreground">
           {format.relativeTime(new Date(item.createdAt), now)}
         </time>

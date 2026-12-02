@@ -76,7 +76,7 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
   const seriesHref = meetup.series ? seriesPath(locale, meetup.series.id) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-2 sm:space-y-3">
       <DetailSubheader
         title={meetup.title}
         backFallbackHref={`/${locale}/private/meetups`}

@@ -12,7 +12,7 @@ import { initials } from '@/lib/utils';
 import { NavBadge, NavBadgeLabel, PRIVATE_NAV, isNavActive } from './private-nav';
 
 const iconButton =
-  'relative flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
+  'relative flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
 
 /** Sticky header of the private area: logo, desktop nav (lg+), notifications bell, account. */
 export function PrivateHeader() {
@@ -33,13 +33,13 @@ export function PrivateHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-header border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-header border-b border-border bg-card">
       <div className="container-page flex h-header items-center justify-between gap-3">
         <Link href={`/${locale}/private`} className="rounded-lg" aria-label="Rutamigo">
-          <Logo markClassName="size-9" textClassName="hidden text-xl sm:inline" />
+          <Logo markClassName="size-8" textClassName="hidden text-lg sm:inline" />
         </Link>
 
-        <nav aria-label={t('main')} className="hidden items-center gap-1 lg:flex">
+        <nav aria-label={t('main')} className="hidden self-stretch lg:flex">
           {PRIVATE_NAV.map((item) => {
             const active = isNavActive(pathname, locale, item);
             const count = item.badge ? badges[item.badge] : 0;
@@ -50,8 +50,10 @@ export function PrivateHeader() {
                 href={`/${locale}${item.path}`}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                  active ? 'bg-ink text-paper' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  'relative inline-flex min-h-11 items-center gap-2 border-b-2 px-3 pt-0.5 text-sm font-bold transition-colors',
+                  active
+                    ? 'border-primary text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
                 )}
               >
                 <Icon className="size-5" aria-hidden="true" />
@@ -76,7 +78,7 @@ export function PrivateHeader() {
           </Link>
           {profile && (
             <span
-              className="hidden size-9 items-center justify-center rounded-full bg-gradient-route text-sm font-extrabold text-paper lg:flex"
+              className="hidden size-8 items-center justify-center rounded-full bg-gradient-route text-sm font-extrabold text-paper lg:flex"
               aria-hidden="true"
             >
               {initials(profile.name)}

@@ -267,8 +267,35 @@ organizador, apuntado o en cola, u owner/admin activo del grupo); si no, el bot�
   `meetup_reactivated`), ocultos ("Mensaje de una persona bloqueada"), borrados, "editado", cita de
   respuesta (al tocarla salta al original si está cargado; si no, aviso), fotos con `Lightbox`,
   reacciones (`ReactionBar`). Se pega abajo si estabas abajo; si no, botón "Ir a los mensajes nuevos".
-- **Acciones** (`MessageMenu`: botón "…" accesible con teclado, pulsación larga o clic derecho; hoja
-  inferior en móvil, popover desde `sm`): reacciones `REACTION_EMOJIS` (`ReactionPicker`, PUT/DELETE),
+- **Aspecto** (diseño en [CHAT_UX.md](../guides/CHAT_UX.md)): tokens `--chat-*` (mía en tinte coral
+  claro, ajena en tarjeta), cola solo en la última burbuja del grupo (`tail`, calculado en
+  `MessageList` con `groupsWithPrevious` sobre el siguiente), nombre de color estable por persona
+  dentro de la primera (`senderNameClass`), avatar junto a la última, hora y ✓ (enviado) / reloj
+  (enviando) flotando al final del texto (`BubbleText`), foto a sangre con la hora encima, 1–3
+  emojis grandes sin burbuja (`isEmojiOnly`), reacciones solapadas al borde, destello `ra-flash` al
+  saltar a una cita, entrada `ra-bubble-in` solo en lo que llega en vivo, fondo con el patrón de la
+  «r» (`ra-chat-wallpaper`, `public/chat-pattern.svg`; color del deporte en citas) y botón "ir
+  abajo" circular con contador de nuevos. Tests en `__tests__/chat-bubbles.test.tsx`.
+- **Composer** (`Composer`): píldora flotante con adjuntar dentro y Enviar Sun al lado
+  (`data-ready` con contenido); respuesta (`ReplyChip`, color de la persona), edición, foto y avisos
+  en una tarjeta encima. Háptica al enviar.
+- **Cabecera** (`ThreadHeader`): "escribiendo…" en el subtítulo (`useTypingText`); silencio con
+  `ActionMenu`. En grupos y citas, `TypingIndicator` pinta una burbuja con tres puntos.
+- **Tarjeta fijada** (`PinnedMeetupCard` / `ThreadPin`): en citas, `GET /meetups/:id` (punto de
+  encuentro, plazas, mi estado, motivo de cancelación) y "Me apunto" con `useMeetupActions.join`;
+  en grupos, la próxima cita (`GET /meetups?groupId=&limit=1`); plegable por conversación.
+- **Gestos** (`MessageBubble` + `useSwipe`): deslizar a la derecha = responder, doble toque = primera
+  reacción, pulsación larga / clic derecho / "…" = `ActionMenu` (reacciones, responder, copiar,
+  editar, eliminar). `MessageMenu` y `ReactionPicker` se borraron.
+- **Lista** (`ChatList`, `ConversationRow`): filas densas sobre una superficie, buscador local
+  (`matchesSearch`, sin acentos), deslizar (`SwipeRow`) derecha = `POST …/read` con el último id,
+  izquierda = silenciar para siempre / activar; las mismas acciones en el menú de la fila.
+- **Dos paneles** (`ChatPanes`, `app/[locale]/private/chat/layout.tsx`): desde `lg`, lista fija a la
+  izquierda (fila activa por la ruta) y el hilo o `PickConversation` a la derecha; en móvil cada
+  página a pantalla completa y el hilo entra con `ra-slide-in`. Tests en `chat.test.tsx` (bloques
+  "chat redesign") y `ui-base.test.tsx`.
+- **Acciones** (`ActionMenu` desde `MessageBubble`: botón "…" accesible con teclado, pulsación larga
+  o clic derecho; hoja inferior con puntero grueso, menú Radix con ratón): reacciones `REACTION_EMOJIS` (PUT/DELETE), copiar,
   responder, editar (mío, < `EDIT_WINDOW_MINUTES`; el texto pasa al composer; 409 → aviso con los
   minutos) y borrar (mío, o moderador en grupo/cita) con `ConfirmDialog`. Reglas en `canEditMessage`,
   `canDeleteMessage` y `canInteract` (se puede escribir y el mensaje no está oculto, borrado ni es de
@@ -317,8 +344,9 @@ organizador, apuntado o en cola, u owner/admin activo del grupo); si no, el bot�
 ### Código y tests
 
 `components/chat/*` (ChatList, ConversationRow, ConversationAvatar, ChatResolver, ChatThread,
-ThreadHeader, MessageList, MessageBubble, MessageMenu, PendingBubble, SystemMessage, ReactionBar,
-ReactionPicker, Composer, ReplyChip, TypingIndicator, ReadOnlyBanner),
+ThreadHeader, PinnedMeetupCard, ChatPanes, MessageList, MessageBubble, PendingBubble, SystemMessage,
+ReactionBar, Composer, ReplyChip, TypingIndicator, ReadOnlyBanner), `components/ui/{IconButton,ActionMenu,Sheet,SwipeRow}.tsx`,
+`hooks/{useSwipe,usePointerCoarse,useMediaQuery}.ts`, `lib/haptics.ts`,
 `hooks/{useConversationMessages,useChatActions,useTyping,useReadWatermark,useConversationList,useChatBadge,usePresence}.ts`,
 `lib/{chat,chat-api}.ts`, `app/[locale]/private/chat/{page,ChatView}.tsx` y
 `app/[locale]/private/chat/[conversationId]/page.tsx`. `ComingSoon` y `private.soon.*` se borraron

@@ -21,7 +21,7 @@ The project was called **Ruteiro** until 2026-11; any `ruteiro` left anywhere is
 | Path | What it is | Port |
 |---|---|---|
 | `apps/backend` | Next.js API + PostgreSQL (node-pg-migrate) + Supabase Auth | 3001 |
-| `apps/web` | Next.js 15 App Router, next-intl es/en/fr, Tailwind v4 | 3000 |
+| `apps/web` | Next.js 15 App Router, next-intl (serves es/en; fr paused → 308 to /en), Tailwind v4 | 3000 |
 | `apps/webadmin` | Admin panel | 3002 |
 | `apps/realtime` | Socket.IO service fed by Postgres `LISTEN ra_events` (`docs/features/FEATURE_REALTIME.md`) | 3003 |
 | `apps/backend/src/worker` | Cron worker, own image `rutamigo-worker` (`npm run worker -w backend`, `docs/features/FEATURE_WORKER.md`) | — |
@@ -67,7 +67,9 @@ npm run release -- patch            # bump every package.json (one product versi
    `text-sport-trail-strong`, `bg-gradient-route`… Never hex in components. Never white on Sun.
    Palette: Sun · Coral · Berry · Grape · Ink · Paper (see `docs/guides/BRAND.md`).
 9. **English URL paths, translated UI** in `apps/web/src/messages/{es,en,fr}.json` (same keys,
-   tested).
+   tested). The web serves `WEB_LOCALES` (es, en); fr is paused but its messages stay complete.
+   Only exception to English paths: news, `/es/noticias` ↔ `/en/news` (next-intl `pathnames`,
+   `docs/features/FEATURE_ARTICLES.md`).
 10. **Migrations are append-only**: never edit an applied one. Times are `timestamptz`; pace is
     seconds per km.
 11. **Tests are mandatory** for new endpoints, components, utils and logic changes.
@@ -83,6 +85,8 @@ npm run release -- patch            # bump every package.json (one product versi
 | Tables, constraints, indexes | `docs/architecture/DATABASE.md` |
 | Backend route / auth | `docs/architecture/ARCHITECTURE.md`, subagent `backend-api` |
 | Web UI, brand, colours | `docs/guides/BRAND.md`, subagent `frontend-web` |
+| UI design: tokens in use, patterns, motion, Capacitor | `docs/guides/DESIGN_SYSTEM.md`, `UI_PATTERNS.md`, `UX_PRINCIPLES.md` |
+| Chat look and feel | `docs/guides/CHAT_UX.md` |
 | Admin panel | subagent `webadmin` |
 | Tests | subagent `testing-qa` |
 | CI/CD, servers | `docs/deployment/FEATURE_DEPLOY.md`, `SHARED_SERVER.md` |

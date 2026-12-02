@@ -28,8 +28,8 @@ export function systemMessageText(t: ChatTranslator, message: ChatMessage): stri
 export function SystemMessage({ message }: { message: ChatMessage }) {
   const t = useTranslations('chat');
   return (
-    <div className="flex justify-center px-4 py-2" data-testid="system-message">
-      <p className="max-w-xl rounded-full bg-muted px-4 py-1.5 text-center text-sm font-semibold text-muted-foreground">
+    <div className="flex justify-center px-4 py-1.5" data-testid="system-message">
+      <p className="max-w-xl rounded-full bg-card/90 px-3 py-0.5 text-center text-xs font-semibold text-muted-foreground">
         {systemMessageText(t, message)}
       </p>
     </div>

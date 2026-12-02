@@ -42,7 +42,7 @@ export function RankingTeaser() {
       ) : state.status === 'error' ? (
         <ExploreError onRetry={() => void load()} />
       ) : state.me.rank !== null && !state.me.excluded ? (
-        <Link href={href} className="flex min-h-16 items-center gap-3 rounded-xl px-1 py-2 hover:bg-muted" data-testid="ranking-teaser">
+        <Link href={href} className="flex min-h-14 items-center gap-3 rounded-md px-1 py-1.5 hover:bg-muted" data-testid="ranking-teaser">
           <RankMedal rank={state.me.rank} />
           <span className="min-w-0">
             <span className="block font-heading text-lg font-black">{t('teaser.ranked', { rank: state.me.rank })}</span>

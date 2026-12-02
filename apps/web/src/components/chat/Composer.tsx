@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ImagePlus, Pencil, SendHorizontal, X } from 'lucide-react';
+import { Check, ImagePlus, Pencil, SendHorizontal, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { MESSAGE_MAX_LENGTH, codePointLength, parseMessageBody, type ChatReplyPreview } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
+import { IconButton } from '@/components/ui/IconButton';
+import { isPointerCoarse, usePointerCoarse } from '@/hooks/usePointerCoarse';
+import { haptic } from '@/lib/haptics';
 import { PHOTO_ACCEPT, normalizeImageFile, photoCheckError } from '@/lib/images';
 import { ReplyChip } from './ReplyChip';
 
@@ -12,8 +15,7 @@ import { ReplyChip } from './ReplyChip';
 export const COUNTER_THRESHOLD = 200;
 
 /** Phones and tablets: Enter inserts a new line (the on-screen keyboard has no Shift habit). */
-const prefersNewlineOnEnter = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+const prefersNewlineOnEnter = isPointerCoarse;
 
 export interface ComposerProps {
   replyTo: ChatReplyPreview | null;
@@ -30,7 +32,8 @@ export interface ComposerProps {
 }
 
 /**
- * Message field: autosizing textarea, Enter sends and Shift+Enter breaks the line (desktop),
+ * Message field (CHAT_UX.md, "Composer"): a floating pill with the photo button inside and the
+ * Sun send button beside it; reply / edit / photo / notices in a card above. Autosizing textarea, Enter sends and Shift+Enter breaks the line (desktop),
  * the counter near MESSAGE_MAX_LENGTH, Send disabled while empty or too long, reply-to chip,
  * one photo with an optional caption (checked locally before uploading) and an edit mode.
  */
@@ -55,6 +58,7 @@ export function Composer({
   const [fileError, setFileError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const draftBeforeEdit = useRef('');
+  const coarse = usePointerCoarse();
 
   const length = codePointLength(text);
   const tooLong = length > MESSAGE_MAX_LENGTH;
@@ -109,6 +113,7 @@ export function Composer({
       return;
     }
     onSend(body, file?.file ?? null);
+    haptic('light');
     onStopTyping();
     setText('');
     // The pending bubble shows its own copy of the photo.
@@ -147,116 +152,123 @@ export function Composer({
   const counterId = `${id}-counter`;
   const showCounter = length >= MESSAGE_MAX_LENGTH - COUNTER_THRESHOLD;
 
+  const hasContent = Boolean(file) || text.trim().length > 0;
+
   return (
-    <div className="border-t border-border bg-card pb-safe" data-testid="composer">
-      {editing ? (
-        <div className="flex items-center gap-2 border-l-4 border-sun bg-muted px-3 py-1.5">
-          <Pencil className="size-4 shrink-0" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-sm font-bold">{t('edit.editing')}</p>
-          <button
-            type="button"
-            onClick={onCancelEdit}
-            aria-label={t('edit.cancel')}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-card"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-      ) : (
-        replyTo && <ReplyChip reply={replyTo} onCancel={onCancelReply} />
-      )}
-      {(notice || fileError) && (
-        <p role="alert" className="px-4 pt-2 text-sm font-semibold text-destructive">
-          {fileError ?? notice}
-        </p>
-      )}
-      {file && (
-        <div className="flex items-center gap-3 px-3 pt-2">
-          {file.url && (
-            // eslint-disable-next-line @next/next/no-img-element -- local object URL of the picked photo
-            <img src={file.url} alt={t('composer.photoPreview')} className="size-16 rounded-xl object-cover" />
-          )}
-          <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{file.file.name}</p>
-          <button
-            type="button"
-            onClick={clearFile}
-            aria-label={t('composer.removePhoto')}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-muted"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-      <form
-        className="mx-auto flex max-w-3xl items-end gap-2 px-2 py-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        {!editing && (
-          <>
-            <input
-              ref={fileRef}
-              type="file"
-              accept={PHOTO_ACCEPT}
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(e) => void pickFile(e.target.files?.[0])}
-              data-testid="composer-file"
-            />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              aria-label={t('composer.attach')}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted"
-            >
-              <ImagePlus className="size-5" aria-hidden="true" />
-            </button>
-          </>
-        )}
-        <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="sr-only">
-            {t('composer.label')}
-          </label>
-          <textarea
-            ref={textRef}
-            id={id}
-            rows={1}
-            value={text}
-            placeholder={file ? t('composer.captionPlaceholder') : t('composer.placeholder')}
-            aria-describedby={showCounter ? `${hintId} ${counterId}` : hintId}
-            aria-invalid={tooLong || undefined}
-            onChange={(e) => {
-              setText(e.target.value);
-              if (!editing && e.target.value) onTyping();
-            }}
-            onKeyDown={onKeyDown}
-            onBlur={onStopTyping}
-            className={cn(
-              'block max-h-40 min-h-11 w-full resize-none rounded-2xl border border-input bg-background px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
-              tooLong && 'border-destructive'
+    <div className="relative border-t border-border bg-card px-2 pb-1.5 pt-1.5 pb-safe sm:px-4" data-testid="composer">
+      <div className="mx-auto max-w-3xl space-y-1.5">
+        {(editing || replyTo || file || notice || fileError) && (
+          <div className="overflow-hidden rounded-xl border border-border bg-background">
+            {editing ? (
+              <div className="flex items-center gap-2 border-l-4 border-sun py-1 pl-3 pr-1">
+                <Pencil className="size-4 shrink-0" aria-hidden="true" />
+                <p className="min-w-0 flex-1 text-sm font-bold">{t('edit.editing')}</p>
+                <IconButton label={t('edit.cancel')} icon={<X />} onClick={onCancelEdit} />
+              </div>
+            ) : (
+              replyTo && <ReplyChip reply={replyTo} onCancel={onCancelReply} />
             )}
-          />
-          <span id={hintId} className="sr-only">
-            {t('composer.hint')}
-          </span>
-          {showCounter && (
-            <p id={counterId} className={cn('px-2 pt-1 text-right text-xs tabular', tooLong ? 'font-bold text-destructive' : 'text-muted-foreground')} aria-live="polite">
-              {t('composer.counter', { count: length, max: MESSAGE_MAX_LENGTH })}
-            </p>
-          )}
-        </div>
-        <button
-          type="submit"
-          disabled={!canSend}
-          aria-label={editing ? t('edit.save') : t('composer.send')}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-sun text-ink transition-opacity hover:brightness-95 disabled:opacity-40"
+            {file && (
+              <div className="flex items-center gap-3 py-1.5 pl-2 pr-1">
+                {file.url && (
+                  // eslint-disable-next-line @next/next/no-img-element -- local object URL of the picked photo
+                  <img src={file.url} alt={t('composer.photoPreview')} className="size-12 rounded-lg object-cover" />
+                )}
+                <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{file.file.name}</p>
+                <IconButton label={t('composer.removePhoto')} icon={<X />} onClick={clearFile} />
+              </div>
+            )}
+            {(notice || fileError) && (
+              <p role="alert" className="px-4 py-2 text-sm font-semibold text-destructive">
+                {fileError ?? notice}
+              </p>
+            )}
+          </div>
+        )}
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
         >
-          <SendHorizontal className="size-5" aria-hidden="true" />
-        </button>
-      </form>
+          <div
+            data-testid="composer-pill"
+            className={cn(
+              'flex min-w-0 flex-1 items-end rounded-[1.375rem] border border-border bg-background transition-colors duration-fast focus-within:border-ring',
+              tooLong && 'border-destructive focus-within:border-destructive'
+            )}
+          >
+            {!editing && (
+              <>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept={PHOTO_ACCEPT}
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(e) => void pickFile(e.target.files?.[0])}
+                  data-testid="composer-file"
+                />
+                <IconButton
+                  label={t('composer.attach')}
+                  icon={<ImagePlus />}
+                  onClick={() => fileRef.current?.click()}
+                  className="text-muted-foreground hover:text-foreground"
+                />
+              </>
+            )}
+            <div className="min-w-0 flex-1">
+              <label htmlFor={id} className="sr-only">
+                {t('composer.label')}
+              </label>
+              <textarea
+                ref={textRef}
+                id={id}
+                rows={1}
+                value={text}
+                enterKeyHint={coarse ? 'enter' : 'send'}
+                placeholder={file ? t('composer.captionPlaceholder') : t('composer.placeholder')}
+                aria-describedby={showCounter ? `${hintId} ${counterId}` : hintId}
+                aria-invalid={tooLong || undefined}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  if (!editing && e.target.value) onTyping();
+                }}
+                onKeyDown={onKeyDown}
+                onBlur={onStopTyping}
+                // The pill shows the focus (focus-within); the field itself draws no ring.
+                className={cn(
+                  'block max-h-36 min-h-11 w-full resize-none bg-transparent py-2.5 text-base leading-6 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0',
+                  editing ? 'pl-4 pr-3' : 'pr-4'
+                )}
+              />
+              <span id={hintId} className="sr-only">
+                {t('composer.hint')}
+              </span>
+              {showCounter && (
+                <p
+                  id={counterId}
+                  className={cn('pb-1.5 pr-4 text-right text-xs tabular', tooLong ? 'font-bold text-destructive' : 'text-muted-foreground')}
+                  aria-live="polite"
+                >
+                  {t('composer.counter', { count: length, max: MESSAGE_MAX_LENGTH })}
+                </p>
+              )}
+            </div>
+          </div>
+          <IconButton
+            type="submit"
+            variant="sun"
+            disabled={!canSend}
+            label={editing ? t('edit.save') : t('composer.send')}
+            icon={editing ? <Check /> : <SendHorizontal />}
+            data-ready={hasContent || undefined}
+            className={cn(hasContent ? 'scale-100' : 'scale-90')}
+          />
+        </form>
+      </div>
     </div>
   );
 }

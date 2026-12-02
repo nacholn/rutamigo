@@ -40,7 +40,7 @@ export function RankingBadges({ userId, className }: { userId?: string; classNam
     <section
       aria-labelledby="ranking-badges-title"
       data-testid="ranking-badges"
-      className={cn('rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6', className)}
+      className={cn('rounded-lg border border-border bg-card p-4 sm:p-5', className)}
     >
       <h2 id="ranking-badges-title" className="text-lg font-extrabold">
         {t('badges.title')}

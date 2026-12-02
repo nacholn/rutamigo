@@ -50,7 +50,7 @@ export function AvatarEditor({
   return (
     <section
       aria-labelledby="avatar-editor-title"
-      className={cn('rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6', className)}
+      className={cn('rounded-lg border border-border bg-card p-4 sm:p-5', className)}
     >
       <h2 id="avatar-editor-title" className="text-lg font-extrabold">
         {t('avatar.title')}

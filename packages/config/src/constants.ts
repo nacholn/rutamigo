@@ -10,6 +10,18 @@ export function isSupportedLocale(value: unknown): value is SupportedLocale {
   return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }
 
+/**
+ * Locales the public web serves and offers in its language switch (a subset of
+ * SUPPORTED_LOCALES). French is paused: its messages stay, /fr/* redirects to /en/*.
+ * Profiles, push texts and the backend still accept every SUPPORTED_LOCALE.
+ */
+export const WEB_LOCALES = ['es', 'en'] as const satisfies readonly SupportedLocale[];
+export type WebLocale = (typeof WEB_LOCALES)[number];
+
+export function isWebLocale(value: unknown): value is WebLocale {
+  return typeof value === 'string' && (WEB_LOCALES as readonly string[]).includes(value);
+}
+
 /** Text translated per locale (JSONB columns such as sports.name). `es` is always present. */
 export type LocalizedText = { es: string } & Partial<Record<SupportedLocale, string>>;
 

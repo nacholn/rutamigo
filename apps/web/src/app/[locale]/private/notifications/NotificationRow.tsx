@@ -38,7 +38,7 @@ export function NotificationRow({
       data-testid="notification-row"
       data-unread={item.isRead ? undefined : ''}
       className={cn(
-        'flex items-stretch gap-1 rounded-2xl border shadow-card transition-colors',
+        'flex items-stretch gap-1 rounded-lg border transition-colors',
         item.isRead ? 'border-border bg-card' : 'border-primary/40 bg-primary-soft'
       )}
     >

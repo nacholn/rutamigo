@@ -37,7 +37,7 @@ export function MyMonthCard({
     <section
       aria-labelledby="my-month-title"
       data-my-month={state}
-      className="relative overflow-hidden rounded-2xl bg-ink p-5 text-paper shadow-raised sm:p-6"
+      className="relative overflow-hidden rounded-lg bg-ink p-4 text-paper sm:p-5"
     >
       <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-gradient-route opacity-40 blur-3xl" aria-hidden="true" />
       <div className="relative">

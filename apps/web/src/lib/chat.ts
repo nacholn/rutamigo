@@ -211,6 +211,17 @@ export function conversationTitle(c: Pick<ConversationSummary, 'kind' | 'otherUs
   return c.meetup?.title ?? unknownName;
 }
 
+/** Lower case without accents: "Ángela" matches "angela". */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/** The list search: every word of `query` appears in the title (accents and case ignored). */
+export function matchesSearch(title: string, query: string): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = fold(title);
+  return words.every((word) => haystack.includes(word));
+}
+
 /** Whether a conversation matches a list filter (null = all). */
 export const matchesKind = (c: { kind: ConversationKind }, kind: ConversationKind | null) => kind === null || c.kind === kind;
 
@@ -280,6 +291,32 @@ export function groupsWithPrevious(previous: ChatMessage | undefined, message: C
   if (!previous.sender || previous.sender.userId !== message.sender?.userId) return false;
   if (dayKeyOf(previous.createdAt, timeZone) !== dayKeyOf(message.createdAt, timeZone)) return false;
   return Date.parse(message.createdAt) - Date.parse(previous.createdAt) < 5 * 60_000;
+}
+
+/** Sender name colours of group chats (tokens --chat-name-1…6). Full class names for Tailwind. */
+export const SENDER_NAME_CLASSES = [
+  'text-chat-name-1',
+  'text-chat-name-2',
+  'text-chat-name-3',
+  'text-chat-name-4',
+  'text-chat-name-5',
+  'text-chat-name-6',
+] as const;
+
+/** A stable colour per person (same user → same colour in every chat). */
+export function senderNameClass(userId: string | null | undefined): string {
+  if (!userId) return 'text-muted-foreground';
+  let hash = 0;
+  for (let i = 0; i < userId.length; i++) hash = (hash * 31 + userId.charCodeAt(i)) >>> 0;
+  return SENDER_NAME_CLASSES[hash % SENDER_NAME_CLASSES.length]!;
+}
+
+const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|️|‍\p{Extended_Pictographic})*\s*){1,3}$/u;
+
+/** 1–3 emojis and nothing else: shown big and without a bubble (Telegram). */
+export function isEmojiOnly(body: string | null | undefined): boolean {
+  const text = body?.trim();
+  return Boolean(text) && EMOJI_ONLY.test(text!);
 }
 
 // ── Errors ───────────────────────────────────────────────────────────────────────────────

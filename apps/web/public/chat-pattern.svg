@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none" stroke="#000" stroke-linecap="round">
+  <!-- Chat wallpaper tile: the lanes of the Rutamigo "r" (LOGO_LANES), used as a CSS mask. -->
+  <g transform="translate(-22 -18) scale(0.22)" stroke-width="40">
+    <path d="M174 424V276C174 180 238 124 322 124C344 124 362 128 376 136"/>
+    <path d="M254 424V276C254 228 282 204 322 204C332 204 338 205 344 208"/>
+    <circle cx="408" cy="186" r="22" fill="#000" stroke="none"/>
+  </g>
+  <g transform="translate(206 98) rotate(90) scale(0.15)" stroke-width="44">
+    <path d="M174 424V276C174 180 238 124 322 124C344 124 362 128 376 136"/>
+    <path d="M254 424V276C254 228 282 204 322 204C332 204 338 205 344 208"/>
+  </g>
+  <g transform="translate(14 150) rotate(-30) scale(0.1)" stroke-width="50">
+    <path d="M174 424V276C174 180 238 124 322 124C344 124 362 128 376 136"/>
+    <path d="M254 424V276C254 228 282 204 322 204C332 204 338 205 344 208"/>
+  </g>
+  <circle cx="150" cy="40" r="4" fill="#000" stroke="none"/>
+  <circle cx="60" cy="118" r="3" fill="#000" stroke="none"/>
+  <circle cx="176" cy="178" r="5" fill="#000" stroke="none"/>
+</svg>

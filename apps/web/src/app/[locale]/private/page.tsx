@@ -1,77 +1,47 @@
 'use client';
 
-import Link from 'next/link';
-import { MapPin, Pencil } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { SportBadge } from '@rutamigo/ui';
 import { MyNextMeetups } from '@/components/meetups/MyNextMeetups';
 import { useAuth } from '@/contexts/AuthContext';
-import { firstName } from '@/lib/utils';
 import { GroupsForYou } from './_explore/GroupsForYou';
 import { MeetupsForYou } from './_explore/MeetupsForYou';
+import { NewsTeaser } from './_explore/NewsTeaser';
 import { PeopleSection } from './_explore/PeopleSection';
+import { ProfileSummary } from './_explore/ProfileSummary';
 import { RankingTeaser } from './_explore/RankingTeaser';
 import { RoutesNearby } from './_explore/RoutesNearby';
 import { UnreadNotifications } from './_explore/UnreadNotifications';
 
 /**
- * Private home, Explore (docs/features/FEATURE_HOME.md): greeting with my town and sports, then
- * My next meetups · Meetups for you (my groups, else near me) · Groups for you · Routes near me · People · Rankings · Unread notifications. Each
- * section loads on its own with skeleton, empty and error (retry) states.
+ * Private home (docs/features/FEATURE_HOME.md), laid out like Strava's dashboard: on desktop
+ * three columns (my profile card · the feed · discovery rail), on mobile one column with a
+ * compact profile row, the feed and then the rail blocks. The feed is My next meetups +
+ * Meetups for you as activity cards; the rail has Unread notifications, Groups for you,
+ * Routes near me, People, Rankings and Novedades (latest news; hidden when there are none). Each block loads on its own with skeleton, empty and
+ * error (retry) states.
  */
 export default function PrivateHomePage() {
-  const t = useTranslations('private.home');
-  const sportsT = useTranslations('sports');
-  const levelsT = useTranslations('levels');
-  const locale = useLocale();
   const { profile } = useAuth();
   if (!profile) return null; // PrivateShell only renders us with a profile
 
-  const town = profile.municipality?.name ?? null;
-
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <section className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-8 text-paper shadow-raised sm:px-10 sm:py-10">
-        <div
-          className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-gradient-route opacity-50 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative">
-          <h1 className="text-3xl font-black sm:text-5xl">{t('greeting', { name: firstName(profile.name) })}</h1>
-          <p className="mt-3 flex items-center gap-2 text-paper/80">
-            <MapPin className="size-5 shrink-0 text-sun" aria-hidden="true" />
-            {town ? t('subtitle', { town }) : t('subtitleNoTown')}
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {profile.sports.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label={t('yourSports')}>
-                {profile.sports.map((s) => (
-                  <li key={s.sport}>
-                    <SportBadge sport={s.sport} variant="solid">
-                      {sportsT(`${s.sport}.name`)} · {levelsT(s.level)}
-                    </SportBadge>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link
-              href={`/${locale}/private/profile`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-sun hover:bg-paper/10"
-            >
-              <Pencil className="size-4" aria-hidden="true" />
-              {t('editProfile')}
-            </Link>
-          </div>
-        </div>
-      </section>
+    <div className="mx-auto max-w-2xl lg:grid lg:max-w-none lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:items-start lg:gap-4 xl:grid-cols-[16rem_minmax(0,1fr)_21rem]">
+      <aside className="lg:sticky lg:top-[calc(var(--ra-sticky-top)+1rem)]">
+        <ProfileSummary profile={profile} />
+      </aside>
 
-      <MyNextMeetups />
-      <MeetupsForYou profile={profile} />
-      <GroupsForYou profile={profile} />
-      <RoutesNearby profile={profile} />
-      <PeopleSection />
-      <RankingTeaser />
-      <UnreadNotifications />
+      <div className="mt-3 space-y-5 lg:mt-0" data-testid="home-feed">
+        <MyNextMeetups />
+        <MeetupsForYou profile={profile} />
+      </div>
+
+      <div className="mt-5 space-y-3 lg:mt-0" data-testid="home-rail">
+        <UnreadNotifications />
+        <GroupsForYou profile={profile} />
+        <RoutesNearby profile={profile} />
+        <PeopleSection />
+        <RankingTeaser />
+        <NewsTeaser />
+      </div>
     </div>
   );
 }

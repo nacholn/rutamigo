@@ -57,7 +57,7 @@ export function MeetupHero({
   const otherZone = meetup.timezone !== viewerTimeZone;
 
   return (
-    <header className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+    <header className="overflow-hidden -mx-4 border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x">
       {meetup.mainImagePathBase && (
         <ResponsiveImage
           pathBase={meetup.mainImagePathBase}
@@ -68,7 +68,7 @@ export function MeetupHero({
           className="aspect-[2/1] w-full sm:aspect-[5/2]"
         />
       )}
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <SportBadge sport={meetup.sport}>{sportsT(`${meetup.sport}.name`)}</SportBadge>
           {meetup.discipline && (
@@ -205,15 +205,15 @@ export function MeetupStatGrid({ meetup }: { meetup: StatsData }) {
   const attributes = getSportAttributes(meetup.sport, 'meetup').filter((a) => meetup.attributes[a.key] === true);
 
   return (
-    <div className="space-y-3">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="-mx-4 border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x space-y-3 px-4 py-3">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-2xl border border-border bg-card p-4 shadow-card">
-            <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground [&_svg]:size-4">
+          <div key={tile.label} className="min-w-0">
+            <dt className="flex items-center gap-1 text-xs text-muted-foreground [&_svg]:size-3.5">
               <span aria-hidden="true">{tile.icon}</span>
               {tile.label}
             </dt>
-            <dd className="mt-1 text-xl font-black tabular">{tile.value}</dd>
+            <dd className="text-xl font-bold leading-tight tabular">{tile.value}</dd>
           </div>
         ))}
       </dl>

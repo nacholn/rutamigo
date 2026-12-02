@@ -97,7 +97,7 @@ export function SubheaderOutlet({ className }: { className?: string }) {
       data-ra-slot="subheader"
       hidden={!filled}
       className={cn(
-        'sticky top-header z-subheader border-b border-border bg-background/95 backdrop-blur',
+        'sticky top-header z-subheader border-b border-border bg-card',
         className
       )}
     />
@@ -116,7 +116,7 @@ export function SubfooterOutlet({ className }: { className?: string }) {
       data-ra-slot="subfooter"
       hidden={!filled}
       className={cn(
-        'fixed inset-x-0 bottom-nav-offset z-subfooter border-t border-border bg-background/95 backdrop-blur',
+        'fixed inset-x-0 bottom-nav-offset z-subfooter border-t border-border bg-card',
         className
       )}
     />

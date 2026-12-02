@@ -4,11 +4,13 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 
 /**
  * Frame of the public group pages: the landing header on an Ink band (it is transparent and
- * light-on-dark), the page, and the footer.
+ * light-on-dark), the page, and the footer. `jsonLd`: a server-built
+ * `<script type="application/ld+json">` body (jsonLdHtml).
  */
-export function PublicGroupsFrame({ locale, children }: { locale: string; children: ReactNode }) {
+export function PublicGroupsFrame({ locale, children, jsonLd }: { locale: string; children: ReactNode; jsonLd?: string }) {
   return (
     <>
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
       <div className="relative bg-ink pt-header">
         <SiteHeader locale={locale} />
       </div>

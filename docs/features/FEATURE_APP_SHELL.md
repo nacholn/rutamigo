@@ -27,14 +27,14 @@ defects fixed (see the end).
 
 | Variable | Value | Utility |
 |---|---|---|
-| `--ra-header-h` | 4.25rem | `h-header`, `top-header` |
+| `--ra-header-h` | 3.5rem | `h-header`, `top-header` |
 | `--ra-subheader-h` | 3.5rem | `h-subheader` |
 | `--ra-safe-bottom` | `env(safe-area-inset-bottom, 0px)` | — |
-| `--ra-bottom-nav-h` | `4rem + safe area` | `h-bottom-nav` |
+| `--ra-bottom-nav-h` | `3.5rem + safe area` | `h-bottom-nav` |
 | `--ra-subfooter-h` | 4.5rem | `min-h-subfooter` |
 | `--ra-nav-offset` | tab bar height; **0** from `lg` and while the keyboard is open | `bottom-nav-offset` |
 | `--ra-sticky-top` | header (+ subheader when filled) | `top-sticky` |
-| `--ra-shell-bottom` | nav offset (+ subfooter when filled) + 2rem | `pb-shell-bottom` |
+| `--ra-shell-bottom` | nav offset (+ subfooter when filled) + 1rem | `pb-shell-bottom` |
 
 The shell root carries `data-ra-shell` plus `data-ra-subheader` / `data-ra-subfooter` while a
 page fills those slots; theme.css recomputes `--ra-sticky-top` and `--ra-shell-bottom` from them.

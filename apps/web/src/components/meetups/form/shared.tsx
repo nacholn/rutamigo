@@ -40,7 +40,7 @@ export function OptionalLabel({ children }: { children: ReactNode }) {
 /** A card holding one step's fields. */
 export function StepCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section className="space-y-5 rounded-lg border border-border bg-card p-4 sm:p-5">
       <h2 className="text-xl font-extrabold">{title}</h2>
       {children}
     </section>

@@ -24,7 +24,7 @@ export function PeopleSection() {
         </Link>
         <Link
           href={`/${locale}/private/contacts`}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-bold text-primary hover:bg-primary-soft"
         >
           <Contact className="size-4" aria-hidden="true" />
           {t('contactsCta')}

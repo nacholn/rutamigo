@@ -233,6 +233,8 @@ error). Tests: `__tests__/routes.test.tsx` y `__tests__/routes-lib.test.ts`.
 
 ## Web
 
+Sitemap y `<head>` de la ficha pública (título con distancia y municipio, descripción con desnivel): [FEATURE_SEO.md](FEATURE_SEO.md).
+
 Todo en `apps/web` (textos en `routes.*` de `messages/{es,en,fr}.json`). Lógica pura en
 `src/lib/routes.ts`: rutas de URL, filtros, comprobaciones del GPX, borrador del formulario
 (validado con `parseRoutePayload`), diff de la edición y traducción de errores.

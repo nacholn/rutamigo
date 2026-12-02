@@ -26,6 +26,8 @@ const optionalEnvVars = {
   SMTP_PASS: '',
   EMAIL_FROM: 'noreply@rutamigo.com',
   EMAIL_FROM_NAME: 'Rutamigo',
+  DEEPL_API_KEY: '',
+  GOOGLE_TRANSLATE_API_KEY: '',
 } as const;
 
 type RequiredEnvVar = (typeof requiredEnvVars)[number];
@@ -101,6 +103,14 @@ export const env = {
   },
   get isEmailConfigured(): boolean {
     return Boolean(this.smtpHost);
+  },
+  /** DeepL API key (free keys end in `:fx`). Article translation, first choice. */
+  get deeplApiKey(): string {
+    return getOptionalEnv('DEEPL_API_KEY');
+  },
+  /** Google Cloud Translation v2 key. Article translation fallback. */
+  get googleTranslateApiKey(): string {
+    return getOptionalEnv('GOOGLE_TRANSLATE_API_KEY');
   },
 };
 

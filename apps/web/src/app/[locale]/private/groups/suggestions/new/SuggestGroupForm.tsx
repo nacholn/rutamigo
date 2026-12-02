@@ -127,7 +127,7 @@ export function SuggestGroupForm() {
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
         {formError && <Alert>{formError}</Alert>}
 
-        <section className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <section className="space-y-5 rounded-lg border border-border bg-card p-4 sm:p-5">
           <Field id="suggest-name" label={t('name')} error={message('name')}>
             {(aria) => (
               <TextInput

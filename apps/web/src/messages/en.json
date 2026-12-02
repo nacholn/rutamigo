@@ -9,7 +9,8 @@
     "join": "Join",
     "language": "Language",
     "login": "Sign in",
-    "account": "My account"
+    "account": "My account",
+    "news": "News"
   },
   "hero": {
     "eyebrow": "Running · Trail · Hiking",
@@ -154,7 +155,9 @@
   },
   "footer": {
     "tagline": "Group running, trail, hiking and cycling.",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "news": "News",
+    "links": "Links"
   },
   "languages": {
     "es": "Español",
@@ -386,6 +389,22 @@
         "seeAll": "See all",
         "empty": "You're all caught up: no unread notifications.",
         "all": "See notifications"
+      },
+      "feed": {
+        "open": "View meetup",
+        "stats": {
+          "distance": "Distance",
+          "elevation": "Elevation",
+          "pace": "Pace",
+          "speed": "Speed",
+          "level": "Level"
+        }
+      },
+      "links": {
+        "label": "Shortcuts",
+        "meetups": "My meetups",
+        "groups": "My groups",
+        "routes": "Routes"
       }
     },
     "error": {
@@ -854,7 +873,11 @@
       "ctaText": "Create your free account, pick your sports and head out with your group.",
       "ctaJoin": "Join on Rutamigo",
       "ctaOpen": "Open in Rutamigo",
-      "ctaRegister": "Create account"
+      "ctaRegister": "Create account",
+      "breadcrumb": "Groups",
+      "seoIn": "{sports} group in {place}",
+      "seoAnywhere": "{sports} group",
+      "seoMembers": "{count, plural, one {# member} other {# members}}"
     }
   },
   "meetups": {
@@ -1295,7 +1318,10 @@
       "ctaText": "Sign in to join, bring a friend and chat with the group.",
       "ctaJoin": "Sign in to join",
       "ctaOpen": "Open in Rutamigo",
-      "ctaRegister": "Create an account"
+      "ctaRegister": "Create an account",
+      "breadcrumb": "Meetups",
+      "seoTitle": "{title} · {sport} in {place}",
+      "seoWhen": "{sport} on {when} in {place}"
     },
     "home": {
       "title": "My next meetups",
@@ -1641,7 +1667,11 @@
         "dm": "You haven't talked to any friend yet.",
         "group": "Your group chats will show up here.",
         "meetup": "Chats of the meetups you join will show up here."
-      }
+      },
+      "search": "Search chats",
+      "searchEmpty": "No chat matches “{query}”.",
+      "rowActions": "Options for “{title}”",
+      "clearSearch": "Clear search"
     },
     "preview": {
       "none": "No messages yet",
@@ -1698,7 +1728,10 @@
         "title": "This chat is not available",
         "body": "You may no longer be a member, or the conversation is gone."
       },
-      "error": "We couldn't load the chat."
+      "error": "We couldn't load the chat.",
+      "newCount": "{count, plural, one {# new message} other {# new messages}}",
+      "pickConversation": "Pick a conversation",
+      "pickConversationBody": "Your chats with friends, groups and meetups are on the left."
     },
     "mute": {
       "menu": "Mute chat",
@@ -1737,7 +1770,12 @@
       "failed": "Not sent",
       "retry": "Retry",
       "discard": "Discard",
-      "sentBy": "{name}, {time}"
+      "sentBy": "{name}, {time}",
+      "sent": "Sent",
+      "copy": "Copy",
+      "copied": "Message copied",
+      "copyError": "Couldn't copy it.",
+      "swipeReply": "Swipe to reply"
     },
     "reactions": {
       "picker": "React",
@@ -1792,6 +1830,22 @@
       "two": "{first} and {second} are typing…",
       "many": "Several people are typing…",
       "someone": "Someone is typing…"
+    },
+    "pinned": {
+      "label": "Chat meetup",
+      "nextMeetup": "Next meetup",
+      "open": "Open the meetup “{title}”",
+      "join": "I'm in",
+      "joinWaitlist": "Waitlist",
+      "collapse": "Hide meetup details",
+      "expand": "Show meetup details"
+    },
+    "swipe": {
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "read": "Read",
+      "markedRead": "Marked as read",
+      "readError": "We couldn't mark it as read."
     }
   },
   "rankings": {
@@ -2167,16 +2221,21 @@
       "title": "Routes",
       "subtitle": "Routes for running, trail running and hiking, with their track, elevation and estimated time.",
       "emptyBody": "No published routes yet. Sign in and upload the first one.",
-      "metaTitle": "Running, trail and hiking routes | Rutamigo",
+      "metaTitle": "Running, trail and hiking routes",
       "metaDescription": "Find routes with GPX track, distance, elevation and estimated time, and meet up to do them together.",
-      "detailMetaTitle": "Route | Rutamigo",
+      "detailMetaTitle": "Route",
       "allRoutes": "All routes",
       "by": "Uploaded by {name}",
       "ctaTitle": "Hit the route with people",
       "ctaText": "Join Rutamigo to save routes, upload yours and meet up to do them together.",
       "ctaOpen": "Open in Rutamigo",
       "ctaJoin": "Sign in to Rutamigo",
-      "ctaRegister": "Create account"
+      "ctaRegister": "Create account",
+      "breadcrumb": "Routes",
+      "seoTitle": "{title} · {distance} in {place}",
+      "seoTitleNoDistance": "{title} in {place}",
+      "seoFrom": "{sports} route from {place}",
+      "seoGain": "{meters} m elevation gain"
     }
   },
   "push": {
@@ -2204,5 +2263,54 @@
       "subscribe": "We could not enable notifications. Please try again.",
       "unsubscribe": "We could not turn notifications off. Please try again."
     }
+  },
+  "articles": {
+    "sections": {
+      "news": {
+        "title": "News",
+        "intro": "Races, events, clubs and news on running, trail, trekking and cycling, focused on Madrid and its mountains.",
+        "metaTitle": "Running, trail, trekking and cycling news",
+        "metaDescription": "Races, championships, events and clubs for running, trail, trekking and cycling in Madrid, plus Rutamigo news for going out together."
+      }
+    },
+    "readingTime": "{count, plural, one {# min read} other {# min read}}",
+    "empty": "No news published yet.",
+    "pagination": "News pages",
+    "previous": "Newer",
+    "next": "Older",
+    "pageOf": "Page {page} of {pages}",
+    "rss": "Subscribe via RSS",
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbHome": "Home",
+    "publishedOn": "Published on {date}",
+    "updatedOn": "updated on {date}",
+    "ctaLabel": "Join Rutamigo",
+    "ctaTitle": "Hit the trail together",
+    "ctaText": "Find groups and meetups for your sport, level and pace in your town.",
+    "ctaJoin": "Create a free account",
+    "ctaGroups": "Browse groups",
+    "more": "More news",
+    "feedTitle": "Rutamigo · News",
+    "feedDescription": "The latest news from Rutamigo.",
+    "teaser": {
+      "title": "News",
+      "seeAll": "See all"
+    },
+    "categories": {
+      "competition": "Races",
+      "event": "Events",
+      "club": "Clubs",
+      "general": "News"
+    },
+    "filters": {
+      "label": "Filter news",
+      "category": "Type of news",
+      "sport": "Sport",
+      "allCategories": "All",
+      "allSports": "All sports"
+    },
+    "emptyFiltered": "No news matches these filters.",
+    "clearFilters": "See all news",
+    "photoCredit": "Photo: {credit}"
   }
 }

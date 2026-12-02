@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDown, RotateCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ChatMessage, ConversationDetail } from '@rutamigo/config';
@@ -60,6 +60,9 @@ export function MessageList(props: MessageListProps) {
     count: 0,
   });
   const [showJump, setShowJump] = useState(false);
+  const [newCount, setNewCount] = useState(0);
+  /** Last id of the first page: anything newer arrived live and rises in. */
+  const liveFrom = useRef<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -67,6 +70,7 @@ export function MessageList(props: MessageListProps) {
     if (el) el.scrollTop = el.scrollHeight;
     atBottom.current = true;
     setShowJump(false);
+    setNewCount(0);
     onAtBottomChange(true);
   }, [onAtBottomChange]);
 
@@ -80,13 +84,17 @@ export function MessageList(props: MessageListProps) {
     const count = items.length + pending.length;
     if (before.count === 0 && count > 0) {
       el.scrollTop = el.scrollHeight;
+      liveFrom.current ??= lastId;
     } else if (firstId && before.firstId && compareMessageIds(firstId, before.firstId) < 0) {
       el.scrollTop += el.scrollHeight - before.height;
     } else if (count > before.count || (lastId && lastId !== before.lastId)) {
       const last = items[items.length - 1];
       const mineArrived = pending.length > 0 || (last && last.sender?.userId === myId);
       if (atBottom.current || mineArrived) el.scrollTop = el.scrollHeight;
-      else setShowJump(true);
+      else {
+        setShowJump(true);
+        setNewCount((n) => n + Math.max(1, count - before.count));
+      }
     }
     snapshot.current = { height: el.scrollHeight, firstId, lastId, count };
   }, [items, pending, myId]);
@@ -99,7 +107,10 @@ export function MessageList(props: MessageListProps) {
       atBottom.current = bottom;
       onAtBottomChange(bottom);
     }
-    if (bottom) setShowJump(false);
+    if (bottom) {
+      setShowJump(false);
+      setNewCount(0);
+    }
     if (el.scrollTop < LOAD_OLDER_PX && hasOlder && !loadingOlder && !olderError) onLoadOlder();
   };
 
@@ -119,6 +130,10 @@ export function MessageList(props: MessageListProps) {
     setHighlightId(messageId);
   };
 
+  // My pending bubbles join my last sent one (same group, same tight corners).
+  const lastItem = items[items.length - 1];
+  const followsMine =
+    Boolean(lastItem) && lastItem.kind !== 'system' && !lastItem.hidden && !lastItem.deletedAt && lastItem.sender?.userId === myId;
   const dayLabel = (day: string) => {
     const relative = relativeDay(day, timeZone);
     if (relative === 'today') return t('today');
@@ -127,7 +142,7 @@ export function MessageList(props: MessageListProps) {
   };
 
   return (
-    <div className="relative min-h-0 flex-1">
+    <div className="ra-chat-wallpaper relative min-h-0 flex-1" style={wallpaperStyle(detail)} data-testid="chat-wallpaper">
       <div
         ref={ref}
         onScroll={onScroll}
@@ -169,27 +184,33 @@ export function MessageList(props: MessageListProps) {
               </div>
               {items.map((message, index) => {
                 const previous = items[index - 1];
+                const next = items[index + 1];
                 const day = dayKeyOf(message.createdAt, timeZone);
                 const newDay = !previous || dayKeyOf(previous.createdAt, timeZone) !== day;
+                // My pending bubbles follow the last message: it is not the end of my group then.
+                const tail = next ? !groupsWithPrevious(message, next, timeZone) : !(pending.length > 0 && followsMine);
+                const live = liveFrom.current !== null && compareMessageIds(message.id, liveFrom.current) > 0;
                 return (
                   <Fragment key={message.id}>
                     {newDay && (
-                      <div className="flex justify-center px-4 pb-1 pt-4" role="separator" aria-label={dayLabel(day)}>
-                        <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-muted-foreground">{dayLabel(day)}</span>
+                      <div className="flex justify-center px-4 pb-1 pt-3" role="separator" aria-label={dayLabel(day)}>
+                        <span className="rounded-full bg-card/90 px-2.5 py-0.5 text-xs font-bold text-muted-foreground">{dayLabel(day)}</span>
                       </div>
                     )}
                     {message.kind === 'system' ? (
                       <SystemMessage message={message} />
                     ) : (
-                      <ThreadBubble {...props} message={message} grouped={!newDay && groupsWithPrevious(previous, message, timeZone)} highlighted={highlightId === message.id} onQuoteClick={jumpTo} locale={locale} detail={detail} />
+                      <ThreadBubble {...props} message={message} grouped={!newDay && groupsWithPrevious(previous, message, timeZone)} tail={tail} animate={live} highlighted={highlightId === message.id} onQuoteClick={jumpTo} locale={locale} detail={detail} />
                     )}
                   </Fragment>
                 );
               })}
-              {pending.map((item) => (
+              {pending.map((item, index) => (
                 <PendingBubble
                   key={item.localId}
                   item={item}
+                  grouped={index > 0 || followsMine}
+                  last={index === pending.length - 1}
                   onRetry={() => props.onRetryPending(item.localId)}
                   onDiscard={() => props.onDiscardPending(item.localId)}
                 />
@@ -202,19 +223,37 @@ export function MessageList(props: MessageListProps) {
         <button
           type="button"
           onClick={scrollToBottom}
-          className="absolute bottom-3 right-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-sun px-4 text-sm font-extrabold text-ink shadow-raised"
+          aria-label={t('jumpToLatest')}
+          title={t('jumpToLatest')}
+          className="press ra-bubble-in absolute bottom-3 right-4 inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-raised hover:bg-muted"
         >
-          <ArrowDown className="size-4" aria-hidden="true" />
-          {t('jumpToLatest')}
+          <ArrowDown className="size-5" aria-hidden="true" />
+          {newCount > 0 && (
+            <span
+              className="absolute -top-2 left-1/2 inline-flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full bg-primary px-1 text-xs font-extrabold text-primary-foreground tabular"
+              data-testid="jump-count"
+            >
+              <span aria-hidden="true">{newCount > 99 ? '99+' : newCount}</span>
+              <span className="sr-only">{t('newCount', { count: newCount })}</span>
+            </span>
+          )}
         </button>
       )}
     </div>
   );
 }
 
+/** The wallpaper takes the meetup's sport colour; DMs and groups use the neutral one. */
+function wallpaperStyle(detail: ConversationDetail): CSSProperties | undefined {
+  const sport = detail.kind === 'meetup' ? detail.meetup?.sport : null;
+  return sport ? ({ '--ra-pattern-color': `var(--sport-${sport})` } as CSSProperties) : undefined;
+}
+
 function ThreadBubble({
   message,
   grouped,
+  tail,
+  animate,
   highlighted,
   onQuoteClick,
   locale,
@@ -229,6 +268,8 @@ function ThreadBubble({
 }: MessageListProps & {
   message: ChatMessage;
   grouped: boolean;
+  tail: boolean;
+  animate: boolean;
   highlighted: boolean;
   onQuoteClick: (id: string) => void;
   locale: string;
@@ -240,6 +281,8 @@ function ThreadBubble({
       message={message}
       mine={mine}
       grouped={grouped}
+      tail={tail}
+      animate={animate}
       showSender={detail.kind !== 'dm'}
       time={formatMeetupTime(message.createdAt, locale, timeZone)}
       highlighted={highlighted}

@@ -1,10 +1,11 @@
 import { getRequestConfig } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from '@rutamigo/config';
+import { DEFAULT_LOCALE, WEB_LOCALES, type WebLocale } from '@rutamigo/config';
 
-export const locales = SUPPORTED_LOCALES;
-export type Locale = SupportedLocale;
-export const defaultLocale: Locale = DEFAULT_LOCALE;
+/** Locales the web serves: es and en (French is paused; /fr/* redirects to /en/*, see middleware). */
+export const locales = WEB_LOCALES;
+export type Locale = WebLocale;
+export const defaultLocale: Locale = DEFAULT_LOCALE as Locale;
 
 export function isLocale(value: string | undefined): value is Locale {
   return !!value && (locales as readonly string[]).includes(value);

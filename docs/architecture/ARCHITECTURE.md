@@ -87,6 +87,7 @@ navegador ─► realtime (Socket.IO, :3003, /socket.io) ◄── LISTEN ra_eve
 | `GET·PATCH /api/private/notification-preferences` | private | Preferencias por tipo y canal (`inApp`, `push`, `email`) |
 | `GET·POST /api/private/routes` · `GET·PATCH·DELETE /api/private/routes/:idOrSlug` · `GET·POST …/:id/images` · `DELETE …/images/:imageId` · `GET /api/private/groups/:id/routes` · `POST·DELETE …/routes/:routeId` | private | Rutas: subida GPX o manual, buscador, detalle con polilínea, fotos, rutas de grupo (ver [FEATURE_ROUTES.md](../features/FEATURE_ROUTES.md)) |
 | `GET /api/public/routes` · `GET /api/public/routes/:slug` | public | Rutas publicadas |
+| `GET /api/public/sitemap` | public | Slugs de las citas futuras públicas, grupos públicos y rutas publicadas para `sitemap.xml` (ver [FEATURE_SEO.md](../features/FEATURE_SEO.md)) |
 | `POST /api/webadmin/auth/login` · `POST /api/webadmin/auth/refresh` | webadmin | Sesión del panel |
 | `GET /api/webadmin/sports` | webadmin | Catálogo completo, también lo inactivo |
 | `GET /api/webadmin/municipalities` | webadmin | Mismo buscador que el público |

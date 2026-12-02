@@ -337,7 +337,12 @@ describe('private Explore home', () => {
     const { container } = render(withIntl(<PrivateHomePage />));
     expect(screen.getByRole('heading', { level: 1, name: 'Hola, Ana' })).toBeInTheDocument();
     const order = [...container.querySelectorAll('[data-explore-section]')].map((s) => s.getAttribute('data-explore-section'));
-    expect(order).toEqual(['my-next-meetups', 'meetups-for-you', 'groups-for-you', 'routes', 'people', 'rankings', 'notifications']);
+    // Feed first (my meetups, then for you), then the discovery rail.
+    // «Novedades» (news) shows while loading and hides when there are none.
+    expect(order).toEqual(['my-next-meetups', 'meetups-for-you', 'notifications', 'groups-for-you', 'routes', 'people', 'rankings', 'news']);
+    const feed = screen.getByTestId('home-feed');
+    expect(feed.querySelector('[data-explore-section="meetups-for-you"]')).not.toBeNull();
+    expect(screen.getByTestId('home-rail').querySelector('[data-explore-section="groups-for-you"]')).not.toBeNull();
     for (const name of ['Mis próximas citas', 'Citas para ti', 'Grupos para ti', 'Notificaciones sin leer']) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     }
@@ -347,7 +352,7 @@ describe('private Explore home', () => {
   it('asks for meetups of my groups, then (none) meetups and groups near my town, with my only sport', async () => {
     route({});
     render(withIntl(<PrivateHomePage />));
-    await waitFor(() => expect(api).toHaveBeenCalledTimes(7));
+    await waitFor(() => expect(api).toHaveBeenCalledTimes(8));
     const paths = api.mock.calls.map(([path]) => path);
     expect(paths).toContain('/api/private/routes?near=28079&radiusKm=25&limit=3');
     expect(paths).toContain('/api/private/meetups?going=true&limit=3');
@@ -356,6 +361,7 @@ describe('private Explore home', () => {
     expect(paths).toContain('/api/private/groups?near=28079&radiusKm=25&sport=running&limit=12');
     expect(paths).toContain('/api/private/notifications?unreadOnly=true&limit=3');
     expect(paths).toContain('/api/private/rankings?period=current&category=general&sport=all&limit=3');
+    expect(paths).toContain('/api/private/articles?locale=es&limit=3');
   });
 
   it('without a town: no near-me requests, a CTA to complete the profile', async () => {
@@ -366,7 +372,7 @@ describe('private Explore home', () => {
     await waitFor(() => expect(screen.getAllByRole('link', { name: 'Añadir mi municipio' })).toHaveLength(2));
     expect(screen.getAllByRole('link', { name: 'Añadir mi municipio' })[0]).toHaveAttribute('href', '/es/private/profile');
     // Routes still load (all of them, no town filter).
-    await waitFor(() => expect(api).toHaveBeenCalledTimes(5));
+    await waitFor(() => expect(api).toHaveBeenCalledTimes(6));
     expect(api.mock.calls.some(([path]) => path.includes('near='))).toBe(false);
   });
 

@@ -181,7 +181,7 @@ function ReadyGroup({
           : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-2 sm:space-y-3">
       <DetailSubheader
         title={overview.name}
         backFallbackHref={`/${locale}/private/groups`}
@@ -208,7 +208,7 @@ function ReadyGroup({
       {role && (
         <Link
           href={groupSeriesPath(locale, overview.slug)}
-          className="flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 font-bold shadow-card transition-colors hover:bg-muted"
+          className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 font-bold shadow-card transition-colors hover:bg-muted"
         >
           <Repeat className="size-5 shrink-0 text-secondary" aria-hidden="true" />
           <span className="min-w-0 flex-1">

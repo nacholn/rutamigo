@@ -30,6 +30,11 @@ Subida de GPX (mapa estático, distancia y desnivel calculados), rutas de grupo 
 ## Fase 5 — Social y notificaciones
 Amistades, comentarios en citas, notificaciones in-app, Web Push y emails.
 
+## Noticias (hecha)
+Noticias es/en gestionadas desde webadmin con traducción automática, SEO completo, RSS y
+«Novedades». La web pasa a servir solo es y en (francés en pausa). Ver
+[FEATURE_ARTICLES.md](../features/FEATURE_ARTICLES.md).
+
 ## Más adelante
 Chat de grupo, rankings, valoraciones de citas, apps nativas (Capacitor), más deportes
 (se añaden con una migración que inserte filas en `sports` / `sport_disciplines`).

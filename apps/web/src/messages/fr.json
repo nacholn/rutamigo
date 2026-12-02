@@ -9,7 +9,8 @@
     "join": "Rejoindre",
     "language": "Langue",
     "login": "Connexion",
-    "account": "Mon compte"
+    "account": "Mon compte",
+    "news": "Actualités"
   },
   "hero": {
     "eyebrow": "Course · Trail · Randonnée",
@@ -154,7 +155,9 @@
   },
   "footer": {
     "tagline": "Course, trail, randonnée et vélo en groupe.",
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "news": "Actualités",
+    "links": "Liens"
   },
   "languages": {
     "es": "Español",
@@ -386,6 +389,22 @@
         "seeAll": "Tout voir",
         "empty": "Tu es à jour : aucune notification non lue.",
         "all": "Voir les notifications"
+      },
+      "feed": {
+        "open": "Voir la sortie",
+        "stats": {
+          "distance": "Distance",
+          "elevation": "Dénivelé",
+          "pace": "Allure",
+          "speed": "Vitesse",
+          "level": "Niveau"
+        }
+      },
+      "links": {
+        "label": "Accès rapides",
+        "meetups": "Mes sorties",
+        "groups": "Mes groupes",
+        "routes": "Itinéraires"
       }
     },
     "error": {
@@ -854,7 +873,11 @@
       "ctaText": "Crée ton compte gratuit, choisis tes sports et sors avec ton groupe.",
       "ctaJoin": "Rejoindre sur Rutamigo",
       "ctaOpen": "Ouvrir dans Rutamigo",
-      "ctaRegister": "Créer un compte"
+      "ctaRegister": "Créer un compte",
+      "breadcrumb": "Groupes",
+      "seoIn": "Groupe de {sports} à {place}",
+      "seoAnywhere": "Groupe de {sports}",
+      "seoMembers": "{count, plural, one {# membre} other {# membres}}"
     }
   },
   "meetups": {
@@ -1295,7 +1318,10 @@
       "ctaText": "Connecte-toi pour t’inscrire, amener quelqu’un et parler avec le groupe.",
       "ctaJoin": "Se connecter pour s’inscrire",
       "ctaOpen": "Ouvrir dans Rutamigo",
-      "ctaRegister": "Créer un compte"
+      "ctaRegister": "Créer un compte",
+      "breadcrumb": "Sorties",
+      "seoTitle": "{title} · {sport} à {place}",
+      "seoWhen": "{sport} le {when} à {place}"
     },
     "home": {
       "title": "Mes prochaines sorties",
@@ -1641,7 +1667,11 @@
         "dm": "Tu n'as encore parlé avec aucun ami.",
         "group": "Les chats de tes groupes apparaîtront ici.",
         "meetup": "Les chats des sorties auxquelles tu t’inscris apparaîtront ici."
-      }
+      },
+      "search": "Rechercher des chats",
+      "searchEmpty": "Aucun chat ne correspond à « {query} ».",
+      "rowActions": "Options de « {title} »",
+      "clearSearch": "Effacer la recherche"
     },
     "preview": {
       "none": "Pas encore de messages",
@@ -1698,7 +1728,10 @@
         "title": "Ce chat n'est pas disponible",
         "body": "Tu n'en fais peut-être plus partie, ou la conversation n'existe plus."
       },
-      "error": "Impossible de charger le chat."
+      "error": "Impossible de charger le chat.",
+      "newCount": "{count, plural, one {# nouveau message} other {# nouveaux messages}}",
+      "pickConversation": "Choisis une conversation",
+      "pickConversationBody": "Tes chats avec tes amis, groupes et sorties sont à gauche."
     },
     "mute": {
       "menu": "Mettre le chat en sourdine",
@@ -1737,7 +1770,12 @@
       "failed": "Non envoyé",
       "retry": "Réessayer",
       "discard": "Abandonner",
-      "sentBy": "{name}, {time}"
+      "sentBy": "{name}, {time}",
+      "sent": "Envoyé",
+      "copy": "Copier",
+      "copied": "Message copié",
+      "copyError": "Impossible de copier.",
+      "swipeReply": "Glisse pour répondre"
     },
     "reactions": {
       "picker": "Réagir",
@@ -1792,6 +1830,22 @@
       "two": "{first} et {second} écrivent…",
       "many": "Plusieurs personnes écrivent…",
       "someone": "Quelqu’un écrit…"
+    },
+    "pinned": {
+      "label": "Sortie du chat",
+      "nextMeetup": "Prochaine sortie",
+      "open": "Voir la sortie « {title} »",
+      "join": "J'y vais",
+      "joinWaitlist": "Liste d'attente",
+      "collapse": "Masquer les détails de la sortie",
+      "expand": "Afficher les détails de la sortie"
+    },
+    "swipe": {
+      "mute": "Mettre en sourdine",
+      "unmute": "Réactiver",
+      "read": "Lu",
+      "markedRead": "Marqué comme lu",
+      "readError": "Impossible de le marquer comme lu."
     }
   },
   "rankings": {
@@ -2167,16 +2221,21 @@
       "title": "Parcours",
       "subtitle": "Des parcours de course, de trail et de randonnée, avec leur tracé, leur dénivelé et leur temps estimé.",
       "emptyBody": "Pas encore de parcours publiés. Connecte-toi et publie le premier.",
-      "metaTitle": "Parcours de course, trail et randonnée | Rutamigo",
+      "metaTitle": "Parcours de course, trail et randonnée",
       "metaDescription": "Trouve des parcours avec tracé GPX, distance, dénivelé et temps estimé, et retrouvez-vous pour les faire ensemble.",
-      "detailMetaTitle": "Parcours | Rutamigo",
+      "detailMetaTitle": "Parcours",
       "allRoutes": "Tous les parcours",
       "by": "Publié par {name}",
       "ctaTitle": "Prends la route avec du monde",
       "ctaText": "Rejoins Rutamigo pour enregistrer des parcours, publier les tiens et te retrouver pour les faire ensemble.",
       "ctaOpen": "Ouvrir dans Rutamigo",
       "ctaJoin": "Se connecter à Rutamigo",
-      "ctaRegister": "Créer un compte"
+      "ctaRegister": "Créer un compte",
+      "breadcrumb": "Parcours",
+      "seoTitle": "{title} · {distance} à {place}",
+      "seoTitleNoDistance": "{title} à {place}",
+      "seoFrom": "Parcours de {sports} au départ de {place}",
+      "seoGain": "{meters} m de dénivelé positif"
     }
   },
   "push": {
@@ -2204,5 +2263,54 @@
       "subscribe": "Impossible d’activer les notifications. Réessaie.",
       "unsubscribe": "Impossible de désactiver les notifications. Réessaie."
     }
+  },
+  "articles": {
+    "sections": {
+      "news": {
+        "title": "Actualités",
+        "intro": "Compétitions, événements, clubs et actualités de course, trail, randonnée et vélo, avec Madrid et sa sierra en point de mire.",
+        "metaTitle": "Actualités course, trail, randonnée et vélo",
+        "metaDescription": "Courses, championnats, événements et clubs de course, trail, randonnée et vélo à Madrid, et les nouveautés de Rutamigo pour sortir en groupe."
+      }
+    },
+    "readingTime": "{count, plural, one {# min de lecture} other {# min de lecture}}",
+    "empty": "Aucune actualité publiée pour le moment.",
+    "pagination": "Pages des actualités",
+    "previous": "Plus récentes",
+    "next": "Plus anciennes",
+    "pageOf": "Page {page} sur {pages}",
+    "rss": "S'abonner par RSS",
+    "breadcrumb": "Fil d'Ariane",
+    "breadcrumbHome": "Accueil",
+    "publishedOn": "Publié le {date}",
+    "updatedOn": "mis à jour le {date}",
+    "ctaLabel": "Rejoindre Rutamigo",
+    "ctaTitle": "Partez sur les sentiers ensemble",
+    "ctaText": "Trouvez des groupes et des sorties selon votre sport, niveau et allure dans votre commune.",
+    "ctaJoin": "Créer un compte gratuit",
+    "ctaGroups": "Voir les groupes",
+    "more": "Plus d'actualités",
+    "feedTitle": "Rutamigo · Actualités",
+    "feedDescription": "Les dernières actualités de Rutamigo.",
+    "teaser": {
+      "title": "Actualités",
+      "seeAll": "Tout voir"
+    },
+    "categories": {
+      "competition": "Compétitions",
+      "event": "Événements",
+      "club": "Clubs",
+      "general": "Actualité"
+    },
+    "filters": {
+      "label": "Filtrer les actualités",
+      "category": "Type d'actualité",
+      "sport": "Sport",
+      "allCategories": "Toutes",
+      "allSports": "Tous les sports"
+    },
+    "emptyFiltered": "Aucune actualité ne correspond à ces filtres.",
+    "clearFilters": "Voir toutes les actualités",
+    "photoCredit": "Photo : {credit}"
   }
 }

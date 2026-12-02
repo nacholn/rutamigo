@@ -22,8 +22,10 @@ import { browserTimeZone } from '@/lib/meetups';
 import { Composer } from './Composer';
 import { MessageList } from './MessageList';
 import { ReadOnlyBanner } from './ReadOnlyBanner';
+import { useChatTwoPane } from './ChatPanes';
+import { ThreadPin } from './PinnedMeetupCard';
 import { ThreadHeader } from './ThreadHeader';
-import { TypingIndicator } from './TypingIndicator';
+import { TypingIndicator, useTypingText } from './TypingIndicator';
 
 type DetailState =
   | { status: 'loading'; detail: null }
@@ -32,6 +34,8 @@ type DetailState =
 
 /** The fixed panel under the app header: the thread owns the viewport (no tab bar, no page scroll). */
 const PANEL = 'fixed inset-x-0 top-header bottom-0 z-subheader flex flex-col bg-background';
+/** Inside the desktop right pane (ChatPanes): fills it. */
+const PANE = 'flex min-h-0 flex-1 flex-col bg-background';
 
 /**
  * /private/chat/{id}: header, messages, typing line and the composer (or the read-only banner).
@@ -40,6 +44,8 @@ const PANEL = 'fixed inset-x-0 top-header bottom-0 z-subheader flex flex-col bg-
  */
 export function ChatThread({ conversationId }: { conversationId: string }) {
   useImmersiveShell();
+  const twoPane = useChatTwoPane();
+  const panel = twoPane ? PANE : `${PANEL} ra-slide-in`;
   const t = useTranslations('chat');
   const locale = useLocale();
   const { user } = useAuth();
@@ -118,6 +124,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
     }
     return null;
   });
+  const typingText = useTypingText(typingNames);
 
   const onMute = async (option: MuteOption | null) => {
     const res = await setMute(conversationId, option ? muteUntil(option) : null);
@@ -167,7 +174,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
 
   if (state.status === 'loading') {
     return (
-      <div className={PANEL}>
+      <div className={panel}>
         <Spinner label={t('open.opening')} />
       </div>
     );
@@ -193,8 +200,9 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
   const canWrite = detail.permissions.canWrite;
 
   return (
-    <div className={PANEL} data-testid="chat-thread">
-      <ThreadHeader detail={detail} timeZone={timeZone} onMute={(option) => void onMute(option)} />
+    <div className={panel} data-testid="chat-thread">
+      <ThreadHeader detail={detail} timeZone={timeZone} onMute={(option) => void onMute(option)} typingText={typingText} showBack={!twoPane} />
+      <ThreadPin detail={detail} timeZone={timeZone} />
       <MessageList
         items={messages.items}
         pending={actions.pending}
@@ -225,7 +233,7 @@ export function ChatThread({ conversationId }: { conversationId: string }) {
         onRetryPending={(localId) => void actions.retry(localId)}
         onDiscardPending={actions.discard}
       />
-      <TypingIndicator names={typingNames} />
+      <TypingIndicator names={typingNames} bubble={detail.kind !== 'dm'} />
       {canWrite ? (
         <Composer
           replyTo={replyPreview}

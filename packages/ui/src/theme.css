@@ -33,6 +33,8 @@
   --foreground: #1b1035;
 
   --card: #ffffff;
+  /* Private app canvas: white cards and panels sit on it (Strava-like, docs/guides/DESIGN_SYSTEM.md). */
+  --surface-page: #f4eee9;
   --card-foreground: #1b1035;
   --popover: #ffffff;
   --popover-foreground: #1b1035;
@@ -104,17 +106,47 @@
     var(--brand-berry) 100%
   );
 
-  --radius: 1rem;
+  /*
+   * Chat (docs/guides/CHAT_UX.md). My bubble is a light coral tint (a long thread in solid Coral
+   * tires and competes with the buttons); others' bubbles are cards. `--chat-meta` is the time
+   * inside a bubble (AA on both). Sender names in group chats rotate through `--chat-name-1…6`
+   * (brand hues, AA on `--chat-other`, never sport colours).
+   */
+  --chat-mine: #ffe6e2;
+  --chat-mine-foreground: #1b1035;
+  --chat-other: #ffffff;
+  --chat-other-foreground: #1b1035;
+  --chat-meta: #5e556b;
+  --chat-pattern-opacity: 0.035;
+  --chat-name-1: #d2352b;
+  --chat-name-2: #6c3cf0;
+  --chat-name-3: #c2185b;
+  --chat-name-4: #8a2bb8;
+  --chat-name-5: #3d4fd6;
+  --chat-name-6: #b0461a;
+
+  /*
+   * Motion (docs/guides/DESIGN_SYSTEM.md#movimiento): fast = press, hover, colour; base =
+   * popovers, chips, new items; slow = sheets and screen changes. Exits ~2/3 of entries.
+   */
+  --ra-dur-fast: 120ms;
+  --ra-dur-base: 220ms;
+  --ra-dur-slow: 320ms;
+  --ra-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ra-ease-emphasized-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ra-ease-emphasized-in: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  --radius: 0.5rem;
 
   /*
    * App shell layout (docs/features/FEATURE_APP_SHELL.md). Every fixed/sticky offset derives
    * from these: never hard-code px paddings for the header, tab bar or subfooter.
    */
-  --ra-header-h: 4.25rem;
+  --ra-header-h: 3.5rem;
   --ra-subheader-h: 3.5rem;
   --ra-safe-bottom: env(safe-area-inset-bottom, 0px);
   /* The mobile tab bar includes the iPhone home-indicator area. */
-  --ra-bottom-nav-h: calc(4rem + var(--ra-safe-bottom));
+  --ra-bottom-nav-h: calc(3.5rem + var(--ra-safe-bottom));
   --ra-subfooter-h: 4.5rem;
   /* Room the tab bar takes at the bottom: 0 on desktop and while the virtual keyboard is open. */
   --ra-nav-offset: var(--ra-bottom-nav-h);
@@ -153,7 +185,7 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --ra-subheader-offset: 0px;
   --ra-subfooter-offset: 0px;
   --ra-sticky-top: calc(var(--ra-header-h) + var(--ra-subheader-offset));
-  --ra-shell-bottom: calc(var(--ra-nav-offset) + var(--ra-subfooter-offset) + 2rem);
+  --ra-shell-bottom: calc(var(--ra-nav-offset) + var(--ra-subfooter-offset) + 1rem);
 }
 
 [data-ra-shell][data-ra-subheader] {
@@ -169,6 +201,7 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --foreground: #fff6ef;
 
   --card: #251946;
+  --surface-page: #140b2a;
   --card-foreground: #fff6ef;
   --popover: #251946;
   --popover-foreground: #fff6ef;
@@ -215,6 +248,19 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --sport-trekking-soft: #0d2540;
   --sport-cycling-strong: #ffb84d;
   --sport-cycling-soft: #3a2608;
+
+  --chat-mine: #4a1f2c;
+  --chat-mine-foreground: #fff6ef;
+  --chat-other: #251946;
+  --chat-other-foreground: #fff6ef;
+  --chat-meta: #b8aec8;
+  --chat-pattern-opacity: 0.05;
+  --chat-name-1: #ff7a6e;
+  --chat-name-2: #a98bff;
+  --chat-name-3: #ff6fa8;
+  --chat-name-4: #d98bff;
+  --chat-name-5: #8f9dff;
+  --chat-name-6: #ffa36b;
 }
 
 @theme inline {
@@ -222,6 +268,7 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-surface-page: var(--surface-page);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -271,11 +318,29 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --color-sport-cycling-strong: var(--sport-cycling-strong);
   --color-sport-cycling-soft: var(--sport-cycling-soft);
 
-  --radius-sm: calc(var(--radius) - 8px);
-  --radius-md: calc(var(--radius) - 4px);
+  --color-chat-mine: var(--chat-mine);
+  --color-chat-mine-foreground: var(--chat-mine-foreground);
+  --color-chat-other: var(--chat-other);
+  --color-chat-other-foreground: var(--chat-other-foreground);
+  --color-chat-meta: var(--chat-meta);
+  --color-chat-name-1: var(--chat-name-1);
+  --color-chat-name-2: var(--chat-name-2);
+  --color-chat-name-3: var(--chat-name-3);
+  --color-chat-name-4: var(--chat-name-4);
+  --color-chat-name-5: var(--chat-name-5);
+  --color-chat-name-6: var(--chat-name-6);
+
+  /* ease-standard, ease-emphasized-out, ease-emphasized-in */
+  --ease-standard: var(--ra-ease-standard);
+  --ease-emphasized-out: var(--ra-ease-emphasized-out);
+  --ease-emphasized-in: var(--ra-ease-emphasized-in);
+
+  /* Flat, Strava-like scale: cards lg (8), photos/sheets xl (12), bubbles 2xl (16). */
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
-  --radius-2xl: calc(var(--radius) + 14px);
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 
   /* Plus Jakarta Sans for text, Unbounded for headings and the wordmark (next/font). */
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -294,8 +359,9 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --spacing-sticky: var(--ra-sticky-top);
   --spacing-shell-bottom: var(--ra-shell-bottom);
 
-  --shadow-card: 0 1px 2px rgb(27 16 53 / 0.04), 0 10px 28px -14px rgb(27 16 53 / 0.18);
-  --shadow-raised: 0 2px 6px rgb(27 16 53 / 0.06), 0 22px 48px -20px rgb(108 60 240 / 0.35);
+  /* Flat elevation: cards lean on borders; raised is only for menus, popovers and FABs. */
+  --shadow-card: 0 1px 2px rgb(27 16 53 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(27 16 53 / 0.08), 0 12px 28px -12px rgb(27 16 53 / 0.28);
   --shadow-glow: 0 18px 50px -12px rgb(255 61 139 / 0.45);
 }
 
@@ -325,6 +391,33 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
 /* Paces, distances and counts line up in columns. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* duration-fast / duration-base / duration-slow: the motion durations above. */
+@utility duration-fast {
+  transition-duration: var(--ra-dur-fast);
+}
+
+@utility duration-base {
+  transition-duration: var(--ra-dur-base);
+}
+
+@utility duration-slow {
+  transition-duration: var(--ra-dur-slow);
+}
+
+/*
+ * press: the pressed state of anything tappable (shrinks a little), plus colour transitions.
+ * Use it instead of transition-colors on buttons, cards and rows.
+ */
+@utility press {
+  transition-property: transform, color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--ra-dur-fast);
+  transition-timing-function: var(--ra-ease-standard);
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 @utility pb-safe {

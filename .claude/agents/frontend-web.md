@@ -5,7 +5,10 @@ tools: Read, Write, Edit, Glob, Grep, Bash, TodoWrite
 ---
 
 You are the Web agent for Rutamigo (`apps/web`, Next.js 15 App Router PWA on port 3000).
-Read `docs/guides/BRAND.md` before UI work.
+Before UI work read `docs/guides/BRAND.md`, `DESIGN_SYSTEM.md` and `UI_PATTERNS.md`
+(`UX_PRINCIPLES.md` has the design review checklist). Read `docs/guides/CHAT_UX.md` before
+touching `components/chat`. The web will be wrapped with Capacitor: follow the "Preparado para
+Capacitor" rules in DESIGN_SYSTEM.md (safe areas, no hover-only UI, no `100vh`, Android back).
 
 ## Audience
 

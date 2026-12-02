@@ -7,7 +7,11 @@ import { cn } from '@rutamigo/ui';
 import { Button } from '@/components/ui/form';
 import { useInView } from '@/hooks/useInView';
 
-const GRID_CLASSES = 'grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3';
+/*
+ * Columns follow the list's own width (container queries), not the viewport: the same list
+ * is 3 columns on a full page and 1 in a side rail of the home feed.
+ */
+const GRID_CLASSES = 'grid grid-cols-1 gap-2 @2xl:grid-cols-2 @4xl:grid-cols-3';
 
 export interface ListGridProps {
   children: ReactNode;
@@ -24,7 +28,7 @@ export interface ListGridProps {
 }
 
 /**
- * The 1/2/3-column grid of every private list, as a <ul> (each child becomes an <li>).
+ * The 1/2/3-column grid of every private list (by container width), as a <ul> (each child becomes an <li>).
  * Pair it with usePagedList: `hasMore`, `loadingMore`, `onLoadMore={list.loadMore}`,
  * `loadMoreError`, `onRetry={list.retry}`.
  */
@@ -49,7 +53,7 @@ export function ListGrid({
   }, [inView, canLoad, onLoadMore]);
 
   return (
-    <div>
+    <div className="@container">
       <ul className={cn(GRID_CLASSES, className)} aria-label={label} aria-busy={loadingMore || undefined}>
         {Children.map(children, (child) =>
           child === null || child === undefined || child === false ? null : (
@@ -93,11 +97,13 @@ export function ListGrid({
 export function ListSkeleton({ count = 6, label }: { count?: number; label?: string }) {
   const t = useTranslations('common');
   return (
-    <div role="status" aria-busy="true" className={GRID_CLASSES}>
+    <div role="status" aria-busy="true" className="@container">
       <span className="sr-only">{label ?? t('loading')}</span>
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="h-24 animate-pulse rounded-2xl border border-border bg-card" aria-hidden="true" />
-      ))}
+      <div className={GRID_CLASSES}>
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="h-20 animate-pulse rounded-lg border border-border bg-card" aria-hidden="true" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -115,7 +121,7 @@ export function LoadMoreButton({
   loadingLabel: string;
 }) {
   return (
-    <div className="mt-6 flex justify-center">
+    <div className="mt-4 flex justify-center">
       <Button variant="outline" onClick={onClick} loading={loading} className="w-full md:w-auto md:px-10">
         {loading ? loadingLabel : label}
       </Button>
@@ -137,14 +143,14 @@ export interface ListEmptyStateProps {
 export function ListEmptyState({ icon, title, body, action, headingLevel = 2, className }: ListEmptyStateProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <div className={cn('rounded-2xl border border-border bg-card px-6 py-10 text-center shadow-card', className)}>
+    <div className={cn('rounded-lg border border-border bg-card px-6 py-8 text-center', className)}>
       <div
-        className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-secondary-soft text-secondary [&_svg]:size-8"
+        className="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-secondary-soft text-secondary [&_svg]:size-8"
         aria-hidden="true"
       >
         {icon}
       </div>
-      <Heading className="text-xl font-extrabold text-card-foreground">{title}</Heading>
+      <Heading className="text-lg font-bold text-card-foreground">{title}</Heading>
       {body && <p className="mx-auto mt-2 max-w-md text-muted-foreground">{body}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>

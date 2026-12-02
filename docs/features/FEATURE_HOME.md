@@ -55,16 +55,26 @@ Sin loader a pantalla completa ni parpadeo (el defecto de Bicicita). La cabecera
 
 ## Explorar (`app/[locale]/private/page.tsx`)
 
-Cliente (dentro de `PrivateShell`, siempre con perfil). Saludo con municipio, deportes y nivel
-(`SportBadge`) y "Editar perfil"; después, en este orden:
+Cliente (dentro de `PrivateShell`, siempre con perfil). **Maquetación de feed al estilo Strava**
+(ver [UI_PATTERNS.md](../guides/UI_PATTERNS.md#home-feed-estilo-strava--applocaleprivatepagetsx)):
+
+- Desde `lg`, tres columnas: `_explore/ProfileSummary` (avatar, saludo `h1`, municipio, deportes
+  con nivel, accesos rápidos y "Editar perfil"; fija al hacer scroll) · **feed** (`home-feed`:
+  Mis próximas citas + Citas para ti como `FeedMeetupCard`) · **rail** (`home-rail`:
+  Notificaciones sin leer, Grupos para ti, Rutas cerca, Personas, Ranking, en paneles).
+- En móvil, una columna con ese mismo orden; el perfil es una fila compacta, sin hero.
+
+Secciones, en orden del DOM:
 
 | Sección | Petición | Notas |
 |---|---|---|
 | Mis próximas citas | `GET /api/private/meetups?going=true&limit=3` | `components/meetups/MyNextMeetups` |
 | Citas para ti | 1.º `GET /api/private/meetups?myGroups=true&excludeGoing=true&limit=12`; si no deja nada, `GET /api/private/meetups?near={mi municipio}&radiusKm=25[&sport=]&excludeGoing=true&limit=12` | `_explore/MeetupsForYou`. Ver "Citas para ti" abajo; se muestran 3 |
-| Grupos para ti | `GET /api/private/groups?near={mi municipio}&radiusKm=25[&sport=]&limit=12` | Fuera los grupos donde soy miembro activo y los sin deporte en común; se muestran 3 |
-| Personas | — | Buscar personas + Mis contactos (badge de solicitudes) |
 | Notificaciones sin leer | `GET /api/private/notifications?unreadOnly=true&limit=3` | En vivo con `useLiveNotifications` (`notification:new` y reconexión); abrir una la marca leída |
+| Grupos para ti | `GET /api/private/groups?near={mi municipio}&radiusKm=25[&sport=]&limit=12` | Fuera los grupos donde soy miembro activo y los sin deporte en común; se muestran 3 |
+| Rutas cerca | `GET /api/private/routes?near={mi municipio}&radiusKm=25&limit=3` | `_explore/RoutesNearby` |
+| Personas | — | Buscar personas + Mis contactos (badge de solicitudes) |
+| Ranking | `GET /api/private/rankings?period=current&category=general&sport=all&limit=3` | `_explore/RankingTeaser` |
 
 - **Citas para ti** (una sola sección, título fijo, sin parpadeo de títulos): primero las citas
   **de mis grupos** (`EXPLORE_GROUP_MEETUPS_PARAMS` = `myGroups=true&excludeGoing=true`: programadas
@@ -81,7 +91,9 @@ Cliente (dentro de `PrivateShell`, siempre con perfil). Saludo con municipio, de
   deporte y se filtra en cliente (`sharesSport`), por eso se piden 12 y se enseñan 3.
 - **Sin municipio**: "Grupos para ti" no hace petición y "Citas para ti" solo pide las de mis
   grupos; sin ellas, las dos muestran "Añadir mi municipio" → `/private/profile`. El saludo usa `subtitleNoTown`.
-- **Estados** (`components/explore/ExploreSection`): skeleton (`ListSkeleton`), vacío con CTA
+- **Estados** (`components/explore/ExploreSection`, `variant="feed"` sin caja en el feed y
+  `card` en el rail): skeleton (`FeedSkeleton` en el feed, `ListSkeleton` en el rail; vacío y
+  error del feed dentro de `FeedPanel`), vacío con CTA
   (`ExploreEmpty`: crear cita / buscar citas, buscar / sugerir grupo, ver notificaciones), error
   con Reintentar dentro de la sección (`ExploreError`, el resto sigue funcionando) y "Ver todo"
   hacia la lista privada con los mismos filtros en la URL (`exploreSeeAllHref`).

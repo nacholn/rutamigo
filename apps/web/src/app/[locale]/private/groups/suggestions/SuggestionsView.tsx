@@ -77,7 +77,7 @@ export function SuggestionCard({ suggestion }: { suggestion: GroupSuggestion }) 
   const locale = useLocale();
 
   return (
-    <article className="flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-4">
+    <article className="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-4">
       <div className="flex items-start gap-2">
         <h2 className="min-w-0 flex-1 break-words text-lg font-extrabold">{suggestion.name}</h2>
         <StatusPill tone={suggestion.status}>{t(`suggestions.status.${suggestion.status}`)}</StatusPill>

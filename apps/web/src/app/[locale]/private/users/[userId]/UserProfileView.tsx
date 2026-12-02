@@ -197,7 +197,7 @@ function ReadyProfile({
 
       <section
         aria-labelledby="user-profile-name"
-        className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6"
+        className="rounded-lg border border-border bg-card p-4 sm:p-5"
       >
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
           <UserAvatar name={name} sport={overview.primarySport} pathBase={overview.avatarPathBase} size="lg" />
@@ -406,7 +406,7 @@ function ReadyProfile({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section className="rounded-lg border border-border bg-card p-4 sm:p-5">
       <h2 className="text-lg font-extrabold">{title}</h2>
       <div className="mt-4 space-y-4">{children}</div>
     </section>
@@ -418,14 +418,14 @@ function ProfileSkeleton() {
   return (
     <div role="status" aria-busy="true" className="mx-auto max-w-2xl space-y-6">
       <span className="sr-only">{common('loading')}</span>
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-6" aria-hidden="true">
+      <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-6" aria-hidden="true">
         <div className="size-24 animate-pulse rounded-full bg-muted" />
         <div className="flex-1 space-y-3">
           <div className="h-8 w-2/3 animate-pulse rounded-lg bg-muted" />
           <div className="h-4 w-1/2 animate-pulse rounded-lg bg-muted" />
         </div>
       </div>
-      <div className="h-40 animate-pulse rounded-2xl border border-border bg-card" aria-hidden="true" />
+      <div className="h-40 animate-pulse rounded-lg border border-border bg-card" aria-hidden="true" />
     </div>
   );
 }

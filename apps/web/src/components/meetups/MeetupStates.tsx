@@ -17,17 +17,17 @@ export function MeetupPageSkeleton() {
   return (
     <div role="status" aria-busy="true" className="mx-auto max-w-3xl space-y-6">
       <span className="sr-only">{common('loading')}</span>
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-6" aria-hidden="true">
+      <div className="space-y-3 rounded-lg border border-border bg-card p-6" aria-hidden="true">
         <div className="h-5 w-1/4 animate-pulse rounded-lg bg-muted" />
         <div className="h-9 w-2/3 animate-pulse rounded-lg bg-muted" />
         <div className="h-4 w-1/2 animate-pulse rounded-lg bg-muted" />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-hidden="true">
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="h-20 animate-pulse rounded-2xl border border-border bg-card" />
+          <div key={i} className="h-20 animate-pulse rounded-lg border border-border bg-card" />
         ))}
       </div>
-      <div className="h-40 animate-pulse rounded-2xl border border-border bg-card" aria-hidden="true" />
+      <div className="h-40 animate-pulse rounded-lg border border-border bg-card" aria-hidden="true" />
     </div>
   );
 }
@@ -46,9 +46,9 @@ export function MeetupSection({
 }) {
   const headingId = id ? `${id}-title` : undefined;
   return (
-    <section id={id} aria-labelledby={headingId} className="scroll-mt-32 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section id={id} aria-labelledby={headingId} className="scroll-mt-32 -mx-4 border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-lg font-extrabold">
+        <h2 id={headingId} className="text-base font-bold">
           {title}
         </h2>
         {action}

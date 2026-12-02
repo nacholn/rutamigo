@@ -6,15 +6,15 @@ import { CalendarDays, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupSummary } from '@rutamigo/config';
 import { ExploreEmpty, ExploreError, ExploreSection } from '@/components/explore/ExploreSection';
-import { ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
+import { FeedMeetupCard } from '@/components/feed/FeedMeetupCard';
+import { FeedList, FeedPanel, FeedSkeleton } from '@/components/feed/FeedList';
 import { buttonClass } from '@/components/ui/form';
 import { usePagedList } from '@/hooks/usePagedList';
 import { browserTimeZone, privateMeetupPath } from '@/lib/meetups';
-import { MeetupCard } from './MeetupCard';
 
 const GOING = { going: true };
 
-/** Explore: the next three meetups I'm going to (GET /meetups?going=true&limit=3). */
+/** Home feed: the next three meetups I'm going to (GET /meetups?going=true&limit=3), as activity cards. */
 export function MyNextMeetups() {
   const t = useTranslations('meetups.home');
   const locale = useLocale();
@@ -27,27 +27,37 @@ export function MyNextMeetups() {
       icon={<CalendarDays />}
       title={t('title')}
       seeAll={{ href: `/${locale}/private/meetups?tab=going`, label: t('seeAll') }}
+      variant="feed"
     >
       {list.status === 'loading' || list.status === 'idle' ? (
-        <ListSkeleton count={1} />
+        <FeedSkeleton count={1} />
       ) : list.status === 'error' ? (
-        <ExploreError onRetry={list.retry} />
+        <FeedPanel>
+          <ExploreError onRetry={list.retry} />
+        </FeedPanel>
       ) : list.items.length === 0 ? (
-        <ExploreEmpty
-          text={t('empty')}
-          action={
-            <Link href={`/${locale}/private/meetups`} className={buttonClass('sun')}>
-              <Search aria-hidden="true" />
-              {t('find')}
-            </Link>
-          }
-        />
+        <FeedPanel>
+          <ExploreEmpty
+            text={t('empty')}
+            action={
+              <Link href={`/${locale}/private/meetups`} className={buttonClass('sun')}>
+                <Search aria-hidden="true" />
+                {t('find')}
+              </Link>
+            }
+          />
+        </FeedPanel>
       ) : (
-        <ListGrid label={t('title')}>
+        <FeedList label={t('title')}>
           {list.items.map((m) => (
-            <MeetupCard key={m.id} meetup={m} href={privateMeetupPath(locale, m.id)} timeZone={timeZone} />
+            <FeedMeetupCard
+              key={m.id}
+              meetup={m}
+              href={privateMeetupPath(locale, m.id)}
+              timeZone={timeZone}
+            />
           ))}
-        </ListGrid>
+        </FeedList>
       )}
     </ExploreSection>
   );

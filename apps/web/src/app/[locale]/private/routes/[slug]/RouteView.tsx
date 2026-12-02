@@ -81,7 +81,7 @@ export function ReadyRoute({ route, onCover }: { route: RouteDetail; onCover?: (
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-2 sm:space-y-3">
       <DetailSubheader
         title={route.title}
         backFallbackHref={privateRoutesPath(locale)}

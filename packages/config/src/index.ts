@@ -18,3 +18,5 @@ export * from './rankings';
 export * from './routes';
 export * from './push';
 export * from './push-texts';
+export * from './articles';
+export * from './seo';

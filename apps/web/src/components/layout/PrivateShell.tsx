@@ -86,11 +86,11 @@ export function ShellFrame({ children }: { children: ReactNode }) {
       data-ra-subheader={slots.subheader ? '' : undefined}
       data-ra-subfooter={slots.subfooter ? '' : undefined}
       data-ra-immersive={slots.immersive ? '' : undefined}
-      className="min-h-dvh bg-background"
+      className="min-h-dvh bg-surface-page"
     >
       <PrivateHeader />
       <SubheaderOutlet />
-      <main className="container-page pb-shell-bottom pt-6 sm:pt-8">{children}</main>
+      <main className="container-page pb-shell-bottom pt-3 sm:pt-4">{children}</main>
       <SubfooterOutlet />
       {!slots.immersive && <BottomTabBar />}
     </div>

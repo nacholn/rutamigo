@@ -582,8 +582,10 @@ describe('public routes', () => {
     expect(await screen.findByText(es.routes.notFound.title)).toBeInTheDocument();
   });
 
-  it('the sitemap lists /routes', () => {
-    expect(sitemap().some((entry) => entry.url.endsWith('/es/routes'))).toBe(true);
+  it('the sitemap lists /routes', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect((await sitemap()).some((entry) => entry.url.endsWith('/es/routes'))).toBe(true);
+    vi.unstubAllGlobals();
   });
 });
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import {
   CHAT_UNREAD_CAP,
+  REACTION_EMOJIS,
   MESSAGE_MAX_LENGTH,
   type ChatMessage,
   type ChatMessagePreview,
@@ -32,6 +33,7 @@ import { ShellBadgesProvider, useShellBadges } from '@/contexts/ShellBadgesConte
 import { ChatView } from '@/app/[locale]/private/chat/ChatView';
 import { ChatThread } from '@/components/chat/ChatThread';
 import { ReadOnlyBanner } from '@/components/chat/ReadOnlyBanner';
+import { ChatPanes, activeConversationId } from '@/components/chat/ChatPanes';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────────────────
 
@@ -654,12 +656,12 @@ describe('chat thread', () => {
     renderThread();
     fireEvent.click(await screen.findByRole('button', { name: es.chat.message.actions }));
     const menu = screen.getByTestId('message-menu');
-    fireEvent.click(within(menu).getByRole('button', { name: 'Reaccionar con 💪' }));
+    fireEvent.click(within(menu).getByRole('menuitemcheckbox', { name: 'Reaccionar con 💪' }));
     expect(await screen.findByRole('button', { name: '💪: 1 reacción' })).toHaveAttribute('aria-pressed', 'true');
     expect(calls().find((c) => c.method === 'PUT')?.json).toEqual({ emoji: '💪' });
 
     fireEvent.click(screen.getByRole('button', { name: es.chat.message.actions }));
-    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('button', { name: es.chat.message.delete }));
+    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('menuitem', { name: es.chat.message.delete }));
     fireEvent.click(await screen.findByRole('button', { name: es.chat.deleteDialog.confirm }));
     expect(await screen.findByTestId('deleted-message')).toBeInTheDocument();
   });
@@ -677,7 +679,7 @@ describe('chat thread', () => {
     await screen.findByText('Typo');
     const [othersMenu, myMenu] = screen.getAllByRole('button', { name: es.chat.message.actions });
     fireEvent.click(myMenu!);
-    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('button', { name: es.chat.message.edit }));
+    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('menuitem', { name: es.chat.message.edit }));
     const field = screen.getByLabelText(es.chat.composer.label);
     expect(field).toHaveValue('Typo');
     expect(screen.getByText(es.chat.edit.editing)).toBeInTheDocument();
@@ -689,7 +691,7 @@ describe('chat thread', () => {
     await waitFor(() => expect(screen.queryByText(es.chat.edit.editing)).not.toBeInTheDocument());
 
     fireEvent.click(othersMenu!);
-    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('button', { name: es.chat.message.reply }));
+    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('menuitem', { name: es.chat.message.reply }));
     expect(screen.getByTestId('reply-chip')).toHaveTextContent('Respondiendo a Ana García');
     fireEvent.change(field, { target: { value: 'Vale' } });
     fireEvent.click(screen.getByRole('button', { name: es.chat.composer.send }));
@@ -726,5 +728,223 @@ describe('useTyping', () => {
     expect(typingEmits()).toEqual([true, false, true]);
     unmount();
     expect(typingEmits()).toEqual([true, false, true, false]);
+  });
+});
+
+// ── Redesign: list, composer, header, pinned meetup, gestures, panes ─────────────────────
+
+function touchAt(el: Element, type: 'pointerDown' | 'pointerMove' | 'pointerUp', x: number, y = 100) {
+  fireEvent[type](el, { pointerType: 'touch', pointerId: 1, clientX: x, clientY: y, isPrimary: true });
+}
+
+function withMedia(match: string | null) {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: match !== null && query.includes(match),
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+  return () => {
+    window.matchMedia = original;
+  };
+}
+
+describe('chat redesign: conversation list', () => {
+  it('filters the loaded rows by title, ignoring accents', async () => {
+    const items = [summary('a', { group: { id: 'g-a', slug: 'a', name: 'Ruta Ángeles', mainImagePathBase: null, memberCount: 3 } }), summary('b')];
+    routes.push((path) => (path === LIST ? ok({ items, nextCursor: null }) : undefined));
+    render(<ChatView />, { wrapper });
+    await screen.findAllByTestId('conversation-row');
+    fireEvent.change(screen.getByLabelText(es.chat.list.search), { target: { value: 'angeles' } });
+    expect(screen.getAllByTestId('conversation-row').map((r) => r.getAttribute('data-conversation-id'))).toEqual(['a']);
+    fireEvent.change(screen.getByLabelText(es.chat.list.search), { target: { value: 'nadie' } });
+    expect(screen.getByText(es.chat.list.searchEmpty.replace('{query}', 'nadie'))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: es.chat.list.clearSearch }));
+    expect(screen.getAllByTestId('conversation-row')).toHaveLength(2);
+  });
+
+  it('marks read with a swipe right and mutes from the row menu', async () => {
+    const row = summary('a', { unreadCount: 3, lastMessage: preview('42') });
+    routes.push((path, init) => {
+      if (path === LIST) return ok({ items: [row], nextCursor: null });
+      if (path === '/api/private/conversations/a/read') return ok({ conversationId: 'a', lastReadMessageId: '42', unreadCount: 0, chat: { conversations: 0, messages: 0 } });
+      if (path === '/api/private/conversations/a' && init?.method === 'PATCH') return ok({ conversationId: 'a', mutedUntil: MUTE_FOREVER, isMuted: true });
+      if (path === '/api/private/chat/unread-count') return ok({ conversations: 0, messages: 0 });
+      return undefined;
+    });
+    render(<ChatView />, { wrapper });
+    const link = await screen.findByTestId('conversation-row');
+    expect(within(link).getByTestId('unread-count')).toHaveTextContent('3');
+    const surface = screen.getByTestId('swipe-row').lastElementChild!;
+    touchAt(surface, 'pointerDown', 10);
+    touchAt(surface, 'pointerMove', 40);
+    touchAt(surface, 'pointerMove', 160);
+    touchAt(surface, 'pointerUp', 160);
+    await waitFor(() => expect(calls().find((c) => c.path === '/api/private/conversations/a/read')?.json).toEqual({ messageId: '42' }));
+    await waitFor(() => expect(within(screen.getByTestId('conversation-row')).queryByTestId('unread-count')).not.toBeInTheDocument());
+
+    // A later tap (pointer down first) is never swallowed by the earlier swipe.
+    touchAt(surface, 'pointerDown', 50);
+    touchAt(surface, 'pointerUp', 50);
+    fireEvent.click(screen.getByRole('button', { name: es.chat.list.rowActions.replace('{title}', 'Grupo a') }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: es.chat.swipe.mute }));
+    await waitFor(() => expect(calls().find((c) => c.method === 'PATCH')?.json).toEqual({ mutedUntil: MUTE_FOREVER }));
+    expect(await screen.findByText(es.chat.list.muted)).toBeInTheDocument();
+  });
+});
+
+describe('chat redesign: thread', () => {
+  it('readies the Sun send button only with content, inside a pill with the photo button', async () => {
+    threadRoutes();
+    renderThread();
+    const field = await screen.findByLabelText(es.chat.composer.label);
+    const send = screen.getByRole('button', { name: es.chat.composer.send });
+    expect(send).toHaveClass('bg-sun');
+    expect(send).not.toHaveAttribute('data-ready');
+    expect(field.closest('[data-testid="composer-pill"]')).toContainElement(screen.getByRole('button', { name: es.chat.composer.attach }));
+    fireEvent.change(field, { target: { value: 'Hola' } });
+    expect(send).toHaveAttribute('data-ready', 'true');
+  });
+
+  it('says who is typing in the header subtitle', async () => {
+    threadRoutes();
+    renderThread();
+    await screen.findByText('Hola 11');
+    act(() => rt.fire('typing', { conversationId: CONV, userId: ANA, isTyping: true }));
+    expect(await screen.findByTestId('header-typing')).toHaveTextContent('Ana García está escribiendo…');
+  });
+
+  it('pins the meetup of a meetup chat with my status, and joins from it', async () => {
+    const meetupRef = {
+      id: 'm1',
+      slug: 'm1',
+      title: 'Rodaje al alba',
+      sport: 'running' as const,
+      startsAt: NOW,
+      timezone: 'Europe/Madrid',
+      status: 'scheduled' as const,
+      mainImagePathBase: null,
+      group: null,
+    };
+    threadRoutes({ d: detail({ kind: 'meetup', group: null, meetup: meetupRef }) });
+    const meetup = {
+      ...meetupRef,
+      municipality: { id: '28079', name: 'Madrid', provinceCode: '28', provinceName: 'Madrid' },
+      meetingPointName: 'Puerta del Sol',
+      counts: { signedUp: 4, guests: 0, waitlisted: 0, capacity: 10 },
+      myStatus: null,
+      isOrganizer: false,
+      cancelledAt: null,
+      cancellationReason: null,
+    };
+    routes.unshift((path, init) => {
+      if (path === '/api/private/meetups/m1') return ok(meetup);
+      if (path === '/api/private/meetups/m1/rsvp' && init?.method === 'PUT')
+        return ok({ meetupId: 'm1', status: 'signed_up', waitlistPosition: null, changed: true, counts: { ...meetup.counts, signedUp: 5 } });
+      return undefined;
+    });
+    renderThread();
+    const pin = await screen.findByTestId('pinned-meetup');
+    expect(pin).toHaveTextContent('Puerta del Sol');
+    expect(pin).toHaveTextContent('4 de 10 plazas');
+    fireEvent.click(within(pin).getByRole('button', { name: es.chat.pinned.join }));
+    await waitFor(() => expect(within(screen.getByTestId('pinned-meetup')).getByText(es.meetups.myStatus.signed_up)).toBeInTheDocument());
+    expect(screen.getByTestId('pinned-meetup')).toHaveTextContent('5 de 10 plazas');
+
+    fireEvent.click(within(screen.getByTestId('pinned-meetup')).getByRole('button', { name: es.chat.pinned.collapse }));
+    expect(screen.getByTestId('pinned-meetup')).not.toHaveTextContent('Puerta del Sol');
+  });
+
+  it('shows the next meetup of a group chat, and nothing when there is none', async () => {
+    threadRoutes();
+    routes.unshift((path) =>
+      path.startsWith('/api/private/meetups?') && path.includes(`groupId=${GROUP}`) ? ok({ items: [], nextCursor: null }) : undefined
+    );
+    renderThread();
+    await screen.findByText('Hola 11');
+    await waitFor(() => expect(calls().some((c) => c.path.includes(`groupId=${GROUP}`))).toBe(true));
+    expect(screen.queryByTestId('pinned-meetup')).not.toBeInTheDocument();
+  });
+
+  it('replies with a swipe right on a bubble and reacts with a double tap', async () => {
+    threadRoutes();
+    routes.unshift((path, init) =>
+      path === `${BASE}/messages/10/reactions` && init?.method === 'PUT'
+        ? ok({ messageId: '10', reactions: [{ emoji: REACTION_EMOJIS[0], count: 1, reactedByMe: true }] })
+        : undefined
+    );
+    renderThread();
+    await screen.findByText('Hola 10');
+    const column = screen.getAllByTestId('message-bubble')[0]!.parentElement!.parentElement!;
+    touchAt(column, 'pointerDown', 10);
+    touchAt(column, 'pointerMove', 30);
+    touchAt(column, 'pointerMove', 90);
+    expect(screen.getByTestId('swipe-reply-hint')).toBeInTheDocument();
+    touchAt(column, 'pointerUp', 90);
+    expect(await screen.findByTestId('reply-chip')).toHaveTextContent('Respondiendo a Ana García');
+
+    touchAt(column, 'pointerDown', 10);
+    touchAt(column, 'pointerUp', 10);
+    touchAt(column, 'pointerDown', 10);
+    touchAt(column, 'pointerUp', 10);
+    await waitFor(() => expect(calls().find((c) => c.method === 'PUT')?.json).toEqual({ emoji: REACTION_EMOJIS[0] }));
+  });
+
+  it('copies a message from its menu', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    threadRoutes();
+    renderThread();
+    await screen.findByText('Hola 10');
+    fireEvent.click(screen.getAllByRole('button', { name: es.chat.message.actions })[0]!);
+    fireEvent.click(within(screen.getByTestId('message-menu')).getByRole('menuitem', { name: es.chat.message.copy }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('Hola 10'));
+    expect(toasts.success).toHaveBeenCalledWith(es.chat.message.copied);
+  });
+});
+
+describe('chat redesign: two panes', () => {
+  it('puts the list beside an empty "pick a conversation" panel from lg', async () => {
+    const restoreMedia = withMedia('min-width: 64rem');
+    try {
+      routes.push((path) => (path === LIST ? ok({ items: [summary('a')], nextCursor: null }) : undefined));
+      render(
+        <ChatPanes>
+          <ChatView />
+        </ChatPanes>,
+        { wrapper }
+      );
+      expect(await screen.findByTestId('chat-list-pane')).toBeInTheDocument();
+      expect(screen.getByTestId('pick-conversation')).toHaveTextContent(es.chat.thread.pickConversation);
+      expect(await screen.findAllByTestId('conversation-row')).toHaveLength(1);
+    } finally {
+      restoreMedia();
+    }
+  });
+
+  it('keeps one full-screen page at a time on phones', async () => {
+    const restoreMedia = withMedia(null);
+    try {
+      routes.push((path) => (path === LIST ? ok({ items: [summary('a')], nextCursor: null }) : undefined));
+      render(
+        <ChatPanes>
+          <ChatView />
+        </ChatPanes>,
+        { wrapper }
+      );
+      expect(await screen.findAllByTestId('conversation-row')).toHaveLength(1);
+      expect(screen.queryByTestId('chat-list-pane')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('pick-conversation')).not.toBeInTheDocument();
+    } finally {
+      restoreMedia();
+    }
+  });
+
+  it('reads the open conversation from the path', () => {
+    expect(activeConversationId('/es/private/chat/abc')).toBe('abc');
+    expect(activeConversationId('/es/private/chat')).toBeNull();
   });
 });

@@ -1,19 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Bell, BellOff } from 'lucide-react';
+import { Bell, BellOff, BellRing } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ConversationDetail } from '@rutamigo/config';
 import { SportBadge, cn } from '@rutamigo/ui';
+import { ActionMenu, type ActionMenuItem } from '@/components/ui/ActionMenu';
 import { BackButton } from '@/components/ui/BackButton';
+import { iconButtonClass } from '@/components/ui/IconButton';
 import { usePresence } from '@/hooks/usePresence';
 import { MUTE_OPTIONS, chatListPath, conversationTitle, isMutedForever, type MuteOption } from '@/lib/chat';
 import { privateGroupPath } from '@/lib/groups';
 import { formatMeetupShort, privateMeetupPath } from '@/lib/meetups';
 import { ConversationAvatar } from './ConversationAvatar';
-
-const menuItem = 'flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm font-semibold text-foreground hover:bg-muted';
 
 /** Where the title leads: the person, the group or the meetup. */
 function detailHref(locale: string, detail: ConversationDetail): string | null {
@@ -23,18 +23,25 @@ function detailHref(locale: string, detail: ConversationDetail): string | null {
 }
 
 /**
- * Top bar of a thread: back to the list, avatar + title (link to the profile / group / meetup),
- * a subtitle (online for a friend, members of a group, sport and date of a meetup) and the mute
- * menu (1 h, 8 h, 1 day, until I unmute; or unmute).
+ * Top bar of a thread (CHAT_UX.md, "Cabecera"): back to the list, avatar + title (link to the
+ * profile / group / meetup) and a live subtitle — "Ana is typing…" first, then online (DM),
+ * members (group) or sport and date (meetup). The bell opens the mute menu (ActionMenu: a
+ * dropdown with a mouse, a bottom sheet on touch).
  */
 export function ThreadHeader({
   detail,
   timeZone,
   onMute,
+  typingText = null,
+  showBack = true,
 }: {
   detail: ConversationDetail;
   timeZone: string;
   onMute: (option: MuteOption | null) => void;
+  /** Who is typing right now (already translated), or null. */
+  typingText?: string | null;
+  /** Hidden in the desktop two-pane layout (the list is beside it). */
+  showBack?: boolean;
 }) {
   const t = useTranslations('chat');
   const sports = useTranslations('sports');
@@ -43,55 +50,26 @@ export function ThreadHeader({
   const title = conversationTitle(detail, t('list.unknown'));
   const href = detailHref(locale, detail);
   const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    const close = () => {
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
-        const index = items.indexOf(document.activeElement as HTMLElement);
-        const next = e.key === 'ArrowDown' ? (index + 1) % items.length : (index - 1 + items.length) % items.length;
-        items[next]?.focus();
-        e.preventDefault();
-      }
-    };
-    const onPointer = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointer);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointer);
-    };
-  }, [open]);
-
-  const subtitle =
-    detail.kind === 'dm' ? (
-      online ? (
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-          {t('thread.online')}
-        </span>
-      ) : null
-    ) : detail.kind === 'group' ? (
-      detail.group ? t('thread.members', { count: detail.group.memberCount }) : null
-    ) : detail.meetup ? (
-      <span className="inline-flex items-center gap-2">
-        <SportBadge sport={detail.meetup.sport}>{sports(`${detail.meetup.sport}.name`)}</SportBadge>
-        <span className="tabular">{formatMeetupShort(detail.meetup.startsAt, locale, timeZone)}</span>
+  const subtitle = typingText ? (
+    <span className="font-semibold text-primary" data-testid="header-typing">
+      {typingText}
+    </span>
+  ) : detail.kind === 'dm' ? (
+    online ? (
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2 rounded-full bg-success" aria-hidden="true" />
+        {t('thread.online')}
       </span>
-    ) : null;
+    ) : null
+  ) : detail.kind === 'group' ? (
+    detail.group ? t('thread.members', { count: detail.group.memberCount }) : null
+  ) : detail.meetup ? (
+    <span className="inline-flex items-center gap-2">
+      <SportBadge sport={detail.meetup.sport}>{sports(`${detail.meetup.sport}.name`)}</SportBadge>
+      <span className="tabular">{formatMeetupShort(detail.meetup.startsAt, locale, timeZone)}</span>
+    </span>
+  ) : null;
 
   const mutedLabel = detail.isMuted
     ? isMutedForever(detail.mutedUntil)
@@ -99,71 +77,64 @@ export function ThreadHeader({
       : t('mute.mutedUntil', { time: formatMeetupShort(detail.mutedUntil!, locale, timeZone) })
     : null;
 
-  const choose = (option: MuteOption | null) => {
-    setOpen(false);
-    triggerRef.current?.focus();
-    onMute(option);
-  };
+  const items: ActionMenuItem[] = [
+    ...MUTE_OPTIONS.map((option) => ({
+      key: option,
+      label: t(`mute.options.${option}`),
+      icon: <BellOff />,
+      onSelect: () => onMute(option),
+    })),
+    ...(detail.isMuted
+      ? [{ key: 'unmute', label: t('mute.unmute'), icon: <BellRing />, onSelect: () => onMute(null), current: true }]
+      : []),
+  ];
 
   const heading = (
     <>
       <ConversationAvatar conversation={detail} title={title} className="size-10" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-heading text-base font-bold">{title}</span>
-        {subtitle && <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>}
+        {subtitle && (
+          <span className="block truncate text-xs text-muted-foreground" aria-live={typingText ? 'polite' : undefined}>
+            {subtitle}
+          </span>
+        )}
       </span>
     </>
   );
 
   return (
-    <header className="flex h-subheader shrink-0 items-center gap-2 border-b border-border bg-background/95 px-2 backdrop-blur sm:px-4">
-      <BackButton fallbackHref={chatListPath(locale)} label={t('thread.backToList')} />
+    <header className="flex h-subheader shrink-0 items-center gap-1 border-b border-border bg-card px-2 sm:px-4">
+      {showBack && <BackButton fallbackHref={chatListPath(locale)} label={t('thread.backToList')} />}
       <h1 className="flex min-w-0 flex-1">
         {href ? (
-          <Link href={href} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 hover:bg-muted">
+          <Link href={href} className="press flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 hover:bg-muted">
             {heading}
           </Link>
         ) : (
           <span className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-1">{heading}</span>
         )}
       </h1>
-      <div className="relative">
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-label={mutedLabel ? `${t('mute.menu')} (${mutedLabel})` : t('mute.menu')}
-          title={mutedLabel ?? t('mute.menu')}
-          onClick={() => setOpen((value) => !value)}
-          className={cn(
-            'inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-muted',
-            detail.isMuted ? 'text-muted-foreground' : 'text-foreground'
-          )}
-        >
-          {detail.isMuted ? <BellOff className="size-5" aria-hidden="true" /> : <Bell className="size-5" aria-hidden="true" />}
-        </button>
-        {open && (
-          <div
-            ref={menuRef}
-            role="menu"
-            aria-label={t('mute.title')}
-            className="absolute right-0 top-full z-dialog mt-1 w-64 rounded-2xl border border-border bg-card p-2 shadow-raised"
+      <ActionMenu
+        open={open}
+        onOpenChange={setOpen}
+        title={t('mute.title')}
+        caption={mutedLabel ?? t('mute.title')}
+        items={items}
+        closeLabel={t('message.close')}
+        data-testid="mute-menu"
+        trigger={
+          <button
+            type="button"
+            aria-label={mutedLabel ? `${t('mute.menu')} (${mutedLabel})` : t('mute.menu')}
+            title={mutedLabel ?? t('mute.menu')}
+            onClick={() => setOpen((value) => !value)}
+            className={iconButtonClass('ghost', cn(detail.isMuted && 'text-muted-foreground'))}
           >
-            <p className="px-3 py-2 text-xs font-bold uppercase text-muted-foreground">{mutedLabel ?? t('mute.title')}</p>
-            {MUTE_OPTIONS.map((option) => (
-              <button key={option} type="button" role="menuitem" className={menuItem} onClick={() => choose(option)}>
-                {t(`mute.options.${option}`)}
-              </button>
-            ))}
-            {detail.isMuted && (
-              <button type="button" role="menuitem" className={cn(menuItem, 'font-bold')} onClick={() => choose(null)}>
-                {t('mute.unmute')}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+            {detail.isMuted ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
+          </button>
+        }
+      />
     </header>
   );
 }

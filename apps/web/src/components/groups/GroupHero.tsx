@@ -30,7 +30,7 @@ export function GroupHero({ group, children }: { group: GroupDetail; children?: 
   ];
 
   return (
-    <section aria-labelledby="group-name" className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+    <section aria-labelledby="group-name" className="overflow-hidden -mx-4 border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x">
       {group.mainImagePathBase && (
         <ResponsiveImage
           pathBase={group.mainImagePathBase}
@@ -91,7 +91,7 @@ export function GroupAbout({ group }: { group: GroupDetail }) {
   const link =
     'inline-flex min-h-11 items-center gap-2 rounded-full border border-input bg-card px-4 text-sm font-bold text-foreground hover:bg-muted [&_svg]:size-4 [&_svg]:text-primary';
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section className="-mx-4 border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x p-4 sm:p-5">
       <h2 className="text-lg font-extrabold">{t('about')}</h2>
       {group.description && <p className="mt-3 whitespace-pre-line break-words">{group.description}</p>}
       {(group.websiteUrl || group.instagramUrl) && (
@@ -119,7 +119,7 @@ export function GroupGallery({ images }: { images?: string[] }) {
   const t = useTranslations('images.groupGallery');
   if (!images || images.length === 0) return null;
   return (
-    <section aria-labelledby="group-gallery-title" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section aria-labelledby="group-gallery-title" className="-mx-4 border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x p-4 sm:p-5">
       <h2 id="group-gallery-title" className="text-lg font-extrabold">
         {t('title', { count: images.length })}
       </h2>

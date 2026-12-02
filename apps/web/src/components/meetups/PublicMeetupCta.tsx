@@ -19,7 +19,7 @@ export function PublicMeetupCta({ meetupId, title }: { meetupId?: string; title?
   const href = signedIn ? target : `/${locale}/login?next=${encodeURIComponent(target)}`;
 
   return (
-    <section className="rounded-2xl bg-ink px-6 py-8 text-paper shadow-raised sm:px-10">
+    <section className="rounded-lg bg-ink px-5 py-6 text-paper sm:px-8">
       <h2 className="text-2xl font-black sm:text-3xl">{title ? t('ctaTitleMeetup', { title }) : t('ctaTitle')}</h2>
       <p className="mt-2 max-w-xl text-paper/85">{t('ctaText')}</p>
       <div className="mt-6 flex flex-wrap items-center gap-3">

@@ -45,6 +45,7 @@ una foto de 1000 px se guarda a 1000 en `large`).
 | `meetups` | `meetups.id` | los 4 |
 | `routes` | `routes.id` (fotos y vista previa del mapa, ver [FEATURE_ROUTES.md](FEATURE_ROUTES.md)) | los 4 |
 | `chats` | `conversations.id` (`POST /api/private/conversations/:id/images`, ver [FEATURE_CHAT.md](FEATURE_CHAT.md)) | `thumb`, `medium`, `large` |
+| `articles` | `articles.id` (`POST /api/webadmin/articles/:id/images`, ver [FEATURE_ARTICLES.md](FEATURE_ARTICLES.md)) | los cuatro |
 
 Archivo: `{folder}/{entityId}/{imageId}_{width}.webp`. La BD guarda solo el **path base**
 `{folder}/{entityId}/{imageId}` (`profiles.avatar_path_base`, `groups.main_image_path_base`,

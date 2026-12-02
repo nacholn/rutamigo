@@ -24,7 +24,8 @@ export const IMAGE_SIZES = ['thumb', 'small', 'medium', 'large'] as const satisf
 
 /** Storage folders, one per kind of entity. The entity id (UUID) is the next path segment. */
 /** `chats`: photos sent in a conversation (entity = conversation id). */
-export const IMAGE_FOLDERS = ['profiles', 'groups', 'meetups', 'routes', 'chats'] as const;
+/** `articles`: cover and body photos of news articles (entity = article id). */
+export const IMAGE_FOLDERS = ['profiles', 'groups', 'meetups', 'routes', 'chats', 'articles'] as const;
 export type ImageFolder = (typeof IMAGE_FOLDERS)[number];
 
 /**
@@ -38,6 +39,7 @@ export const FOLDER_SIZES = {
   meetups: IMAGE_SIZES,
   routes: IMAGE_SIZES,
   chats: ['thumb', 'medium', 'large'],
+  articles: IMAGE_SIZES,
 } as const satisfies Record<ImageFolder, readonly ImageSize[]>;
 
 /** Sizes available in a folder, as a type: `FolderSize<'profiles'>` = `'thumb' | 'small'`. */

@@ -22,7 +22,7 @@ const unbounded = Unbounded({
   variable: '--font-unbounded',
 });
 
-const OG_LOCALES: Record<string, string> = { es: 'es_ES', en: 'en_GB', fr: 'fr_FR' };
+const OG_LOCALES: Record<string, string> = { es: 'es_ES', en: 'en_GB' };
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -63,6 +63,9 @@ export async function generateMetadata(props: {
       title: t('title'),
       description: t('description'),
       locale: OG_LOCALES[locale] ?? 'es_ES',
+      alternateLocale: Object.entries(OG_LOCALES)
+        .filter(([l]) => l !== locale)
+        .map(([, og]) => og),
     },
   };
 }

@@ -265,6 +265,23 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   (`push-send`); CASCADE desde `notifications` y `profiles`. Ver
   [FEATURE_PUSH.md](../features/FEATURE_PUSH.md).
 
+### Noticias (`1801600000000`)
+- **articles**: `type` (CHECK `'news'`), `status` (`draft | published`), `published_at` (futuro =
+  programada), `cover_image_path_base`, `show_in_private`, `author_profile_id` (SET NULL),
+  `updated_at` (trigger). Índice `(status, type, published_at DESC)`.
+- **article_translations**: PK `(article_id, locale)`, `UNIQUE(locale, slug)`, `locale` CHECK
+  `es | en | fr`, `title`, `excerpt`, `body_md`, `body_html` (saneado al guardar), `meta_title`,
+  `meta_description`, `cover_alt`, `updated_at` (trigger).
+- **article_slug_redirects**: PK `(locale, old_slug)` → `article_id` (CASCADE).
+- **article_images**: `article_id` (CASCADE), `image_path_base`; índice `(article_id, created_at)`.
+- (`1801700000000`) **articles.category** `varchar(20) NOT NULL DEFAULT 'general'`, CHECK
+  `competition | event | club | general`, e índice `(status, type, category, published_at DESC)`.
+  **articles.cover_credit** `varchar(300)` (autor y licencia de la portada).
+- **article_sports**: PK `(article_id, sport)`, `article_id` (CASCADE), `sport` → `sports(slug)`;
+  índice `(sport, article_id)`. Sin filas = noticia general.
+
+  Ver [FEATURE_ARTICLES.md](../features/FEATURE_ARTICLES.md).
+
 ## Comprobaciones
 
 - **Local**: `npm run docker:up`, después `npm run migrate:up -w backend`, y luego `psql` en

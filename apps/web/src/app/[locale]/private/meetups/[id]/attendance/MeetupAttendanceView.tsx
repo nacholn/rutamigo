@@ -142,7 +142,7 @@ export function RollCall({ meetup, now }: { meetup: MeetupDetail; now?: Date }) 
           {rows.map((row) => {
             const current = statusOf(row);
             return (
-              <li key={row.key} className="rounded-2xl border border-border bg-card p-3 shadow-card">
+              <li key={row.key} className="rounded-lg border border-border bg-card p-3 shadow-card">
                 <div className="flex items-center gap-3">
                   {row.guest ? (
                     <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted" aria-hidden="true">

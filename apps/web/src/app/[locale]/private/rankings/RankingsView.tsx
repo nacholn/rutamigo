@@ -200,7 +200,7 @@ export function RankingsView() {
       <div className="mt-3">
         {state.status === 'loading' ? (
           <div className="space-y-4">
-            <div className="h-36 animate-pulse rounded-2xl border border-border bg-card" aria-hidden="true" />
+            <div className="h-36 animate-pulse rounded-lg border border-border bg-card" aria-hidden="true" />
             <ListSkeleton count={3} />
           </div>
         ) : state.status === 'error' ? (

@@ -15,7 +15,7 @@ const buttonStyles: Record<ButtonVariant, string> = {
 };
 
 const buttonBase =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5';
+  'press inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-base font-bold disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5';
 
 /** Button looks for a <Link> (never wrap a Button in a Link: interactive elements must not nest). */
 export function buttonClass(variant: ButtonVariant = 'primary', className?: string): string {
@@ -43,7 +43,7 @@ export const Button = forwardRef<
 });
 
 export const inputClass =
-  'h-12 w-full rounded-xl border border-input bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60 aria-invalid:border-destructive';
+  'h-11 w-full rounded-lg border border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60 aria-invalid:border-destructive';
 
 export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function TextInput({ className, ...props }, ref) {
@@ -71,7 +71,7 @@ export function PasswordInput({
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? hideLabel : showLabel}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground hover:text-foreground"
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-muted-foreground hover:text-foreground"
       >
         {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
       </button>
@@ -131,7 +131,7 @@ export function Alert({ tone = 'error', children }: { tone?: 'error' | 'success'
     info: 'bg-secondary-soft text-foreground',
   };
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-xl px-4 py-3 text-sm font-semibold', tones[tone])}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cn('rounded-lg px-3.5 py-2.5 text-sm font-semibold', tones[tone])}>
       {children}
     </div>
   );

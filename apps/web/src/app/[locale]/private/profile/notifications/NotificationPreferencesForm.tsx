@@ -124,7 +124,7 @@ function PreferencesEditor({
         <section
           key={category.id}
           aria-labelledby={`prefs-${category.id}`}
-          className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6"
+          className="rounded-lg border border-border bg-card p-4 sm:p-5"
         >
           <div className="flex items-end gap-2">
             <h2 id={`prefs-${category.id}`} className="min-w-0 flex-1 text-lg font-extrabold">

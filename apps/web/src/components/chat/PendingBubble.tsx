@@ -1,10 +1,11 @@
 'use client';
 
-import { AlertCircle, Clock, RotateCw, X } from 'lucide-react';
+import { AlertCircle, RotateCw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { MESSAGE_MAX_LENGTH } from '@rutamigo/config';
+import { cn } from '@rutamigo/ui';
 import type { ChatSendError, PendingMessage } from '@/hooks/useChatActions';
-import { ReplyQuote } from './MessageBubble';
+import { BubbleMeta, BubbleText, ReplyQuote, bubbleShape, bubbleTone } from './MessageBubble';
 
 /** The translated text of a send failure. */
 export function useSendErrorText(): (error: ChatSendError | null) => string {
@@ -36,8 +37,14 @@ export function PendingBubble({
   item,
   onRetry,
   onDiscard,
+  grouped = false,
+  last = true,
 }: {
   item: PendingMessage;
+  /** Follows another of my bubbles (sent or pending): 2px gap and a tight top corner. */
+  grouped?: boolean;
+  /** Last of my group: round bottom corner. */
+  last?: boolean;
   onRetry: () => void;
   onDiscard: () => void;
 }) {
@@ -46,24 +53,45 @@ export function PendingBubble({
   const failed = item.status === 'failed';
 
   return (
-    <div className="flex justify-end px-3 pt-3 sm:px-4" data-testid="pending-message" data-status={item.status}>
-      <div className="flex max-w-[85%] flex-col items-end sm:max-w-[70%]">
-        <div className={`min-w-0 rounded-2xl rounded-br-md bg-primary px-3 py-2 text-primary-foreground shadow-card ${failed ? '' : 'opacity-70'}`}>
+    <div
+      className={cn('ra-bubble-in flex justify-end px-2 sm:px-3', grouped ? 'pt-0.5' : 'pt-2')}
+      data-testid="pending-message"
+      data-status={item.status}
+    >
+      <div className="flex max-w-[80%] flex-col items-end sm:max-w-[65%]">
+        <div
+          className={cn(
+            'relative min-w-0 text-[0.9375rem] leading-snug',
+            bubbleTone(true),
+            bubbleShape(true, grouped, last || failed),
+            item.previewUrl ? 'p-0.5' : 'px-2.5 py-1',
+            failed && 'ring-2 ring-destructive'
+          )}
+        >
           {item.replyTo && <ReplyQuote reply={item.replyTo} mine />}
           {item.previewUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- local object URL of the picked photo
-            <img src={item.previewUrl} alt={t('photo')} className="-mx-1 mb-1 max-h-80 w-64 max-w-full rounded-xl object-cover" />
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local object URL of the picked photo */}
+              <img src={item.previewUrl} alt={t('photo')} className="max-h-80 w-64 max-w-full rounded-[14px] object-cover" />
+              {!item.body && !failed && (
+                <span className="pointer-events-none absolute bottom-1.5 right-1.5">
+                  <BubbleMeta state="sending" onPhoto />
+                </span>
+              )}
+            </div>
           )}
-          {item.body && <p className="whitespace-pre-wrap break-words">{item.body}</p>}
-          {!failed && (
-            <p className="mt-0.5 flex items-center justify-end gap-1 text-xs text-primary-foreground/80">
-              <Clock className="size-3" aria-hidden="true" />
-              {t('sending')}
-            </p>
+          {item.body && (
+            <div className={cn(item.previewUrl && 'px-2 pb-1 pt-1')}>
+              {failed ? (
+                <p className="whitespace-pre-wrap break-words">{item.body}</p>
+              ) : (
+                <BubbleText body={item.body} meta={<BubbleMeta state="sending" />} />
+              )}
+            </div>
           )}
         </div>
         {failed && (
-          <div role="alert" className="mt-1 flex flex-wrap items-center justify-end gap-1 text-sm">
+          <div role="alert" className="mt-0.5 flex flex-wrap items-center justify-end gap-1 text-xs">
             <span className="inline-flex items-center gap-1 font-semibold text-destructive">
               <AlertCircle className="size-4" aria-hidden="true" />
               {t('failed')}: {errorText(item.error)}
