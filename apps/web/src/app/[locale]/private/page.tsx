@@ -1,47 +1,118 @@
 'use client';
 
-import { MyNextMeetups } from '@/components/meetups/MyNextMeetups';
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Bell, ChevronRight } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { FEED_TABS, type Profile } from '@rutamigo/config';
+import { FeedSkeleton } from '@/components/feed/FeedList';
+import { UserAvatar } from '@/components/people/UserAvatar';
+import { Tabs } from '@/components/ui/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
+import { useShellBadges } from '@/contexts/ShellBadgesContext';
+import { DESKTOP_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
+import { feedTabHref, readFeedTab } from '@/lib/feed';
+import { firstName } from '@/lib/utils';
 import { GroupsForYou } from './_explore/GroupsForYou';
-import { MeetupsForYou } from './_explore/MeetupsForYou';
+import { HomeFeed } from './_explore/HomeFeed';
 import { NewsTeaser } from './_explore/NewsTeaser';
-import { PeopleSection } from './_explore/PeopleSection';
-import { ProfileSummary } from './_explore/ProfileSummary';
 import { RankingTeaser } from './_explore/RankingTeaser';
 import { RoutesNearby } from './_explore/RoutesNearby';
-import { UnreadNotifications } from './_explore/UnreadNotifications';
 
 /**
- * Private home (docs/features/FEATURE_HOME.md), laid out like Strava's dashboard: on desktop
- * three columns (my profile card · the feed · discovery rail), on mobile one column with a
- * compact profile row, the feed and then the rail blocks. The feed is My next meetups +
- * Meetups for you as activity cards; the rail has Unread notifications, Groups for you,
- * Routes near me, People, Rankings and Novedades (latest news; hidden when there are none). Each block loads on its own with skeleton, empty and
- * error (retry) states.
+ * Private home, the Home ("Inicio") tab (docs/features/FEATURE_HOME.md): a social feed, Strava
+ * style. A compact greeting row, a slim "unread notifications" banner, underline tabs
+ * Following · Nearby · My meetups (`?tab=`) and the infinite feed. From `lg` a discovery rail
+ * (groups for you, routes near me, ranking, news) sits on the right; on mobile it is left out so
+ * nothing hides under an endless list.
  */
 export default function PrivateHomePage() {
+  return (
+    <Suspense fallback={<FeedSkeleton count={3} />}>
+      <PrivateHome />
+    </Suspense>
+  );
+}
+
+function PrivateHome() {
   const { profile } = useAuth();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   if (!profile) return null; // PrivateShell only renders us with a profile
 
   return (
-    <div className="mx-auto max-w-2xl lg:grid lg:max-w-none lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:items-start lg:gap-4 xl:grid-cols-[16rem_minmax(0,1fr)_21rem]">
-      <aside className="lg:sticky lg:top-[calc(var(--ra-sticky-top)+1rem)]">
-        <ProfileSummary profile={profile} />
-      </aside>
-
-      <div className="mt-3 space-y-5 lg:mt-0" data-testid="home-feed">
-        <MyNextMeetups />
-        <MeetupsForYou profile={profile} />
+    <div className="mx-auto max-w-2xl lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-6">
+      <div className="min-w-0">
+        <Greeting profile={profile} />
+        <UnreadBanner />
+        <FeedTabs profile={profile} />
       </div>
-
-      <div className="mt-5 space-y-3 lg:mt-0" data-testid="home-rail">
-        <UnreadNotifications />
-        <GroupsForYou profile={profile} />
-        <RoutesNearby profile={profile} />
-        <PeopleSection />
-        <RankingTeaser />
-        <NewsTeaser />
-      </div>
+      {desktop && (
+        <aside className="space-y-3 lg:sticky lg:top-[calc(var(--ra-sticky-top)+1rem)]" data-testid="home-rail">
+          <GroupsForYou profile={profile} />
+          <RoutesNearby profile={profile} />
+          <RankingTeaser />
+          <NewsTeaser />
+        </aside>
+      )}
     </div>
+  );
+}
+
+/** Small avatar + "Hola, Ana" (the page's h1), not a big card. */
+function Greeting({ profile }: { profile: Profile }) {
+  const t = useTranslations('private.home');
+  const locale = useLocale();
+  return (
+    <div className="flex items-center gap-2.5">
+      <Link href={`/${locale}/private/profile`} tabIndex={-1} aria-hidden="true" className="shrink-0">
+        <UserAvatar
+          name={profile.name}
+          sport={profile.sports.find((s) => s.isPrimary)?.sport ?? profile.sports[0]?.sport ?? null}
+          pathBase={profile.avatarPathBase}
+          className="size-9 text-sm"
+        />
+      </Link>
+      <h1 className="min-w-0 truncate font-heading text-lg font-bold">{t('greeting', { name: firstName(profile.name) })}</h1>
+    </div>
+  );
+}
+
+/** One line to the notifications when there are unread ones (the count of the shell badge). */
+function UnreadBanner() {
+  const t = useTranslations('private.home');
+  const locale = useLocale();
+  const { badges } = useShellBadges();
+  if (badges.notifications <= 0) return null;
+  return (
+    <Link
+      href={`/${locale}/private/notifications?filter=unread`}
+      data-testid="home-unread-banner"
+      className="press mt-3 flex min-h-11 items-center gap-2 rounded-lg bg-primary-soft px-3 text-sm font-bold text-foreground hover:bg-muted"
+    >
+      <Bell className="size-4 shrink-0 text-primary" aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate">{t('unread', { count: badges.notifications })}</span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function FeedTabs({ profile }: { profile: Profile }) {
+  const t = useTranslations('feed');
+  const locale = useLocale();
+  const tab = readFeedTab(useSearchParams().get('tab'));
+  return (
+    <>
+      <Tabs
+        className="mb-3 mt-3"
+        aria-label={t('tabsLabel')}
+        active={tab}
+        items={FEED_TABS.map((id) => ({ id, label: t(`tabs.${id}`) }))}
+        hrefFor={(id) => feedTabHref(locale, id)}
+      />
+      <div data-testid={`home-feed-${tab}`}>
+        <HomeFeed key={tab} tab={tab} profile={profile} />
+      </div>
+    </>
   );
 }

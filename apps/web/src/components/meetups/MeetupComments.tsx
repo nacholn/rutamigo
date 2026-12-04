@@ -10,6 +10,7 @@ import { UserAvatar } from '@/components/people/UserAvatar';
 import { userProfilePath } from '@/components/people/UserListCard';
 import { LoadMoreButton } from '@/components/ui/ListGrid';
 import { Button, TextArea } from '@/components/ui/form';
+import { useDisplayName } from '@/hooks/useDisplayName';
 import { usePagedList } from '@/hooks/usePagedList';
 import { privateApi } from '@/lib/api';
 import { formatMeetupShort, meetupErrorKey } from '@/lib/meetups';
@@ -23,6 +24,7 @@ export function MeetupComments({ meetupId, canComment, timeZone }: { meetupId: s
   const t = useTranslations('meetups.comments');
   const errorsT = useTranslations('meetups.errors');
   const listT = useTranslations('lists');
+  const nameOf = useDisplayName();
   const locale = useLocale();
   const fieldId = useId();
   const path = `/api/private/meetups/${encodeURIComponent(meetupId)}/comments` as const;
@@ -95,7 +97,7 @@ export function MeetupComments({ meetupId, canComment, timeZone }: { meetupId: s
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                     <Link href={userProfilePath(locale, comment.author.userId)} className="font-bold hover:underline">
-                      {comment.author.name}
+                      {nameOf(comment.author.name)}
                     </Link>
                     <time dateTime={comment.createdAt} className="text-xs text-muted-foreground tabular">
                       {formatMeetupShort(comment.createdAt, locale, timeZone)}
@@ -104,7 +106,7 @@ export function MeetupComments({ meetupId, canComment, timeZone }: { meetupId: s
                   {parent && (
                     <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground">
                       <CornerDownRight className="size-3.5 shrink-0" aria-hidden="true" />
-                      {t('inReplyTo', { name: parent.author.name })}
+                      {t('inReplyTo', { name: nameOf(parent.author.name) })}
                       <span className="truncate italic">“{parent.content}”</span>
                     </p>
                   )}
@@ -118,7 +120,7 @@ export function MeetupComments({ meetupId, canComment, timeZone }: { meetupId: s
                           document.getElementById(fieldId)?.focus();
                         }}
                         className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-bold text-primary hover:bg-primary-soft"
-                        aria-label={t('replyTo', { name: comment.author.name })}
+                        aria-label={t('replyTo', { name: nameOf(comment.author.name) })}
                       >
                         <Reply className="size-4" aria-hidden="true" />
                         {t('reply')}
@@ -150,7 +152,7 @@ export function MeetupComments({ meetupId, canComment, timeZone }: { meetupId: s
         <form onSubmit={submit} noValidate className="mt-5 space-y-2 border-t border-border pt-5">
           {replyTo && (
             <div className="flex items-center justify-between gap-2 rounded-xl bg-muted px-3 py-1 text-sm">
-              <span className="truncate">{t('replyingTo', { name: replyTo.author.name })}</span>
+              <span className="truncate">{t('replyingTo', { name: nameOf(replyTo.author.name) })}</span>
               <button
                 type="button"
                 onClick={() => setReplyTo(null)}

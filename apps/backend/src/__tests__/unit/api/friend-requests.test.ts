@@ -47,6 +47,7 @@ interface State {
   cancelled: number;
   listRows: unknown[];
   count: string;
+  policy: { policy: string; shares_group: boolean } | null;
 }
 
 let state: State;
@@ -73,6 +74,7 @@ const handler = (sql: string) => {
   if (sql.startsWith('SELECT 1 FROM blocked_users')) return { rows: state.blocked ? [{}] : [] };
   if (sql.startsWith('SELECT 1 FROM friendships')) return { rows: state.friends ? [{}] : [] };
   if (sql.startsWith('SELECT id, requester_id FROM friend_requests')) return { rows: state.pending };
+  if (sql.includes('AS policy')) return { rows: state.policy ? [state.policy] : [] };
   if (sql.includes('AS in_cooldown')) return { rows: state.lastAnswered ? [state.lastAnswered] : [] };
   if (sql.startsWith('INSERT INTO friend_requests')) return { rows: [{ id: NEW_ID }] };
   if (sql.startsWith('SELECT id, requester_id, addressee_id, status, responded_at')) {
@@ -113,6 +115,7 @@ beforeEach(() => {
     cancelled: 0,
     listRows: [],
     count: '0',
+    policy: { policy: 'everyone', shares_group: false },
   };
   mockedQuery.mockImplementation(fakeDb(handler));
   client.query.mockImplementation(fakeDb(handler));
@@ -212,6 +215,45 @@ describe('POST /api/private/friend-requests', () => {
       '/private/contacts?tab=requests',
       '{}',
     ]);
+  });
+
+  describe('friend_requests_from (privacy)', () => {
+    it.each([
+      ['nobody', false],
+      ['shared_groups', false],
+    ])('answers 403 friend_requests_closed when the target accepts %s (shares group: %s)', async (policy, shares) => {
+      state.policy = { policy, shares_group: shares };
+      const res = await send({ userId: OTHER_USER_ID });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({
+        success: false,
+        error: 'This person does not accept friend requests from you',
+        details: { reason: 'friend_requests_closed' },
+      });
+      expect(callsWith('INSERT INTO friend_requests')).toHaveLength(0);
+      expect(callsWith('INSERT INTO notifications')).toHaveLength(0);
+    });
+
+    it('lets people who share an active group ask when the target accepts shared_groups', async () => {
+      state.policy = { policy: 'shared_groups', shares_group: true };
+      expect((await send({ userId: OTHER_USER_ID })).status).toBe(201);
+      const [sql, params] = callsWith('AS policy')[0];
+      expect(sql).toContain("b.status = 'active'");
+      expect(sql).toContain('g.is_active');
+      expect(params).toEqual([USER_ID, OTHER_USER_ID]);
+    });
+
+    it('still auto-accepts a crossed request from someone who closed requests (they asked first)', async () => {
+      state.policy = { policy: 'nobody', shares_group: false };
+      state.pending = [{ id: REQUEST_ID, requester_id: OTHER_USER_ID }];
+      expect((await send({ userId: OTHER_USER_ID })).status).toBe(201);
+      expect(callsWith('AS policy')).toHaveLength(0);
+    });
+
+    it('treats a vanished target profile as closed', async () => {
+      state.policy = null;
+      expect((await send({ userId: OTHER_USER_ID })).status).toBe(403);
+    });
   });
 
   it('validates the body and rejects asking yourself', async () => {

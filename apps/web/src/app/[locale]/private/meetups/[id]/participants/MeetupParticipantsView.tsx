@@ -5,13 +5,13 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Compass, Trash2, UserRound, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupDetail, MeetupGuest, MeetupParticipant, ParticipantStatus } from '@rutamigo/config';
-import { cn } from '@rutamigo/ui';
 import { StatusPill } from '@/components/groups/GroupCard';
 import { MeetupNotFound, MeetupPageSkeleton, MeetupSection } from '@/components/meetups/MeetupStates';
 import { UserListCard } from '@/components/people/UserListCard';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
 import { ListEmptyState, ListErrorState, ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
 import { buttonClass } from '@/components/ui/form';
+import { Tabs } from '@/components/ui/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMeetupActions } from '@/hooks/useMeetupActions';
 import { useMeetupDetail } from '@/hooks/useMeetupDetail';
@@ -66,27 +66,12 @@ function Participants({ meetup, onGuestsChanged }: { meetup: MeetupDetail; onGue
         <p className="mt-1 text-muted-foreground">{meetup.title}</p>
       </div>
 
-      <nav aria-label={t('tabsLabel')} className="overflow-x-auto">
-        <ul className="flex min-w-max gap-1 rounded-full bg-muted p-1">
-          {TABS.map((key) => (
-            <li key={key} className="flex-1">
-              <Link
-                href={key === 'signed_up' ? pathname : `${pathname}?tab=${key}`}
-                replace
-                scroll={false}
-                aria-current={key === tab ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                  key === tab ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {t(`tabs.${key}`)}
-                <span className="tabular">{counts[key]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Tabs
+        aria-label={t('tabsLabel')}
+        active={tab}
+        items={TABS.map((key) => ({ id: key, label: t(`tabs.${key}`), count: counts[key] }))}
+        hrefFor={(key) => (key === 'signed_up' ? pathname : `${pathname}?tab=${key}`)}
+      />
 
       {list.status === 'loading' || list.status === 'idle' ? (
         <ListSkeleton count={4} />

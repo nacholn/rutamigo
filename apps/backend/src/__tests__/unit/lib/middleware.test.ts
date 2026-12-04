@@ -82,6 +82,26 @@ describe('withAuth', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
+  it('rejects a deleted account with 403 (reason: account_deleted)', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: USER_ID } }, error: null });
+    mockedQuery
+      .mockResolvedValueOnce({ rows: [{ is_active: false }] } as never)
+      .mockResolvedValueOnce({ rows: [{ deleted: true }] } as never);
+    const res = await withAuth(handler)(authed(), noParams);
+    expect(res.status).toBe(403);
+    expect((await res.json()).details).toEqual({ reason: 'account_deleted' });
+    expect(handler).not.toHaveBeenCalled();
+    expect(String(mockedQuery.mock.calls[1][0])).toContain('deleted_at IS NOT NULL');
+    expect(mockedQuery.mock.calls[1][1]).toEqual([USER_ID]);
+  });
+
+  it('never looks up the deletion of an active account (one query)', async () => {
+    getUser.mockResolvedValue({ data: { user: { id: USER_ID } }, error: null });
+    mockedQuery.mockResolvedValue({ rows: [{ is_active: true }] } as never);
+    expect((await withAuth(handler)(authed(), noParams)).status).toBe(200);
+    expect(mockedQuery.mock.calls.some(([s]) => String(s).includes('deleted_at'))).toBe(false);
+  });
+
   it('lets in a user whose profile does not exist yet (registration in progress)', async () => {
     getUser.mockResolvedValue({ data: { user: { id: USER_ID } }, error: null });
     mockedQuery.mockResolvedValueOnce({ rows: [] } as never);

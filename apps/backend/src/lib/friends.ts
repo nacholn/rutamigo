@@ -10,6 +10,7 @@ import {
 import { query, withTransaction, type Queryable } from './db';
 import { blockedEitherWaySql, isBlockedEitherWay } from './blocks';
 import { cursorTimestampSql, toCursorPage, type CursorParams } from './pagination';
+import { acceptsFriendRequestFrom } from './privacy';
 import {
   getProfileStates,
   iso,
@@ -55,14 +56,17 @@ export type SendOutcome =
   | { kind: 'no_profile' }
   | { kind: 'unavailable' }
   | { kind: 'already_friends' }
+  | { kind: 'closed' }
   | { kind: 'cooldown'; retryAfter: string }
   | { kind: 'existing'; requestId: string }
   | { kind: 'created'; requestId: string }
   | { kind: 'auto_accepted'; requestId: string };
 
 /**
- * viewer → target. Unavailable when the target does not exist, is inactive or either blocked
- * the other. A pending request from the target is accepted instead (crossed requests).
+ * viewer → target. Unavailable when the target does not exist, is inactive or deleted, or either
+ * blocked the other. A pending request from the target is accepted instead (crossed requests,
+ * whatever the target's privacy: they asked first). Otherwise the target's friend_requests_from
+ * applies (lib/privacy.ts): `closed` when it does not let the viewer ask.
  */
 export async function sendFriendRequest(viewer: string, target: string): Promise<SendOutcome> {
   return withTransaction(async (client) => {
@@ -92,6 +96,8 @@ export async function sendFriendRequest(viewer: string, target: string): Promise
       await insertFriendship(client, viewer, target);
       return { kind: 'auto_accepted', requestId: theirs.id };
     }
+
+    if (!(await acceptsFriendRequestFrom(viewer, target, client))) return { kind: 'closed' };
 
     const last = await client.query<{ in_cooldown: boolean; retry_after: Date }>(
       `SELECT (status = 'rejected'

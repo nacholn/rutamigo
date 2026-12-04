@@ -32,7 +32,7 @@ import {
 import { ShellBadgesProvider, useShellBadges } from '@/contexts/ShellBadgesContext';
 import { NotificationBadgeSync } from '@/hooks/useNotificationBadge';
 import { NotificationsView } from '@/app/[locale]/private/notifications/NotificationsView';
-import { NotificationPreferencesForm } from '@/app/[locale]/private/profile/notifications/NotificationPreferencesForm';
+import { NotificationPreferencesForm } from '@/app/[locale]/private/settings/notifications/NotificationPreferencesForm';
 
 vi.mock('@/lib/api', () => ({ privateApi: vi.fn(), publicApi: vi.fn() }));
 

@@ -7,10 +7,10 @@ import { Ban, Check, Inbox, Search, Send, UsersRound, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { BlockedUser, Friend, FriendRequestItem } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
-import { NavBadge, NavBadgeLabel } from '@/components/layout/private-nav';
 import { UserListCard } from '@/components/people/UserListCard';
 import { ListEmptyState, ListErrorState, ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
 import { Button, Field, TextInput, buttonClass } from '@/components/ui/form';
+import { Tabs } from '@/components/ui/Tabs';
 import { useShellBadges } from '@/contexts/ShellBadgesContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList, type PagedList } from '@/hooks/usePagedList';
@@ -58,34 +58,18 @@ function ContactsTabs({ active }: { active: ContactsTab }) {
   const t = useTranslations('social.contacts');
   const pathname = usePathname();
   const { badges } = useShellBadges();
-
   return (
-    <nav aria-label={t('tabsLabel')} className="mt-6 overflow-x-auto">
-      <ul className="flex min-w-max gap-1 rounded-full bg-muted p-1">
-        {CONTACTS_TABS.map((tab) => {
-          const isActive = tab === active;
-          const count = tab === 'requests' ? badges.friendRequests : 0;
-          return (
-            <li key={tab} className="flex-1">
-              <Link
-                href={tab === 'friends' ? pathname : `${pathname}?tab=${tab}`}
-                replace
-                scroll={false}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                  isActive ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {t(`tabs.${tab}`)}
-                <NavBadge count={count} />
-                <NavBadgeLabel count={count} />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      className="mt-6"
+      aria-label={t('tabsLabel')}
+      active={active}
+      items={CONTACTS_TABS.map((tab) => ({
+        id: tab,
+        label: t(`tabs.${tab}`),
+        badge: tab === 'requests' ? badges.friendRequests : 0,
+      }))}
+      hrefFor={(tab) => (tab === 'friends' ? pathname : `${pathname}?tab=${tab}`)}
+    />
   );
 }
 

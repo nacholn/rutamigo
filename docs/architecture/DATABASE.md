@@ -21,6 +21,7 @@ Supabase: `profiles.user_id` es `auth.users.id`, y casi todas las FK de personas
 | `1801300000000_routes` | `routes`: `end_latitude/longitude`, `min_altitude_m`, `bbox numeric[4]`, `polyline jsonb`, `points_count`, `gpx_original_name`, `map_image_path_base`, `deleted_at` + CHECKs e índices parciales de rutas vivas; `route_sports.estimate_is_manual`; `route_images` path único + keyset; `group_routes.added_by` + `(group_id, created_at)`. Ver [FEATURE_ROUTES.md](../features/FEATURE_ROUTES.md) |
 | `1801100000000_chat` | `conversations` (`dm \| group \| meetup`), `conversation_members` (marca de lectura), `messages` (`bigserial`, respuesta en la misma conversación por FK compuesta, borrado lógico), `message_reactions`; relleno idempotente de conversaciones de grupos y citas. Ver [FEATURE_CHAT.md](../features/FEATURE_CHAT.md) |
 | `1801400000000_groups-member-count-sort` | Índice parcial `groups (member_count DESC, name, id) WHERE is_active` para `sort=members` en las listas de grupos. Ver [FEATURE_GROUPS.md](../features/FEATURE_GROUPS.md) |
+| `1801800000000_profile-privacy` | `profiles`: `profile_visibility`, `show_in_people`, `activity_visibility`, `friend_requests_from` (privacidad), `deleted_at` (borrado de cuenta) + CHECK `profiles_deleted_inactive` e índice parcial `profiles_deleted_at_idx`. Ver [FEATURE_PRIVACY.md](../features/FEATURE_PRIVACY.md) |
 | `1801500000000_push-outbox` | `push_outbox` (cola de Web Push: una fila por notificación y destinatario, `next_attempt_at` NULL = terminada, UNIQUE parcial de una pendiente por notificación) e índice `push_subscriptions (user_id, updated_at DESC)`. Ver [FEATURE_PUSH.md](../features/FEATURE_PUSH.md) |
 
 Una migración ya aplicada **nunca se edita**: los cambios van en una migración nueva.
@@ -83,7 +84,15 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
   `date_of_birth`, `sex`, `locale` (`es | en | fr`), `municipality_id`, `is_admin`, `is_active`
   (si es `false`, `withAuth` responde 403), `notification_preferences`, `accepted_terms_at`,
   `last_login_at` y `last_seen_at` (los actualiza `withAuth`). Desde `1801200000000`:
-  `exclude_from_ranking` (panel: sin posición en los rankings).
+  `exclude_from_ranking` (panel: sin posición en los rankings). Desde `1801800000000`
+  (privacidad, [FEATURE_PRIVACY.md](../features/FEATURE_PRIVACY.md)): `profile_visibility`
+  (`public | friends`, por defecto `public`), `show_in_people` (por defecto `true`),
+  `activity_visibility` (`public | friends | private`, por defecto `public`),
+  `friend_requests_from` (`everyone | shared_groups | nobody`, por defecto `everyone`) y
+  `deleted_at` (borrado pedido: perfil anonimizado, `withAuth` responde 403 `account_deleted`; la
+  tarea `purge-deleted-accounts` borra la fila y el usuario de Supabase 30 días después). CHECK
+  `profiles_deleted_inactive` (`deleted_at IS NULL OR NOT is_active`) e índice parcial
+  `profiles_deleted_at_idx (deleted_at) WHERE deleted_at IS NOT NULL`.
 - **profile_sports**: PK `(user_id, sport)`, `level`, `discipline_slugs[]`, `pace_sec_per_km`,
   `attributes jsonb` (objeto; preguntas de perfil del deporte), `is_primary` (como mucho uno por usuario, mediante un índice único parcial).
 - **friend_requests**: solo puede haber una pendiente por par y dirección (índice único

@@ -39,6 +39,7 @@ interface State {
   relation: Record<string, unknown>;
   listRows: unknown[];
   overview: Record<string, unknown> | null;
+  activityRows: unknown[];
   rowCount: number;
 }
 let state: State;
@@ -54,6 +55,9 @@ const handler = (sql: string) => {
   if (sql.startsWith('SELECT 1 FROM friendships')) return { rows: state.friends ? [{}] : [] };
   if (sql.includes('AS blocked_by_me')) return { rows: [state.relation] };
   if (sql.includes('AS friends_count')) return { rows: state.overview ? [state.overview] : [] };
+  if (sql.includes('/* user:activity */')) {
+    return { rows: sql.includes("IN ('scheduled', 'in_progress')") ? state.activityRows : [] };
+  }
   if (sql.includes('FROM friendships f') || sql.includes('FROM blocked_users b') || sql.includes('AS is_friend')) {
     return { rows: state.listRows };
   }
@@ -86,6 +90,7 @@ beforeEach(() => {
     relation: { ...noRelation },
     listRows: [],
     overview: null,
+    activityRows: [],
     rowCount: 1,
   };
   mockedQuery.mockImplementation(fakeDb(handler));
@@ -266,6 +271,8 @@ describe('GET /api/private/users', () => {
     const [sql, params] = callsWith('AS is_friend')[0];
     expect(sql).toContain('p.user_id <> $1');
     expect(sql).toContain('p.is_active');
+    expect(sql).toContain('p.deleted_at IS NULL');
+    expect(sql).toContain('p.show_in_people');
     expect(sql).toContain('NOT EXISTS (SELECT 1 FROM blocked_users bu');
     expect(params).toEqual([USER_ID, '%lu%', 'trail', '36057', null, null, 21]);
   });
@@ -290,6 +297,8 @@ describe('GET /api/private/users/:userId/overview', () => {
     bio: 'Trail por el Galiñeiro',
     created_at: since,
     friends_count: '4',
+    profile_visibility: 'public',
+    activity_visibility: 'public',
     sports: [{ sport: 'trail', level: 'advanced', discipline_slugs: ['mountain'], pace_sec_per_km: 360, is_primary: true }],
   };
   const overview = (userId = OTHER_USER_ID) =>
@@ -313,8 +322,11 @@ describe('GET /api/private/users/:userId/overview', () => {
       memberSince: '2026-11-01T08:00:00.000Z',
       relationship: 'pending_incoming',
       requestId: REQUEST_ID,
+      restricted: false,
+      activity: { upcoming: [], recent: [] },
     });
     expect(callsWith('AS friends_count')[0][0]).toContain('p.is_active');
+    expect(callsWith('AS friends_count')[0][0]).toContain('p.deleted_at IS NULL');
   });
 
   it.each([
@@ -348,7 +360,104 @@ describe('GET /api/private/users/:userId/overview', () => {
     state.overview = overviewRow;
     state.relation = { ...noRelation, blocked_by_me: true, blocked_me: true };
     const { data } = await (await overview()).json();
-    expect(data).toMatchObject({ relationship: 'blocked_by_me', bio: null, sports: [], counts: null, name: 'Luis' });
+    expect(data).toMatchObject({
+      relationship: 'blocked_by_me',
+      bio: null,
+      sports: [],
+      counts: null,
+      name: 'Luis',
+      restricted: false,
+      activity: null,
+    });
+    expect(callsWith('/* user:activity */')).toHaveLength(0);
+  });
+
+  describe('privacy', () => {
+    const meetupRow = {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      slug: 'trail-galineiro',
+      sport: 'trail',
+      discipline: null,
+      title: 'Trail Galiñeiro',
+      starts_at: new Date('2026-12-10T08:00:00Z'),
+      timezone: 'Europe/Madrid',
+      municipality_id: '36057',
+      municipality_name: 'Vigo',
+      province_name: 'Pontevedra',
+      group_id: null,
+      group_slug: null,
+      group_name: null,
+      group_active: null,
+      level: null,
+      pace_min_sec_per_km: null,
+      pace_max_sec_per_km: null,
+      distance_km: '12.5',
+      elevation_gain_m: 600,
+      estimated_minutes: null,
+      visibility: 'public',
+      status: 'scheduled',
+      max_participants: 20,
+      main_image_path_base: null,
+      created_by: THIRD_USER_ID,
+      organizer_name: 'Marta',
+      signed_up_count: '3',
+      waitlisted_count: '0',
+      guests_count: '0',
+      my_status: null,
+    };
+
+    it('a friends-only profile seen by a non-friend is restricted: name, avatar, town and sports only', async () => {
+      state.overview = { ...overviewRow, profile_visibility: 'friends' };
+      const { data } = await (await overview()).json();
+      expect(data).toMatchObject({
+        name: 'Luis',
+        municipality: { id: '36057', name: 'Vigo', provinceName: 'Pontevedra' },
+        sports: [expect.objectContaining({ sport: 'trail' })],
+        bio: null,
+        counts: null,
+        restricted: true,
+        activity: null,
+        relationship: 'none',
+      });
+      expect(callsWith('/* user:activity */')).toHaveLength(0);
+    });
+
+    it('a friend sees the full friends-only profile and its activity', async () => {
+      state.overview = { ...overviewRow, profile_visibility: 'friends', activity_visibility: 'friends' };
+      state.relation = { ...noRelation, friends: true };
+      state.activityRows = [meetupRow];
+      const { data } = await (await overview()).json();
+      expect(data).toMatchObject({ restricted: false, bio: 'Trail por el Galiñeiro', counts: { friends: 4 } });
+      expect(data.activity.recent).toEqual([]);
+      expect(data.activity.upcoming).toEqual([
+        expect.objectContaining({ id: meetupRow.id, title: 'Trail Galiñeiro', distanceKm: 12.5, isOrganizer: false }),
+      ]);
+      const [sql, params] = callsWith('/* user:activity */')[0];
+      expect(params).toEqual([USER_ID, OTHER_USER_ID, 5]);
+      expect(sql).toContain("ap.status = 'signed_up'");
+      expect(sql).toContain('NOT EXISTS (SELECT 1 FROM blocked_users bu'); // usual meetup visibility
+    });
+
+    it.each([
+      ['friends', 'none', null],
+      ['private', 'friends', null],
+      ['public', 'none', { upcoming: [], recent: [] }],
+      ['friends', 'friends', { upcoming: [], recent: [] }],
+    ])('activity_visibility %s seen by relationship %s', async (activity, relation, expected) => {
+      state.overview = { ...overviewRow, activity_visibility: activity };
+      state.relation = { ...noRelation, friends: relation === 'friends' };
+      const { data } = await (await overview()).json();
+      expect(data.restricted).toBe(false);
+      expect(data.activity).toEqual(expected);
+      expect(callsWith('/* user:activity */')).toHaveLength(expected ? 2 : 0);
+    });
+
+    it('my own private profile and activity are always visible to me', async () => {
+      state.overview = { ...overviewRow, user_id: USER_ID, profile_visibility: 'friends', activity_visibility: 'private' };
+      const { data } = await (await overview(USER_ID)).json();
+      expect(data).toMatchObject({ relationship: 'self', restricted: false, bio: 'Trail por el Galiñeiro' });
+      expect(data.activity).toEqual({ upcoming: [], recent: [] });
+    });
   });
 
   it('answers 404 for missing or inactive users and 400 for a bad id', async () => {

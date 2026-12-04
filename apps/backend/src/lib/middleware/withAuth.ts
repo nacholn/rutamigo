@@ -51,26 +51,41 @@ export const ACTIVITY_UPDATE_SQL = `WITH touched AS (
  ON CONFLICT DO NOTHING`;
 
 /**
- * A blocked account (profiles.is_active = false, set from the admin panel). No profile yet
- * (registration in progress) is not blocked. A database error never locks people out: the
- * handler itself will fail if the database is really down.
+ * Why the account may not use the API: `blocked` (profiles.is_active = false, set from the admin
+ * panel) or `deleted` (profiles.deleted_at, the person asked to delete it). A deleted profile is
+ * always inactive (CHECK profiles_deleted_inactive), so the deletion is only looked up for
+ * inactive accounts and active people still pay a single query. No profile yet (registration in
+ * progress) is fine. A database error never locks people out: the handler itself will fail if the
+ * database is really down.
  */
-async function isBlocked(userId: string): Promise<boolean> {
+async function accountRestriction(userId: string): Promise<'deleted' | 'blocked' | null> {
+  let inactive = false;
   try {
     const result = await query<{ is_active: boolean }>(
       'SELECT is_active FROM profiles WHERE user_id = $1',
       [userId]
     );
-    return result.rows[0]?.is_active === false;
+    inactive = result.rows[0]?.is_active === false;
   } catch (error) {
     console.error('[withAuth] Failed to check the account status:', error);
-    return false;
+    return null;
+  }
+  if (!inactive) return null;
+  try {
+    const deleted = await query<{ deleted: boolean }>(
+      'SELECT deleted_at IS NOT NULL AS deleted FROM profiles WHERE user_id = $1',
+      [userId]
+    );
+    return deleted.rows[0]?.deleted === true ? 'deleted' : 'blocked';
+  } catch (error) {
+    console.error('[withAuth] Failed to check the account deletion:', error);
+    return 'blocked';
   }
 }
 
 /**
  * Verifies the Supabase JWT in `Authorization: Bearer <token>` and puts the user id and
- * email on the request. Blocked accounts get 403. Every /api/private/* handler is wrapped in this.
+ * email on the request. Blocked accounts get 403 (blocked), deleted ones 403 (account_deleted). Every /api/private/* handler is wrapped in this.
  */
 export function withAuth(handler: RouteHandler): NextRouteHandler {
   return async (req, context) => {
@@ -90,7 +105,11 @@ export function withAuth(handler: RouteHandler): NextRouteHandler {
         return fail('Invalid or expired token', 401);
       }
 
-      if (await isBlocked(user.id)) {
+      const restriction = await accountRestriction(user.id);
+      if (restriction === 'deleted') {
+        return fail('Account deleted', 403, { reason: 'account_deleted' });
+      }
+      if (restriction === 'blocked') {
         return fail('Account blocked', 403, { reason: 'blocked' });
       }
 

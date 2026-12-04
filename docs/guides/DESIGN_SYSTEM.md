@@ -163,6 +163,44 @@ Reglas:
 - `prefers-reduced-motion`: ya se anulan todas las animaciones en `globals.css`; no añadir
   excepciones.
 
+## Modo oscuro
+
+Preferencia del usuario `light | dark | system` (por defecto **system**, sigue al dispositivo).
+Detalle completo en [FEATURE_THEME.md](../features/FEATURE_THEME.md).
+
+- **Cómo se aplica:** la clase `.dark` en `<html>` cambia los tokens semánticos (bloque `.dark`
+  de `theme.css`) y activa la variante `dark:`. También fija `color-scheme` (controles nativos,
+  scrollbars, autofill).
+- **Antes de pintar:** un script en línea en el `<head>` del layout de idioma
+  (`THEME_INIT_SCRIPT`, `lib/theme.ts`) lee la cookie `ra_theme`, después el espejo en
+  localStorage y, si es `system`, `prefers-color-scheme`. No hay parpadeo claro → oscuro.
+  `<html>` lleva `suppressHydrationWarning` porque el script le añade la clase antes de hidratar.
+- **Estado en React:** `ThemeContext` (`useTheme()` → `{ mode, resolved, setMode }`), montado en
+  `Providers`. `setMode` escribe la cookie (1 año, `Path=/`, `SameSite=Lax`) y localStorage y, en
+  `system`, escucha los cambios del dispositivo. El selector listo es
+  `components/settings/ThemeSelector.tsx`.
+- **Color de la barra del navegador:** `themeColor` del viewport por media query (Paper en claro,
+  Ink en oscuro); con una elección forzada, `ThemeContext` reescribe las `<meta name="theme-color">`.
+- **Sombras:** `shadow-card`, `shadow-raised` y `shadow-glow` leen `--ra-shadow-*`; `.dark` las
+  cambia por negro más denso (la sombra Ink no se ve sobre Ink).
+
+Reglas para que una pantalla funcione en los dos modos:
+
+| En vez de | Usa |
+|---|---|
+| `bg-white`, `bg-paper` (superficie) | `bg-card`, `bg-background`, `bg-surface-page` |
+| `text-ink`, `text-black` (texto) | `text-foreground`, `text-card-foreground` |
+| `bg-ink text-paper` como estado activo | `bg-foreground text-background` |
+| `border-ink` | `border-foreground` |
+| `gray-*`, `blue-*`… | Nunca (siempre tokens) |
+
+Excepciones válidas (no cambian con el modo): `bg-sun text-ink` (Sun siempre con Ink), las
+insignias `SportBadge variant="solid"` (color de deporte con Ink), el texto `text-paper` sobre
+`bg-gradient-route`, y los **bloques Ink intencionados** (hero, cifras, cómo funciona y deportes
+de la portada, `SiteHeader`, pie, aside de login, cabeceras públicas, círculo Ink del `LogoMark`).
+Los bloques Ink que viven **dentro** de una página (CTA públicas, «Tu mes» de rankings, CTA de
+noticias) pasan a `dark:bg-card dark:ring-1 dark:ring-border` para no fundirse con el fondo.
+
 ## Preparado para Capacitor
 
 La web se empaquetará con Capacitor (WebView de iOS y Android). Desde ya:

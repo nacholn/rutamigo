@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ArrowDown, ArrowUp, Check, Crown, Inbox, Mail, MailPlus, Search, UserMinus, UsersRound, X } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
@@ -18,12 +17,12 @@ import {
 import { ConfirmDialog, cn } from '@rutamigo/ui';
 import { StatusPill } from '@/components/groups/GroupCard';
 import { GroupNotFound, GroupPageSkeleton } from '@/components/groups/GroupStates';
-import { NavBadge, NavBadgeLabel } from '@/components/layout/private-nav';
 import { UserListCard } from '@/components/people/UserListCard';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
 import { ListCardAction } from '@/components/ui/ListCardShell';
 import { ListEmptyState, ListErrorState, ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
 import { Button, Field, TextInput } from '@/components/ui/form';
+import { Tabs } from '@/components/ui/Tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useGroupOverview } from '@/hooks/useGroupOverview';
@@ -126,31 +125,17 @@ function MembersTabs({ active, pending }: { active: GroupMembersTab; pending: nu
   const t = useTranslations('groups.members');
   const pathname = usePathname();
   return (
-    <nav aria-label={t('tabsLabel')} className="mt-6 overflow-x-auto">
-      <ul className="flex min-w-max gap-1 rounded-full bg-muted p-1">
-        {GROUP_MEMBERS_TABS.map((tab) => {
-          const count = tab === 'requests' ? pending : 0;
-          return (
-            <li key={tab} className="flex-1">
-              <Link
-                href={tab === 'active' ? pathname : `${pathname}?tab=${tab}`}
-                replace
-                scroll={false}
-                aria-current={tab === active ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                  tab === active ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {t(`tabs.${tab}`)}
-                <NavBadge count={count} />
-                <NavBadgeLabel count={count} />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      className="mt-6"
+      aria-label={t('tabsLabel')}
+      active={active}
+      items={GROUP_MEMBERS_TABS.map((tab) => ({
+        id: tab,
+        label: t(`tabs.${tab}`),
+        badge: tab === 'requests' ? pending : 0,
+      }))}
+      hrefFor={(tab) => (tab === 'active' ? pathname : `${pathname}?tab=${tab}`)}
+    />
   );
 }
 

@@ -200,7 +200,8 @@ La ejecuta a diario el worker (tarea `notifications-prune`, 03:30 Europe/Madrid)
   mensajes), `meetup_reminder` distingue `window` con el día y la hora en la zona de la cita
   (`reminderWhen`), `meetup_cancelled` distingue `reasonCode`
   (`series_changed` / `series_ended`), motivo o ninguno; `meetup_updated` lista `changes[]`.
-- **Ajustes** en `/private/profile/notifications` (enlazado desde el perfil): una tarjeta por
+- **Ajustes** en `/private/settings/notifications` (Ajustes → Notificaciones; la antigua
+  `/private/profile/notifications` redirige): una tarjeta por
   categoría con tipos (`messages` visible desde el bloque 6), interruptores **En la app** y **Push** por tipo. **Email
   oculto** hasta que exista el envío (solo una nota). Encima, `PushPermissionCard` ("Activar
   notificaciones en este dispositivo") y una nota: el push llega a los dispositivos donde se active

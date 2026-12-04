@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Compass, ExternalLink, Pencil, UsersRound } from 'lucide-react';
+import { ChevronRight, Compass, Pencil, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { MeetupDetail } from '@rutamigo/config';
+import { ExternalLinks } from '@/components/meetups/ExternalLinks';
 import { CapacityMeter, MyStatusChip } from '@/components/meetups/MeetupBadges';
 import { MeetupComments } from '@/components/meetups/MeetupComments';
 import { MeetupPhotos } from '@/components/meetups/MeetupPhotos';
@@ -19,6 +20,7 @@ import { DetailSubheader, detailSubheaderAction } from '@/components/ui/DetailSu
 import { ListErrorState } from '@/components/ui/ListGrid';
 import { Alert, buttonClass } from '@/components/ui/form';
 import { useRouter } from 'next/navigation';
+import { useDisplayName } from '@/hooks/useDisplayName';
 import { useMeetupDetail } from '@/hooks/useMeetupDetail';
 import { privateGroupPath } from '@/lib/groups';
 import { browserTimeZone, privateMeetupPath } from '@/lib/meetups';
@@ -69,6 +71,7 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
   const timeZone = useMemo(browserTimeZone, []);
   const href = privateMeetupPath(locale, meetup.id);
   const hidden = meetup.counts.signedUp - meetup.participants.length;
+  const nameOf = useDisplayName();
   const mapT = useTranslations('map');
   const router = useRouter();
   const askScope = asksEditScope(meetup);
@@ -156,9 +159,9 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
           <ul className="flex flex-wrap gap-2" aria-label={t('detail.participantsLabel')}>
             {meetup.participants.map((p) => (
               <li key={p.userId}>
-                <Link href={userProfilePath(locale, p.userId)} title={p.name} className="block rounded-full">
+                <Link href={userProfilePath(locale, p.userId)} title={nameOf(p.name)} className="block rounded-full">
                   <UserAvatar name={p.name} sport={p.primarySport} pathBase={p.avatarPathBase} />
-                  <span className="sr-only">{p.name}</span>
+                  <span className="sr-only">{nameOf(p.name)}</span>
                 </Link>
               </li>
             ))}
@@ -181,7 +184,7 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
           {meetup.organizer ? (
             <Link href={userProfilePath(locale, meetup.organizer.userId)} className="flex min-h-11 items-center gap-3 rounded-xl hover:bg-muted">
               <UserAvatar name={meetup.organizer.name} sport={meetup.organizer.primarySport} pathBase={meetup.organizer.avatarPathBase} />
-              <span className="font-bold">{meetup.isOrganizer ? t('detail.you') : meetup.organizer.name}</span>
+              <span className="font-bold">{meetup.isOrganizer ? t('detail.you') : nameOf(meetup.organizer.name)}</span>
             </Link>
           ) : (
             <p className="text-muted-foreground">{t('detail.organiserHidden')}</p>
@@ -203,24 +206,14 @@ export function ReadyMeetup({ meetup, onChanged, now }: { meetup: MeetupDetail; 
 
       {(meetup.stravaUrl || meetup.instagramUrl || meetup.facebookUrl) && (
         <MeetupSection title={t('detail.links')}>
-          <ul className="flex flex-wrap gap-2">
-            {(
-              [
-                ['strava', meetup.stravaUrl],
-                ['instagram', meetup.instagramUrl],
-                ['facebook', meetup.facebookUrl],
-              ] as const
-            ).map(([key, url]) =>
-              url ? (
-                <li key={key}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" className={buttonClass('outline', 'h-11 px-4 text-sm')}>
-                    <ExternalLink aria-hidden="true" />
-                    {t(`detail.link.${key}`)}
-                  </a>
-                </li>
-              ) : null
-            )}
-          </ul>
+          <ExternalLinks
+            size="md"
+            links={[
+              { field: 'strava', url: meetup.stravaUrl },
+              { field: 'instagram', url: meetup.instagramUrl },
+              { field: 'facebook', url: meetup.facebookUrl },
+            ]}
+          />
         </MeetupSection>
       )}
 

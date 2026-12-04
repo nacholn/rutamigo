@@ -2,15 +2,14 @@ import {
   normalizeSearch,
   type BlockedUser,
   type CursorPage,
-  type ProfileSport,
   type Relationship,
   type SportSlug,
-  type UserOverview,
   type UserSearchItem,
   type UserSummary,
 } from '@rutamigo/config';
 import { query, type Queryable } from './db';
 import { blockedEitherWaySql } from './blocks';
+import { listedInPeopleSql } from './privacy';
 import { cursorTimestampSql, toCursorPage, type CursorParams } from './pagination';
 
 /**
@@ -66,13 +65,14 @@ export function namePattern(text: string | null | undefined): string | null {
   return q ? `%${q}%` : null;
 }
 
-/** Profiles of the given ids (existence and active state), keyed by user id. */
+/** Profiles of the given ids (existence and active state, deleted = inactive), keyed by user id. */
 export async function getProfileStates(
   ids: string[],
   db: Queryable = { query }
 ): Promise<Map<string, { isActive: boolean }>> {
   const result = await db.query<{ user_id: string; is_active: boolean }>(
-    'SELECT user_id, is_active FROM profiles WHERE user_id = ANY($1::uuid[])',
+    // A deleted account (deleted_at) counts as inactive everywhere, whatever is_active says.
+    'SELECT user_id, (is_active AND deleted_at IS NULL) AS is_active FROM profiles WHERE user_id = ANY($1::uuid[])',
     [ids]
   );
   return new Map(result.rows.map((r) => [r.user_id, { isActive: r.is_active }]));
@@ -128,69 +128,6 @@ export async function getRelationship(
   return { relationship: 'none', requestId: null };
 }
 
-interface OverviewRow extends UserSummaryRow {
-  bio: string | null;
-  created_at: Date;
-  friends_count: number | string;
-  sports: {
-    sport: ProfileSport['sport'];
-    level: ProfileSport['level'];
-    discipline_slugs: ProfileSport['disciplines'];
-    pace_sec_per_km: number | null;
-    is_primary: boolean;
-  }[];
-}
-
-/**
- * Public profile of `userId` seen by `viewer`. null when it does not exist, is inactive or
- * blocked the viewer (all look the same: "not available"). If the viewer blocked them, only
- * the minimal profile comes back so they can unblock.
- */
-export async function getUserOverview(viewer: string, userId: string): Promise<UserOverview | null> {
-  const relation = await getRelationship(viewer, userId);
-  if (relation.relationship === 'blocked_me') return null;
-
-  const result = await query<OverviewRow>(
-    `SELECT ${USER_SUMMARY_COLUMNS}, p.bio, p.created_at,
-            COALESCE(
-              (SELECT json_agg(json_build_object(
-                        'sport', ps.sport, 'level', ps.level,
-                        'discipline_slugs', ps.discipline_slugs,
-                        'pace_sec_per_km', ps.pace_sec_per_km, 'is_primary', ps.is_primary)
-                      ORDER BY ps.is_primary DESC, ps.sport)
-               FROM profile_sports ps WHERE ps.user_id = p.user_id),
-              '[]'
-            ) AS sports,
-            (SELECT COUNT(*) FROM friendships f
-             JOIN profiles fp ON fp.user_id = f.friend_id AND fp.is_active
-             WHERE f.user_id = p.user_id) AS friends_count
-     FROM profiles p ${USER_SUMMARY_JOIN}
-     WHERE p.user_id = $1 AND p.is_active`,
-    [userId]
-  );
-  const row = result.rows[0];
-  if (!row) return null;
-
-  const minimal = relation.relationship === 'blocked_by_me';
-  return {
-    ...toUserSummary(row),
-    bio: minimal ? null : row.bio,
-    sports: minimal
-      ? []
-      : row.sports.map((s) => ({
-          sport: s.sport,
-          level: s.level,
-          disciplines: s.discipline_slugs,
-          paceSecPerKm: s.pace_sec_per_km,
-          isPrimary: s.is_primary,
-        })),
-    counts: minimal ? null : { friends: Number(row.friends_count) },
-    memberSince: iso(row.created_at) as string,
-    relationship: relation.relationship,
-    requestId: relation.requestId,
-  };
-}
-
 interface SearchRow extends UserSummaryRow {
   is_friend: boolean;
   incoming: boolean;
@@ -198,8 +135,9 @@ interface SearchRow extends UserSummaryRow {
 }
 
 /**
- * People search: active users other than the viewer and never anyone blocked either way,
- * by name (accent-insensitive), sport and town. Sorted by name (keyset on name, user_id).
+ * People search: active, not deleted users other than the viewer who keep `show_in_people` on
+ * (lib/privacy.ts), never anyone blocked either way, by name (accent-insensitive), sport and
+ * town. Sorted by name (keyset on name, user_id).
  */
 export async function searchUsers(
   viewer: string,
@@ -215,7 +153,7 @@ export async function searchUsers(
                     AND fr.addressee_id = p.user_id AND fr.status = 'pending') AS outgoing
      FROM profiles p ${USER_SUMMARY_JOIN}
      WHERE p.user_id <> $1
-       AND p.is_active
+       AND ${listedInPeopleSql('p')}
        AND ${blockedEitherWaySql('$1', 'p.user_id')}
        AND ($2::text IS NULL OR ${nameMatchesSql('p.name', '$2')})
        AND ($3::text IS NULL OR EXISTS (SELECT 1 FROM profile_sports s

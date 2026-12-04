@@ -11,6 +11,7 @@ import { RouteFilters } from '@/components/routes/RouteFilters';
 import { RouteList } from '@/components/routes/RouteList';
 import { ListEmptyState } from '@/components/ui/ListGrid';
 import { buttonClass } from '@/components/ui/form';
+import { Tabs } from '@/components/ui/Tabs';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
 import {
@@ -32,15 +33,42 @@ export function RoutesView() {
   const locale = useLocale();
   const searchParams = useSearchParams();
   const tab = readRoutesTab(searchParams.get('tab'));
-  const filters = useUrlFilters(ROUTE_FILTER_DEFAULTS);
-  const params = useMemo(() => routeSearchParams(filters.applied, tab), [filters.applied, tab]);
-  const list = usePagedList<RouteSummary>('/api/private/routes', params);
-  const create = (
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black sm:text-4xl">{t('title')}</h1>
+          <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
+        </div>
+        <NewRouteLink locale={locale} />
+      </div>
+
+      <RoutesTabs active={tab} />
+
+      <RoutesBrowser tab={tab} className="mt-6" />
+    </div>
+  );
+}
+
+function NewRouteLink({ locale }: { locale: string }) {
+  const t = useTranslations('routes');
+  return (
     <Link href={newRoutePath(locale)} className={buttonClass('sun')}>
       <Plus aria-hidden="true" />
       {t('create')}
     </Link>
   );
+}
+
+/** The body of one routes tab: filters and the list with its empty states. Also Explore's Routes tab. */
+export function RoutesBrowser({ tab, className }: { tab: RoutesTab; className?: string }) {
+  const t = useTranslations('routes');
+  const locale = useLocale();
+  const filters = useUrlFilters(ROUTE_FILTER_DEFAULTS);
+  const params = useMemo(() => routeSearchParams(filters.applied, tab), [filters.applied, tab]);
+  const list = usePagedList<RouteSummary>('/api/private/routes', params);
+  const create = <NewRouteLink locale={locale} />;
 
   const empty = filters.hasApplied ? (
     <ListEmptyState icon={<Search />} title={t('empty.noResults.title')} body={t('empty.noResults.body')} />
@@ -51,21 +79,9 @@ export function RoutesView() {
   );
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black sm:text-4xl">{t('title')}</h1>
-          <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        {create}
-      </div>
-
-      <RoutesTabs active={tab} />
-
-      <div className="mt-6 space-y-6">
-        <RouteFilters filters={filters} idPrefix="routes-filter" />
-        <RouteList list={list} label={t(`tabs.${tab}`)} empty={empty} hrefOf={(r) => privateRoutePath(locale, r.slug)} />
-      </div>
+    <div className={cn('space-y-6', className)}>
+      <RouteFilters filters={filters} idPrefix="routes-filter" />
+      <RouteList list={list} label={t(`tabs.${tab}`)} empty={empty} hrefOf={(r) => privateRoutePath(locale, r.slug)} />
     </div>
   );
 }
@@ -74,25 +90,12 @@ function RoutesTabs({ active }: { active: RoutesTab }) {
   const t = useTranslations('routes');
   const pathname = usePathname();
   return (
-    <nav aria-label={t('tabsLabel')} className="mt-6 overflow-x-auto">
-      <ul className="flex min-w-max gap-1 rounded-full bg-muted p-1">
-        {ROUTES_TABS.map((tab) => (
-          <li key={tab} className="flex-1">
-            <Link
-              href={tab === 'explore' ? pathname : `${pathname}?tab=${tab}`}
-              replace
-              scroll={false}
-              aria-current={tab === active ? 'page' : undefined}
-              className={cn(
-                'flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                tab === active ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {t(`tabs.${tab}`)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Tabs
+      className="mt-6"
+      aria-label={t('tabsLabel')}
+      active={active}
+      items={ROUTES_TABS.map((tab) => ({ id: tab, label: t(`tabs.${tab}`) }))}
+      hrefFor={(tab) => (tab === 'explore' ? pathname : `${pathname}?tab=${tab}`)}
+    />
   );
 }

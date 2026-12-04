@@ -14,7 +14,7 @@ export function CompleteTownCta() {
     <ExploreEmpty
       text={t('text')}
       action={
-        <Link href={`/${locale}/private/profile`} className={buttonClass('sun')}>
+        <Link href={`/${locale}/private/settings/profile`} className={buttonClass('sun')}>
           <MapPinPlus aria-hidden="true" />
           {t('cta')}
         </Link>

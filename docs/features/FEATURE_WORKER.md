@@ -19,6 +19,7 @@ tal cual las librerías del backend (`@/lib/*`) y `@rutamigo/config`.
 | `job-runs-prune` | a diario, 03:45 Europe/Madrid | 5 min | Deja las 1.000 ejecuciones más recientes de cada tarea y borra latidos de workers que llevan > 24 h sin latir | `{ deleted, heartbeats }` |
 | `push-send` | cada 20 s (:05, :25, :45) | 18 s | `deliverPendingPushes(now, { signal, budgetMs: 12 s })`: envía la cola `push_outbox` con web-push; sin VAPID no hace nada ([FEATURE_PUSH.md](FEATURE_PUSH.md)) | `{ claimed, sent, skipped, retrying, failed, devicesRemoved, batches }` o `{ skipped: 'not_configured' }` |
 | `push-outbox-prune` | a diario, 03:50 Europe/Madrid | 10 min | `prunePushOutbox(now)`: terminadas > 7 días, pendientes > 2 | `{ deleted }` |
+| `purge-deleted-accounts` | a diario, 04:10 Europe/Madrid | 30 min | `purgeDeletedAccounts(now, { signal })`: cuentas con `deleted_at` de hace más de 30 días → borra el usuario de Supabase Auth, vacía sus mensajes y borra el perfil (lotes de 50, idempotente). Sin `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` no hace nada ([FEATURE_PRIVACY.md](FEATURE_PRIVACY.md)) | `{ candidates, purged, authMissing, failed }` o `{ skipped: 'not_configured' }` |
 | `rankings-refresh` | cada hora (:07) | 15 min | `refreshRankings(now, { signal })`: recalcula el mes actual y, hasta el día 3 (Madrid), el anterior, que el día 3 se cierra para siempre ([FEATURE_RANKINGS.md](FEATURE_RANKINGS.md)). Una consulta agregada por mes + una transacción por (mes, categoría) | `{ results: [{ period, category, status, rows, ranked, removed }] }` |
 
 Los intervalos van **alineados al reloj** (múltiplos del intervalo desde la época, más un
@@ -28,7 +29,7 @@ cambio de hora. Al arrancar no se ejecuta nada hasta el siguiente hueco.
 **Añadir una tarea**: un fichero en `src/worker/jobs/` que exporte un
 `JobDefinition` (`name` único en kebab-case, `schedule`, `timeoutMs` menor que el intervalo, `run`
 que devuelve un resumen JSON pequeño) y una línea en `defaultJobs()` (`src/worker/jobs/index.ts`;
-las últimas son `pushSendJob` y `pushOutboxPruneJob`, del bloque 7b). La tarea debe ser idempotente y mirar
+la última es `purgeDeletedAccountsJob`, de privacidad). La tarea debe ser idempotente y mirar
 `ctx.signal` entre lotes.
 
 ## Recordatorios de citas
@@ -131,7 +132,9 @@ Probar todo en un minuto: `WORKER_INTERVAL_OVERRIDE_MS=15000 npm run worker -w b
 - **Servicio** `worker` en `docker-compose.prod.yml`: sin puertos ni Traefik, en la red
   `rutamigo-internal` (sin Internet) y en `rutamigo-egress` (salida HTTPS para el push del bloque 7b), `read_only`,
   `cap_drop: ALL`, `no-new-privileges`, 256 MB (192 MB en PRE), healthcheck con `worker/health.js`.
-  Recibe `DATABASE_URL`, `VAPID_*` (push) y las de correo para el futuro; no recibe claves de Supabase.
+  Recibe `DATABASE_URL`, `VAPID_*` (push) y las de correo para el futuro. `purge-deleted-accounts`
+  necesita además `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, que el compose ya le pasa
+  (sin ellos, la tarea queda en `skipped: not_configured`).
 - CI construye, escanea (Trivy) y sube la imagen en `build-deploy.yml`; `deploy.sh` la descarga y
   arranca con las demás tras las migraciones. La primera vez, comprueba en GitHub → Packages que
   `rutamigo-worker` es privado y está vinculado al repo (si no, el servidor recibe `denied`).
@@ -150,5 +153,6 @@ Probar todo en un minuto: `WORKER_INTERVAL_OVERRIDE_MS=15000 npm run worker -w b
 | `apps/backend/src/worker/jobs/*.ts` | Una tarea por fichero; registro en `index.ts` |
 | `apps/backend/src/lib/meetup-reminders.ts` | Recordatorios 24 h / 2 h |
 | `apps/backend/src/lib/rankings-refresh.ts` | Rankings mensuales (`rankings-refresh`) |
+| `apps/backend/src/lib/account-purge.ts` | Purga de cuentas borradas (`purge-deleted-accounts`) |
 | `apps/backend/migrations/1801000000000_worker.mjs` | `job_runs`, `worker_heartbeats`, marcas de recordatorio, 4 tipos de notificación |
 | `apps/backend/src/__tests__/unit/worker/*.test.ts` | Scheduler, job_runs, tareas, recordatorios, worker y logger |

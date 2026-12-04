@@ -59,6 +59,8 @@ function overview(relationship: Relationship, extra: Partial<UserOverview> = {})
     memberSince: '2026-05-01T10:00:00.000Z',
     relationship,
     requestId: relationship.startsWith('pending') ? REQUEST_ID : null,
+    restricted: false,
+    activity: { upcoming: [], recent: [] },
     ...extra,
   };
 }
@@ -266,6 +268,18 @@ describe('Contacts', () => {
 });
 
 describe('User profile', () => {
+  /** Overview from `current()`, empty stats, no medals; writes answered by `write`. */
+  function route(current: () => UserOverview, write?: (url: string, init: { method?: string }) => ApiResult<unknown>) {
+    api.mockImplementation(async (url, init) => {
+      const path = String(url);
+      if (init?.method && write) return write(path, init) as never;
+      if (path.endsWith('/overview')) return ok(current()) as never;
+      if (path.includes('/stats')) return ok({ restricted: false, sport: null, weeks: [], totals: null, thisWeek: null, lifetime: null, sportsPracticed: [] }) as never;
+      if (path.endsWith('/count')) return ok({ received: 0 }) as never;
+      return ok([]) as never;
+    });
+  }
+
   it('shows "not available" when the overview is a 404', async () => {
     api.mockResolvedValue(fail(404, { reason: 'user_not_available' }));
     render(<UserProfileView userId={USER_ID} />, { wrapper });
@@ -280,32 +294,28 @@ describe('User profile', () => {
     ['pending_incoming', 'Aceptar'],
     ['blocked_by_me', 'Desbloquear'],
   ] as const)('relationship %s shows "%s"', async (relationship, label) => {
-    api.mockResolvedValue(ok(overview(relationship)));
+    route(() => overview(relationship));
     render(<UserProfileView userId={USER_ID} />, { wrapper });
     expect(await screen.findByRole('button', { name: label })).toBeInTheDocument();
   });
 
-  it('friends get a message link, self an edit link', async () => {
-    api.mockResolvedValueOnce(ok(overview('friends')));
+  it('friends get a message link and remove friend in the "⋯" menu; self gets edit + share', async () => {
+    route(() => overview('friends'));
     const { unmount } = render(<UserProfileView userId={USER_ID} />, { wrapper });
-    expect(await screen.findByRole('link', { name: 'Enviar mensaje' })).toHaveAttribute(
-      'href',
-      `/es/private/chat?user=${USER_ID}`
-    );
-    expect(screen.getByRole('button', { name: 'Eliminar de amigos' })).toBeInTheDocument();
-    expect(screen.getByText('6:30 /km')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Enviar mensaje' })).toHaveAttribute('href', `/es/private/chat?user=${USER_ID}`);
+    fireEvent.click(screen.getByRole('button', { name: 'Más opciones' }));
+    expect(await screen.findByRole('menuitem', { name: 'Eliminar de amigos' })).toBeInTheDocument();
     unmount();
 
-    api.mockResolvedValueOnce(ok(overview('self')));
+    route(() => overview('self'));
     render(<UserProfileView userId={USER_ID} />, { wrapper });
-    expect(await screen.findByRole('link', { name: 'Editar perfil' })).toHaveAttribute('href', '/es/private/profile');
-    expect(screen.queryByRole('button', { name: 'Bloquear' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Editar perfil' })).toHaveAttribute('href', '/es/private/settings/profile');
+    expect(screen.getByRole('button', { name: 'Compartir perfil' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Más opciones' })).not.toBeInTheDocument();
   });
 
   it('sending a request turns the action into "cancel"', async () => {
-    api.mockImplementation(async (_url, init) =>
-      init?.method === 'POST' ? ok(requestItem('sent'), 201) : ok(overview('none'))
-    );
+    route(() => overview('none'), () => ok(requestItem('sent'), 201));
     render(<UserProfileView userId={USER_ID} />, { wrapper });
     fireEvent.click(await screen.findByRole('button', { name: 'Añadir amigo' }));
     expect(await screen.findByRole('button', { name: 'Cancelar solicitud' })).toBeInTheDocument();
@@ -313,23 +323,21 @@ describe('User profile', () => {
   });
 
   it('a request auto-accepted by the API makes you friends', async () => {
-    api.mockImplementation(async (_url, init) =>
-      init?.method === 'POST' ? ok({ ...requestItem('sent'), status: 'accepted' }, 201) : ok(overview('none'))
-    );
+    route(() => overview('none'), () => ok({ ...requestItem('sent'), status: 'accepted' }, 201));
     render(<UserProfileView userId={USER_ID} />, { wrapper });
     fireEvent.click(await screen.findByRole('button', { name: 'Añadir amigo' }));
     expect(await screen.findByRole('link', { name: 'Enviar mensaje' })).toBeInTheDocument();
-    expect(screen.getByText('4 amigos')).toBeInTheDocument();
+    expect(screen.getByTestId('profile-counters')).toHaveTextContent('4 amigos');
   });
 });
 
 describe('navigation', () => {
   const activeTab = (pathname: string) => PRIVATE_NAV.filter((item) => isNavActive(pathname, 'es', item)).map((i) => i.key);
 
-  it('keeps Contacts under Profile and People under Explore', () => {
-    expect(activeTab('/es/private/contacts')).toEqual(['profile']);
+  it('keeps Contacts under You and People under Explore', () => {
+    expect(activeTab('/es/private/contacts')).toEqual(['me']);
     expect(activeTab('/es/private/people')).toEqual(['explore']);
-    expect(activeTab('/es/private')).toEqual(['explore']);
-    expect(activeTab('/es/private/meetups/1')).toEqual(['meetups']);
+    expect(activeTab('/es/private')).toEqual(['home']);
+    expect(activeTab('/es/private/meetups/1')).toEqual(['explore']);
   });
 });

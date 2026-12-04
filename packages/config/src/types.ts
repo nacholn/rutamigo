@@ -1,4 +1,5 @@
 import type { LocalizedText, SupportedLocale } from './constants';
+import type { UserActivity } from './privacy';
 import type { FriendRequestDirection, FriendRequestStatus, Relationship } from './social';
 import type { SportAttributes } from './sport-attributes';
 import type { DisciplineSlug, Level, PrimaryMetric, SportSlug } from './sports';
@@ -140,14 +141,80 @@ export interface UserSearchItem extends UserSummary {
 
 /** Public profile of a person (GET /api/private/users/:userId/overview). */
 export interface UserOverview extends UserSummary {
-  /** null when relationship is blocked_by_me (minimal profile, so you can unblock). */
+  /** null when relationship is blocked_by_me (minimal profile, so you can unblock) or restricted. */
   bio: string | null;
-  /** Empty when relationship is blocked_by_me. */
+  /** Empty when relationship is blocked_by_me (kept when restricted). */
   sports: Pick<ProfileSport, 'sport' | 'level' | 'disciplines' | 'paceSecPerKm' | 'isPrimary'>[];
-  /** null when relationship is blocked_by_me. */
+  /** null when relationship is blocked_by_me or restricted. */
   counts: { friends: number } | null;
+  /**
+   * true when their profileVisibility is `friends` and the viewer is not a friend: only name,
+   * avatar, town and sports come back (no bio, counts or activity).
+   */
+  restricted: boolean;
+  /**
+   * Meetups they go to, when their activityVisibility lets the viewer see it; null otherwise
+   * (and always null when restricted or blocked_by_me).
+   */
+  activity: UserActivity | null;
   memberSince: string;
   relationship: Relationship;
   /** The pending request when relationship is pending_incoming / pending_outgoing. */
   requestId: string | null;
+}
+
+// ── Stats (GET /api/private/users/:userId/stats) ────────────────────────────────
+
+/** `?weeks=` of the stats endpoint: default and bounds (inclusive). */
+export const USER_STATS_WEEKS = { default: 12, min: 4, max: 52 } as const;
+
+/** Sums over a set of attended meetups. Distance in km (2 decimals), elevation in m, time in min. */
+export interface UserStatsTotals {
+  meetups: number;
+  distanceKm: number;
+  elevationM: number;
+  durationMin: number;
+}
+
+/** One week of the chart: `weekStart` is its Monday (Europe/Madrid), `YYYY-MM-DD`. */
+export interface UserStatsWeek extends UserStatsTotals {
+  weekStart: string;
+}
+
+export interface UserStatsLifetime {
+  /** Finished meetups attended (with `?sport=`, of that sport). */
+  meetups: number;
+  /** Active groups they are an active member of (with `?sport=`, groups of that sport). */
+  groups: number;
+  /** Friends with an active account (never sport-filtered). */
+  friends: number;
+  /** Published, not deleted routes they created (with `?sport=`, routes of that sport). */
+  routesCreated: number;
+}
+
+export interface UserStatsSport {
+  sport: SportSlug;
+  /** Finished meetups of that sport attended, all time. */
+  meetups: number;
+}
+
+/**
+ * Activity stats of a person (GET /api/private/users/:userId/stats). "Attended" = a seat
+ * (`signed_up`, not the waitlist) in a `finished` meetup, not marked `no_show`. When the
+ * owner's activityVisibility does not let the viewer see it, `restricted: true` and every
+ * block is null.
+ */
+export interface UserStats {
+  restricted: boolean;
+  /** The `?sport=` filter echoed back; null = all sports. */
+  sport: SportSlug | null;
+  /** Oldest first, always `?weeks=` entries (weeks without meetups are zeros). */
+  weeks: UserStatsWeek[] | null;
+  /** Sum of `weeks`. */
+  totals: UserStatsTotals | null;
+  /** The current week (the last entry of `weeks`). */
+  thisWeek: UserStatsTotals | null;
+  lifetime: UserStatsLifetime | null;
+  /** All time, never sport-filtered; most meetups first. */
+  sportsPracticed: UserStatsSport[] | null;
 }

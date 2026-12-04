@@ -20,3 +20,5 @@ export * from './push';
 export * from './push-texts';
 export * from './articles';
 export * from './seo';
+export * from './privacy';
+export * from './feed';

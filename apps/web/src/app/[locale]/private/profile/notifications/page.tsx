@@ -1,9 +1,7 @@
-import { setRequestLocale } from 'next-intl/server';
-import { NotificationPreferencesForm } from './NotificationPreferencesForm';
+import { redirect } from 'next/navigation';
 
-/** /[locale]/private/profile/notifications (docs/features/FEATURE_NOTIFICATIONS.md, "Web"). */
-export default async function NotificationPreferencesPage(props: { params: Promise<{ locale: string }> }) {
+/** Old address of the notification preferences: they live in Settings now. */
+export default async function OldNotificationPreferencesPage(props: { params: Promise<{ locale: string }> }) {
   const { locale } = await props.params;
-  setRequestLocale(locale);
-  return <NotificationPreferencesForm />;
+  redirect(`/${locale}/private/settings/notifications`);
 }

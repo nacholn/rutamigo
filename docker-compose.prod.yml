@@ -208,8 +208,12 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@rutamigo-postgres:5432/${POSTGRES_DB}
       DATABASE_SSL: 'false'
-      # push-send (Block 7b) needs VAPID_*; links in future email jobs. No Supabase keys: the worker never calls it.
+      # push-send (Block 7b) needs VAPID_*; links in future email jobs.
       NEXT_PUBLIC_APP_URL: https://${SUBDOMAIN_WEB}${DOMAIN}
+      # purge-deleted-accounts deletes the Supabase auth user 30 days after an account deletion
+      # (docs/features/FEATURE_PRIVACY.md). Outbound HTTPS goes through the egress network.
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?NEXT_PUBLIC_SUPABASE_URL is required}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?SUPABASE_SERVICE_ROLE_KEY is required}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hola@rutamigo.com}

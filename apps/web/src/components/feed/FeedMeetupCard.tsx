@@ -1,115 +1,73 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, MapPin } from 'lucide-react';
+import { ChevronRight, MapPin, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { MeetupSummary } from '@rutamigo/config';
 import { SportBadge, cn } from '@rutamigo/ui';
 import { ResponsiveImage } from '@/components/images/ResponsiveImage';
-import {
-  CapacityMeter,
-  MeetupStatusBadge,
-  MyStatusChip,
-  RecurringChip,
-} from '@/components/meetups/MeetupBadges';
-import {
-  dayKeyOf,
-  formatMeetupShort,
-  formatMeetupTime,
-  meetupPaceRange,
-  relativeDay,
-} from '@/lib/meetups';
+import { ExternalLinks } from '@/components/meetups/ExternalLinks';
+import { MeetupStatusBadge, MyStatusChip, RecurringChip } from '@/components/meetups/MeetupBadges';
+import { buttonClass } from '@/components/ui/form';
+import { dayKeyOf, formatMeetupShort, formatMeetupTime, relativeDay } from '@/lib/meetups';
 import { SPORT_AVATAR_TINT } from '@/lib/social';
 import { initials } from '@/lib/utils';
+import {
+  FeedCard,
+  FeedStats,
+  FriendsGoing,
+  SPORT_STRIP,
+  meetupViewerStatus,
+  useFeedStats,
+  useRelativeTime,
+  type FeedCardMeetup,
+} from './FeedParts';
 
-/** The sport's colour strip under a card without photo (literal classes, so Tailwind sees them). */
-const SPORT_STRIP: Record<MeetupSummary['sport'], string> = {
-  running: 'bg-sport-running',
-  trail: 'bg-sport-trail',
-  trekking: 'bg-sport-trekking',
-  cycling: 'bg-sport-cycling',
-};
-
-/** One stat of the activity row: big value over a small label (Strava). */
-export interface FeedStat {
-  key: 'distance' | 'elevation' | 'pace' | 'speed' | 'level';
-  value: string;
-}
+export { useFeedStats, type FeedStat } from './FeedParts';
 
 /**
- * The stats a meetup card shows, in Strava order: distance · elevation · pace (or speed) ·
- * level. Only what is set, at most four.
- */
-export function useFeedStats(
-  meetup: Pick<
-    MeetupSummary,
-    'sport' | 'level' | 'paceMinSecPerKm' | 'paceMaxSecPerKm' | 'distanceKm' | 'elevationGainM'
-  >
-): FeedStat[] {
-  const card = useTranslations('meetups.card');
-  const levelsT = useTranslations('levels');
-  const locale = useLocale();
-  const number = (n: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(n);
-  const pace = meetupPaceRange(
-    meetup.sport,
-    meetup.paceMinSecPerKm,
-    meetup.paceMaxSecPerKm,
-    locale
-  );
-  const stats: (FeedStat | null)[] = [
-    meetup.distanceKm !== null
-      ? { key: 'distance', value: card('distance', { km: number(meetup.distanceKm) }) }
-      : null,
-    meetup.elevationGainM !== null && meetup.elevationGainM > 0
-      ? { key: 'elevation', value: card('elevation', { m: number(meetup.elevationGainM) }) }
-      : null,
-    pace ? { key: pace.kind, value: card(pace.kind, { value: pace.value }) } : null,
-    meetup.level ? { key: 'level', value: levelsT(meetup.level) } : null,
-  ];
-  return stats.filter((s): s is FeedStat => s !== null);
-}
-
-/**
- * A meetup as an activity in the home feed (Strava): who organises it and when, the title,
- * a stats row with big numbers, the photo (or the sport's colour strip) and a footer with
- * seats and the way in. Full-bleed on mobile, a flat bordered card from sm up.
+ * A meetup as an activity in the home feed (Strava, but social): who organises it (group or
+ * "personal meetup") and how long ago it moved, the title, sport · level · when · where, a stats
+ * row with big numbers, Strava / Wikiloc chips, the photo (or the sport's colour strip) and a
+ * footer with the friends going, seats and the way in ("I'm in" → the meetup detail, where the
+ * join flow with its confirmations lives; MyStatusChip "Going" / "Waitlist" when signed up).
+ * Takes a FeedMeetup or any MeetupSummary (the social bits are then left out).
  */
 export function FeedMeetupCard({
   meetup,
   href,
   timeZone,
+  ts,
 }: {
-  meetup: MeetupSummary;
+  meetup: FeedCardMeetup;
   href: string;
   timeZone: string;
+  /** The feed item's instant: shown as "2 h ago" in the header. */
+  ts?: string;
 }) {
-  const t = useTranslations('private.home.feed');
+  const t = useTranslations('feed.meetup');
   const card = useTranslations('meetups.card');
   const dayT = useTranslations('meetups.dayHeader');
   const sportsT = useTranslations('sports');
+  const levelsT = useTranslations('levels');
   const locale = useLocale();
+  const ago = useRelativeTime();
   const stats = useFeedStats(meetup);
   const cancelled = meetup.status === 'cancelled';
-  const going = (meetup.myStatus === 'signed_up' || meetup.isOrganizer) && !cancelled;
-  const who = meetup.group?.name ?? card('personal');
+  const past = meetup.status === 'finished';
+  const status = meetupViewerStatus(meetup);
+  const going = status === 'going' && !cancelled;
+  const who = meetup.group?.name ?? t('personal');
   const relative = relativeDay(dayKeyOf(meetup.startsAt, timeZone), timeZone);
   const when =
     relative === 'today' || relative === 'tomorrow'
       ? `${dayT(relative)} · ${formatMeetupTime(meetup.startsAt, locale, timeZone)}`
       : formatMeetupShort(meetup.startsAt, locale, timeZone);
   const titleId = `feed-meetup-${meetup.id}`;
+  const goingCount = meetup.goingCount ?? meetup.counts.signedUp + meetup.counts.guests;
+  const capacity = meetup.capacity !== undefined ? meetup.capacity : meetup.counts.capacity;
 
   return (
-    <article
-      aria-labelledby={titleId}
-      data-testid="feed-meetup"
-      className={cn(
-        '-mx-4 overflow-hidden border-y border-border bg-card sm:mx-0 sm:rounded-lg sm:border-x',
-        going && 'border-l-4 border-l-primary sm:border-l-4',
-        cancelled && 'opacity-75'
-      )}
-    >
+    <FeedCard labelledBy={titleId} testId="feed-meetup" highlighted={going} className={cn(cancelled && 'opacity-75')}>
       <header className="flex items-center gap-3 px-4 pb-1 pt-3">
         <span
           className={cn(
@@ -118,28 +76,17 @@ export function FeedMeetupCard({
           )}
           aria-hidden="true"
         >
-          {initials(who)}
+          {meetup.group ? initials(who) : <UsersRound className="size-5" />}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-card-foreground">{who}</p>
-          <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-            <time
-              dateTime={meetup.startsAt}
-              className={cn('shrink-0 tabular', cancelled && 'line-through')}
-            >
-              {when}
-            </time>
-            <span aria-hidden="true">·</span>
-            <MapPin className="size-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{meetup.municipality.name}</span>
-            {meetup.distanceFromKm !== null && (
-              <span className="shrink-0 tabular">
-                ({card('away', { km: Math.round(meetup.distanceFromKm) })})
-              </span>
-            )}
-          </p>
+          {ts && (
+            <p className="text-xs text-muted-foreground">
+              <time dateTime={ts}>{ago(ts)}</time>
+            </p>
+          )}
         </div>
-        <MyStatusChip status={meetup.myStatus} organiser={meetup.isOrganizer} />
+        {!past && !cancelled && <MyStatusChip status={meetup.myStatus} organiser={meetup.isOrganizer} />}
       </header>
 
       <div className="px-4">
@@ -150,30 +97,40 @@ export function FeedMeetupCard({
         </h3>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
           <SportBadge sport={meetup.sport}>
-            {meetup.discipline
-              ? sportsT(`disciplines.${meetup.sport}.${meetup.discipline}`)
-              : sportsT(`${meetup.sport}.name`)}
+            {meetup.discipline ? sportsT(`disciplines.${meetup.sport}.${meetup.discipline}`) : sportsT(`${meetup.sport}.name`)}
           </SportBadge>
+          {meetup.level && (
+            <span className="rounded-full bg-muted px-2 py-0.5 font-bold text-muted-foreground" data-testid="feed-level">
+              {levelsT(meetup.level)}
+            </span>
+          )}
           <MeetupStatusBadge status={meetup.status} />
           <RecurringChip series={meetup.series} />
         </div>
+        <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+          <time dateTime={meetup.startsAt} className={cn('shrink-0 font-semibold text-foreground tabular', cancelled && 'line-through')}>
+            {when}
+          </time>
+          <span aria-hidden="true">·</span>
+          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 truncate">{meetup.municipality.name}</span>
+          {meetup.distanceFromKm !== null && (
+            <span className="shrink-0 tabular">({card('away', { km: Math.round(meetup.distanceFromKm) })})</span>
+          )}
+        </p>
 
-        {stats.length > 0 && (
-          <dl className="mt-3 flex gap-x-5 overflow-x-auto pb-3" data-testid="feed-stats">
-            {stats.map((stat) => (
-              <div key={stat.key} className="min-w-0 shrink-0">
-                <dt className="text-xs text-muted-foreground">{t(`stats.${stat.key}`)}</dt>
-                <dd className="text-xl font-bold leading-tight text-card-foreground tabular">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <FeedStats stats={stats} className="mt-3 pb-1" />
+        <ExternalLinks
+          className="mt-2 pb-2"
+          links={[
+            { field: 'route', url: meetup.route?.url },
+            { field: 'strava', url: meetup.stravaUrl },
+          ]}
+        />
       </div>
 
       {meetup.mainImagePathBase ? (
-        <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="mt-2 block">
           <ResponsiveImage
             pathBase={meetup.mainImagePathBase}
             alt=""
@@ -183,23 +140,37 @@ export function FeedMeetupCard({
           />
         </Link>
       ) : (
-        <div
-          className={cn('h-1', SPORT_STRIP[meetup.sport])}
-          aria-hidden="true"
-          data-testid="feed-sport-strip"
-        />
+        <div className={cn('mt-2 h-1', SPORT_STRIP[meetup.sport])} aria-hidden="true" data-testid="feed-sport-strip" />
       )}
 
-      <footer className="flex items-center justify-between gap-3 px-4 py-1.5">
-        <CapacityMeter counts={meetup.counts} size="sm" />
-        <Link
-          href={href}
-          className="-mr-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary hover:bg-primary-soft"
-        >
-          {t('open')}
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      </footer>
-    </article>
+      <div className="space-y-2 px-4 pb-2 pt-2.5">
+        <FriendsGoing friends={meetup.friendsGoing ?? []} total={meetup.friendsGoingCount ?? 0} />
+        <footer className="flex items-center justify-between gap-3">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground tabular" data-testid="feed-capacity">
+            <UsersRound className="size-4" aria-hidden="true" />
+            {capacity !== null ? (
+              <span aria-label={t('seatsLabel', { going: goingCount, capacity })}>
+                {t('capacity', { going: goingCount, capacity })}
+              </span>
+            ) : (
+              <span>{t('goingCount', { count: goingCount })}</span>
+            )}
+          </p>
+          {status === 'none' && !past && !cancelled ? (
+            <Link href={href} className={buttonClass('sun', 'h-11 px-4 text-sm')}>
+              {t('join')}
+            </Link>
+          ) : (
+            <Link
+              href={href}
+              className="-mr-2 inline-flex min-h-11 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary hover:bg-primary-soft"
+            >
+              {t('open')}
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          )}
+        </footer>
+      </div>
+    </FeedCard>
   );
 }

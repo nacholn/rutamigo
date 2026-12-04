@@ -344,6 +344,81 @@
       "save": "Save changes",
       "saved": "Profile saved",
       "unsaved": "You have unsaved changes"
+    },
+    "page": {
+      "tabsLabel": "Profile sections",
+      "tabs": {
+        "summary": "Summary",
+        "activity": "Activity",
+        "groups": "Groups",
+        "routes": "Routes"
+      },
+      "counters": {
+        "friends": "{count, plural, one {# friend} other {# friends}}",
+        "groups": "{count, plural, one {# group} other {# groups}}",
+        "meetups": "{count, plural, one {# meetup} other {# meetups}}"
+      },
+      "countersLabel": "Friends, groups and meetups",
+      "editProfile": "Edit profile",
+      "share": "Share profile",
+      "shareTitle": "{name} on Rutamigo",
+      "linkCopied": "Link copied",
+      "shareError": "We couldn't share the link.",
+      "noTown": "No town",
+      "sports": "Sports",
+      "more": "More options",
+      "message": "Message",
+      "friends": "Friends",
+      "restricted": {
+        "title": "This profile is private",
+        "body": "Only {name}'s friends can see their activity. Send a friend request to see it."
+      },
+      "activityPrivate": "{name}'s activity is private",
+      "errorTitle": "We couldn't load your profile",
+      "upcoming": {
+        "title": "Upcoming meetups",
+        "seeAll": "See all",
+        "emptySelf": "You have no upcoming meetups.",
+        "emptyOther": "No upcoming meetups."
+      },
+      "activity": {
+        "emptySelf": "You haven't been to any meetup yet",
+        "emptyOther": "{name} hasn't been to any meetup yet",
+        "find": "Find meetups"
+      },
+      "groups": {
+        "empty": "You're not in any group yet",
+        "find": "Find groups"
+      },
+      "routes": {
+        "empty": "You haven't created any route yet",
+        "create": "Create a route"
+      }
+    },
+    "progress": {
+      "title": "Progress",
+      "allSports": "All",
+      "sportsLabel": "Filter by sport",
+      "loading": "Loading progress…",
+      "thisWeek": "This week",
+      "thisWeekRange": "This week · {range}",
+      "weekRange": "Week of {range}",
+      "distance": "Distance",
+      "time": "Time",
+      "elevation": "Elevation",
+      "km": "{value} km",
+      "m": "{value} m",
+      "hours": "{h}h {m}m",
+      "minutes": "{m} min",
+      "chartTitle": "Last {weeks} weeks",
+      "chartLabel": "Weekly distance over the last {weeks} weeks: {total} km in total, {max} km in the biggest week.",
+      "chartKeys": "Weekly chart. Use the left and right arrows to pick a week.",
+      "axisKm": "{value} km",
+      "tableCaption": "Distance per week",
+      "week": "Week",
+      "meetups": "Meetups",
+      "empty": "Join a meetup to start adding up",
+      "error": "We couldn't load the progress."
     }
   },
   "private": {
@@ -356,26 +431,17 @@
       "notifications": "Notifications",
       "unread": "{count} unread",
       "main": "Main navigation",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "home": "Home",
+      "create": "Create",
+      "me": "You",
+      "settings": "Settings"
     },
     "home": {
       "greeting": "Hi, {name}",
-      "subtitle": "Here's what's on near {town}.",
-      "subtitleNoTown": "Add your town to see what's on nearby.",
-      "yourSports": "Your sports",
-      "editProfile": "Edit profile",
       "noTown": {
         "text": "Add your town to your profile and we'll show you meetups and groups near you.",
         "cta": "Add my town"
-      },
-      "nearby": {
-        "title": "Meetups for you",
-        "seeAll": "See all",
-        "empty": "No meetups for your sports nearby yet. Why not organise the first one?",
-        "create": "Create a meetup",
-        "search": "Find meetups",
-        "fromGroups": "From your groups",
-        "nearTown": "Near {town}"
       },
       "groupsForYou": {
         "title": "Groups for you",
@@ -384,28 +450,7 @@
         "search": "Find groups",
         "suggest": "Suggest a group"
       },
-      "notifications": {
-        "title": "Unread notifications",
-        "seeAll": "See all",
-        "empty": "You're all caught up: no unread notifications.",
-        "all": "See notifications"
-      },
-      "feed": {
-        "open": "View meetup",
-        "stats": {
-          "distance": "Distance",
-          "elevation": "Elevation",
-          "pace": "Pace",
-          "speed": "Speed",
-          "level": "Level"
-        }
-      },
-      "links": {
-        "label": "Shortcuts",
-        "meetups": "My meetups",
-        "groups": "My groups",
-        "routes": "Routes"
-      }
+      "unread": "{count, plural, one {You have # unread notification} other {You have # unread notifications}}"
     },
     "error": {
       "title": "We couldn't load your account",
@@ -451,7 +496,8 @@
       "noProfile": "Complete your profile before adding friends.",
       "self": "You can't do that with yourself.",
       "network": "No connection. Try again in a moment.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "requestsClosed": "This person isn't accepting friend requests."
     },
     "relationship": {
       "friends": "Friend",
@@ -1106,11 +1152,6 @@
       "group": "Group",
       "personal": "Personal meetup, no group",
       "links": "Links",
-      "link": {
-        "strava": "Strava",
-        "instagram": "Instagram",
-        "facebook": "Facebook"
-      },
       "stats": {
         "distance": "Distance",
         "distanceValue": "{km} km",
@@ -1323,11 +1364,17 @@
       "seoTitle": "{title} · {sport} in {place}",
       "seoWhen": "{sport} on {when} in {place}"
     },
-    "home": {
-      "title": "My next meetups",
-      "seeAll": "See all",
-      "empty": "You haven't signed up for any meetups yet.",
-      "find": "Find a meetup"
+    "links": {
+      "label": "Links",
+      "open": "{label} (opens in a new tab)",
+      "external": "External link",
+      "externalRoute": "External route",
+      "kinds": {
+        "strava": "Strava",
+        "wikiloc": "Wikiloc",
+        "instagram": "Instagram",
+        "facebook": "Facebook"
+      }
     }
   },
   "notifications": {
@@ -2312,5 +2359,247 @@
     "emptyFiltered": "No news matches these filters.",
     "clearFilters": "See all news",
     "photoCredit": "Photo: {credit}"
+  },
+  "theme": {
+    "title": "Appearance",
+    "description": "Choose how Rutamigo looks. System follows your device setting.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "create": {
+    "title": "Create",
+    "close": "Close",
+    "meetup": {
+      "title": "New meetup",
+      "description": "Get people together to run or hike."
+    },
+    "route": {
+      "title": "New route",
+      "description": "Upload a GPX or draw a route to share it."
+    },
+    "group": {
+      "title": "Suggest a group",
+      "description": "Is your group missing? Suggest it and we will review it."
+    }
+  },
+  "explore": {
+    "title": "Explore",
+    "subtitle": "Meetups, routes, groups and people near you.",
+    "tabsLabel": "What to explore",
+    "tabs": {
+      "meetups": "Meetups",
+      "routes": "Routes",
+      "groups": "Groups",
+      "people": "People"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "account": "Account",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "contacts": "Contacts",
+      "data": "Data and account"
+    },
+    "editProfile": {
+      "title": "Edit profile",
+      "hint": "Name, photo, town and sports"
+    },
+    "email": "Email",
+    "language": {
+      "title": "Language",
+      "saved": "Language changed",
+      "error": "Couldn't change the language. Please try again."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "hint": "Which alerts you get and where"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "hint": "Who sees your profile and activity"
+    },
+    "friends": {
+      "title": "Friends and requests",
+      "hint": "Your friends and pending requests"
+    },
+    "blocked": {
+      "title": "Blocked users",
+      "hint": "People who can't see or message you"
+    },
+    "download": {
+      "title": "Download my data",
+      "hint": "A JSON file with everything that is yours",
+      "loading": "Preparing your data…",
+      "done": "Download ready",
+      "error": "Couldn't download your data. Please try again."
+    },
+    "deleteAccount": {
+      "title": "Delete account",
+      "hint": "Remove your account and your data"
+    },
+    "version": "Rutamigo {version}"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "subtitle": "You decide who sees you and who can reach you. Changes are saved straight away.",
+    "saved": "Setting saved",
+    "error": "Couldn't save it. We've put it back as it was.",
+    "loadError": "We couldn't load your privacy settings.",
+    "profileVisibility": {
+      "title": "Who sees your full profile",
+      "description": "Your name, photo, town and sports are always visible, so people can find you in groups and meetups.",
+      "options": {
+        "public": {
+          "label": "Everyone",
+          "hint": "Anyone on Rutamigo sees your bio, your numbers and your activity."
+        },
+        "friends": {
+          "label": "Friends only",
+          "hint": "Everyone else only sees the basics: name, photo, town and sports."
+        }
+      }
+    },
+    "showInPeople": {
+      "title": "Show me in People",
+      "description": "You appear in people search and suggestions. Turn it off and only a direct link finds you."
+    },
+    "activityVisibility": {
+      "title": "Who sees the meetups you go to",
+      "description": "The meetups you sign up for, on your profile and in your friends’ activity.",
+      "options": {
+        "public": {
+          "label": "Everyone",
+          "hint": "Whoever sees your profile sees your meetups."
+        },
+        "friends": {
+          "label": "Friends only",
+          "hint": "Only your friends see your meetups."
+        },
+        "private": {
+          "label": "Nobody",
+          "hint": "Your meetups don't show on your profile. Groups and meetups still see you as a participant."
+        }
+      }
+    },
+    "friendRequestsFrom": {
+      "title": "Who can send you friend requests",
+      "description": "Requests you already have pending don't change.",
+      "options": {
+        "everyone": {
+          "label": "Everyone",
+          "hint": "Anyone on Rutamigo."
+        },
+        "shared_groups": {
+          "label": "People in your groups",
+          "hint": "Only people who share at least one group with you."
+        },
+        "nobody": {
+          "label": "Nobody",
+          "hint": "Nobody can send you requests. You can still send them."
+        }
+      }
+    }
+  },
+  "account": {
+    "deletedUser": "Deleted user",
+    "delete": {
+      "title": "Delete account",
+      "intro": "We're sorry to see you go. Before you continue, this is what will happen:",
+      "consequencesTitle": "What happens when you delete it",
+      "consequences": {
+        "anonymised": "Your profile is anonymised straight away: your name becomes “Deleted user” and your photo, bio and sports disappear.",
+        "meetups": "Upcoming meetups you organise are cancelled and everyone signed up is told.",
+        "groups": "You leave all your groups and the meetups you were going to.",
+        "permanent": "After {days} days everything is deleted for good and cannot be recovered."
+      },
+      "downloadTitle": "Download your data first",
+      "downloadHint": "We won't be able to give it to you afterwards.",
+      "confirmLabel": "Type {word} to confirm",
+      "confirmHint": "In capitals, the same in every language.",
+      "submit": "Delete my account",
+      "dialogTitle": "Delete your account?",
+      "dialogDescription": "It's anonymised now and deleted for good in {days} days. This can't be undone.",
+      "dialogConfirm": "Yes, delete it",
+      "cancel": "Cancel",
+      "mismatch": "Type {word} exactly to confirm.",
+      "error": "Couldn't delete your account. Please try again.",
+      "done": "Your account has been deleted. See you on the trail!"
+    }
+  },
+  "feed": {
+    "tabsLabel": "Home sections",
+    "tabs": {
+      "following": "Following",
+      "nearby": "Near you",
+      "mine": "My meetups"
+    },
+    "label": "Your people's activity",
+    "stats": {
+      "distance": "Distance",
+      "elevation": "Elevation",
+      "duration": "Time",
+      "pace": "Pace",
+      "speed": "Speed"
+    },
+    "meetup": {
+      "personal": "Personal meetup",
+      "join": "I'm in",
+      "open": "See meetup",
+      "capacity": "{going}/{capacity}",
+      "seatsLabel": "{going} of {capacity} spots taken",
+      "goingCount": "{count, plural, other {# going}}"
+    },
+    "friends": {
+      "one": "{a} is going",
+      "two": "{a} and {b} are going",
+      "three": "{a}, {b} and {c} are going",
+      "more": "{a}, {b} and {count, plural, one {# more friend} other {# more friends}} are going",
+      "oneMore": "{a} and {count, plural, one {# more friend} other {# more friends}} are going"
+    },
+    "photos": {
+      "title": "Photos of {meetup}",
+      "count": "{count, plural, one {# photo} other {# photos}}",
+      "more": "See {count, plural, one {# more photo} other {# more photos}}",
+      "alt": "Photo by {author}",
+      "altNoAuthor": "Meetup photo"
+    },
+    "groupJoin": {
+      "text": "<person>{friend}</person> joined <place>{group}</place>",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "open": "See group"
+    },
+    "attended": {
+      "text": "<strong>{friend}</strong> went to"
+    },
+    "activity": {
+      "people": "{count, plural, =0 {Nobody signed up} one {# person} other {# people}}"
+    },
+    "empty": {
+      "following": {
+        "title": "Your home is very quiet",
+        "body": "Make friends and join groups: you'll see their meetups, photos and where they go here.",
+        "cta": "Find people and groups"
+      },
+      "nearby": {
+        "title": "Nothing new near you",
+        "body": "There are no public meetups of your sports around you. Will you host the first one?",
+        "cta": "Create a meetup"
+      },
+      "nearbyNoTown": {
+        "title": "Where do you train?",
+        "body": "Add your town to your profile and we'll show you meetups nearby.",
+        "cta": "Add my town"
+      },
+      "mine": {
+        "title": "No meetups yet",
+        "body": "Create a meetup or join one and it'll show up here.",
+        "create": "Create a meetup",
+        "explore": "Explore meetups"
+      }
+    }
   }
 }

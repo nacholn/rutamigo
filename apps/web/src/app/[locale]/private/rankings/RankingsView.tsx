@@ -136,7 +136,7 @@ export function RankingsView() {
                     data-category={category}
                     className={cn(
                       'flex min-h-11 items-center rounded-full px-4 text-sm font-bold transition-colors',
-                      active ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
+                      active ? 'bg-foreground text-background shadow-card' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {t(`categories.${category}`)}
@@ -181,7 +181,7 @@ export function RankingsView() {
                   data-sport={sport}
                   className={cn(
                     'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                    active ? 'bg-ink text-paper shadow-card' : 'border border-input bg-card text-foreground hover:bg-muted'
+                    active ? 'bg-foreground text-background shadow-card' : 'border border-input bg-card text-foreground hover:bg-muted'
                   )}
                 >
                   <span className={cn('size-2.5 rounded-full', SPORT_DOT[sport])} aria-hidden="true" />

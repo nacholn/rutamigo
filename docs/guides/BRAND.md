@@ -10,8 +10,10 @@ personal o la competición. Dominio: **rutamigo.com**.
   amigos que van a la par, uno blanco (por fuera) y otro Ink (por dentro), con aire entre ellos.
 - La ruta sube y gira hacia una **meta Sun** (amarillo con núcleo Ink).
 - Todo va dentro de un squircle con el **degradado atardecer** (Sun → Coral → Berry → Grape).
-- Geometría (viewBox 512): carriles de grosor 40 con extremos redondos, separados 80 entre ejes;
-  meta en (408, 186) con r = 40. Los trazados viven en `LOGO_LANES` (`@rutamigo/ui`).
+- Geometría (viewBox 512, rediseño 2026-12 «B equilibrada»): carriles de grosor 67.5 con extremos
+  redondos, separados 104.5 entre ejes (hueco de degradado de 37); la «r» ocupa ~77 % del squircle.
+  Meta en (390.2, 192.2) con r = 60.8 (núcleo Ink r = 21.3), **equidistante** de los extremos de
+  ambos carriles (mismo hueco al blanco y al Ink). Los trazados viven en `LOGO_LANES` (`@rutamigo/ui`).
 
 | Archivo | Uso |
 |---|---|

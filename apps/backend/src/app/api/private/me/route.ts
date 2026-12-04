@@ -1,8 +1,10 @@
 import {
+  DELETE_ACCOUNT_CONFIRMATION,
   parseProfilePayload,
   type ProfileFieldError,
   type ProfilePayload,
 } from '@rutamigo/config';
+import { deleteAccount } from '@/lib/account-deletion';
 import { fail, ok, readJson } from '@/lib/api-response';
 import { withAuth } from '@/lib/middleware/withAuth';
 import { getMunicipality } from '@/lib/municipalities';
@@ -103,6 +105,35 @@ export const PATCH = withAuth(async (request) => {
     return ok(await getProfileByUserId(request.userId!));
   } catch (error) {
     console.error('[Me] PATCH error:', error);
+    return fail('Internal server error', 500);
+  }
+});
+
+/**
+ * DELETE /api/private/me { confirm: DELETE_ACCOUNT_CONFIRMATION ('DELETE', exact) } — deletes
+ * the account (docs/features/FEATURE_PRIVACY.md): anonymised now, purged by the worker 30 days
+ * later. 200 { deleted: true, deletedAt, purgeAfter } · 400 { field: 'confirm', code:
+ * 'confirmation_mismatch' } · 404 no_profile. Afterwards withAuth answers 403 account_deleted.
+ */
+export const DELETE = withAuth(async (request) => {
+  try {
+    const body = await readJson(request);
+    if (!body) return fail('Invalid JSON body', 400);
+    if (body.confirm !== DELETE_ACCOUNT_CONFIRMATION) {
+      return fail('Confirmation does not match', 400, { field: 'confirm', code: 'confirmation_mismatch' });
+    }
+
+    const result = await deleteAccount(request.userId!);
+    switch (result.kind) {
+      case 'no_profile':
+        return fail('Profile not found', 404, { reason: 'no_profile' });
+      case 'already_deleted':
+        return fail('Account deleted', 403, { reason: 'account_deleted' });
+      case 'deleted':
+        return ok({ deleted: true, deletedAt: result.deletedAt, purgeAfter: result.purgeAfter });
+    }
+  } catch (error) {
+    console.error('[Me] DELETE error:', error);
     return fail('Internal server error', 500);
   }
 });

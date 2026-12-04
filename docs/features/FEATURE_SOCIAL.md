@@ -35,6 +35,9 @@ Migración: `1800400000000_social-and-notifications` (ver [DATABASE.md](../archi
      `accepted` en la misma transacción) y se notifica `friend_accepted`.
    - Si mi última solicitud a esa persona fue **rechazada hace menos de 30 días**
      (`FRIEND_REQUEST_COOLDOWN_DAYS`) → 429 `friend_request_cooldown` con `retryAfter`.
+   - Si su `friend_requests_from` no me deja (`nobody`, o `shared_groups` sin un grupo activo en
+     común) → 403 `friend_requests_closed` ([FEATURE_PRIVACY.md](FEATURE_PRIVACY.md)). Una
+     solicitud cruzada se acepta igualmente.
    - Solo el destinatario acepta o rechaza, y solo si está pendiente. Aceptar crea la amistad y
      marca la solicitud en **una transacción**. Repetir la misma respuesta → 200 sin efectos; otra
      respuesta distinta → 409 `not_pending`. Rechazar no notifica.
@@ -71,7 +74,7 @@ Todos responden con el sobre `{ success, data | error, details? }`. `UserSummary
 | Método y ruta | Entrada | Respuesta |
 |---|---|---|
 | `GET /friend-requests` | `?direction=received\|sent` (por defecto `received`), `cursor`, `limit` | `CursorPage<FriendRequestItem>`, más nuevas primero. `FriendRequestItem = { id, status, direction, createdAt, respondedAt, user: UserSummary }` (`user` = la otra persona) |
-| `POST /friend-requests` | `{ userId }` | 201 `FriendRequestItem` (`status: 'pending'`, o `'accepted'` si se aceptó sola) · 200 la pendiente ya existente · 400 `self` / `{ field: 'userId' }` · 403 `no_profile` · 404 `user_not_available` · 409 `already_friends` · 429 `{ reason: 'friend_request_cooldown', retryAfter }` |
+| `POST /friend-requests` | `{ userId }` | 201 `FriendRequestItem` (`status: 'pending'`, o `'accepted'` si se aceptó sola) · 200 la pendiente ya existente · 400 `self` / `{ field: 'userId' }` · 403 `no_profile` / `friend_requests_closed` · 404 `user_not_available` · 409 `already_friends` · 429 `{ reason: 'friend_request_cooldown', retryAfter }` |
 | `PATCH /friend-requests/:requestId` | `{ action: 'accept' \| 'reject' }` | 200 `{ id, status, respondedAt }` · 400 `{ field: 'requestId' \| 'action' }` · 403 `not_addressee` · 404 · 409 `{ reason: 'not_pending', status }` |
 | `DELETE /friend-requests/:requestId` | — | 200 `{ id, cancelled: boolean }` (idempotente) · 409 `not_pending` |
 | `GET /friend-requests/count` | — | `{ received: number }` |
@@ -81,7 +84,7 @@ Todos responden con el sobre `{ success, data | error, details? }`. `UserSummary
 | `POST /blocks` | `{ userId }` | 200 `{ userId, blocked: true }` (idempotente) · 400 · 403 `no_profile` · 404 |
 | `DELETE /blocks/:userId` | — (**parámetro de ruta**, no query) | 200 `{ userId, blocked: false, wasBlocked }` (idempotente) |
 | `GET /users` | `q`, `sport` (`SPORT_SLUGS`), `municipalityId` (INE), `cursor`, `limit` | `CursorPage<UserSearchItem>` por nombre. `UserSearchItem = UserSummary & { relationship: 'friends' \| 'pending_incoming' \| 'pending_outgoing' \| 'none' }`. Nunca yo, inactivos ni bloqueados |
-| `GET /users/:userId/overview` | — | `UserOverview = UserSummary & { bio, sports: [{ sport, level, disciplines, paceSecPerKm, isPrimary }], counts: { friends } \| null, memberSince, relationship, requestId }` · 404 `user_not_available` |
+| `GET /users/:userId/overview` | — | `UserOverview = UserSummary & { bio, sports: [{ sport, level, disciplines, paceSecPerKm, isPrimary }], counts: { friends } \| null, restricted, activity: { upcoming, recent } \| null, memberSince, relationship, requestId }` · 404 `user_not_available` |
 
 `relationship` (`RELATIONSHIPS`): `self · friends · pending_incoming · pending_outgoing ·
 blocked_by_me · none` (`blocked_me` existe en el tipo, pero la API responde 404).
@@ -90,6 +93,8 @@ blocked_by_me · none` (`blocked_me` existe en el tipo, pero la API responde 404
 
 La búsqueda por nombre (`q`, máx. 100 caracteres) no distingue tildes ni mayúsculas: compara
 `normalizeSearch(q)` con `unaccent(lower(name))` normalizado igual que `municipalities.search_name`.
+Solo salen cuentas activas, no borradas y con `show_in_people` (privacidad); la ficha de otra
+persona aplica su `profile_visibility` y `activity_visibility` ([FEATURE_PRIVACY.md](FEATURE_PRIVACY.md)).
 
 ## Notificaciones que se crean
 
@@ -116,20 +121,25 @@ La búsqueda por nombre (`q`, máx. 100 caracteres) no distingue tildes ni mayú
 
 | Ruta | Qué hay |
 |---|---|
-| `/private/users/[userId]` | Perfil de otra persona (`overview`): avatar con iniciales del color de su deporte principal, municipio, "desde", nº de amigos, deportes (`SportBadge` + nivel + ritmo `formatPace` o km/h según `SPORT_PRIMARY_METRIC`) y bio. El **subfooter** lleva la única acción que hace avanzar la relación; quitar amigo y bloquear van al final, tras `ConfirmDialog`. 404 → estado traducido "no disponible" |
+| `/private/users/[userId]?tab=summary\|activity` | Perfil de otra persona: el mismo `components/profile/ProfileView` que la pestaña Tú (ver [FEATURE_PROFILE.md](FEATURE_PROFILE.md#web)), dentro de un `DetailSubheader`. La **cabecera** lleva la acción que hace avanzar la relación y un menú **⋯** (`ActionMenu`) con quitar amigo y bloquear, tras `ConfirmDialog`. Perfil restringido → candado con la acción de amistad. 404 → estado traducido "no disponible" |
 | `/private/contacts?tab=friends\|requests\|blocked` | Contactos. Pestañas en la URL (`aria-current` correcto en las tres), contador de recibidas en "Solicitudes" (badge del shell). Amigos: buscador por nombre con debounce + scroll infinito. Solicitudes: `&direction=sent` para las enviadas; Aceptar/Rechazar o Cancelar en la fila. Bloqueados: Desbloquear en la fila |
 | `/private/people?q=&sport=&municipality=` | Buscador de gente (`useUrlFilters` + `FilterPanel` + `MunicipalityPicker`, chips quitables). Fila con píldora de relación y "Añadir amigo" directo (optimista) |
 
 Acción principal por relación (`primaryRelationshipAction`, `lib/social.ts`):
 
-| `relationship` | Subfooter | Al final de la página |
+| `relationship` | Cabecera del perfil | Menú ⋯ |
 |---|---|---|
-| `self` | Editar perfil (enlace) | — |
+| `self` | Editar perfil (→ `/private/settings/profile`) · Compartir perfil | — |
 | `none` | Añadir amigo | Bloquear |
 | `pending_outgoing` | Cancelar solicitud | Bloquear |
 | `pending_incoming` | Rechazar · Aceptar | Bloquear |
-| `friends` | Enviar mensaje (`/private/chat?user=`, el chat llega después) | Eliminar de amigos · Bloquear |
+| `friends` | Amigos ✓ (abre el menú) · Mensaje (`/private/chat?user=`) | Eliminar de amigos · Bloquear |
 | `blocked_by_me` | Desbloquear | — |
+
+La lógica (resultado → nuevo `overview`, optimista al quitar amigo, recarga ante `already_friends`
+/ `not_pending` o si al hacerse amigos se abre un perfil restringido) vive en
+`useProfileRelationship` (`components/profile/ProfileRelationship.tsx`), sobre
+`useRelationshipActions`. Ya no hay subfooter en el perfil.
 
 - **`useRelationshipActions(userId)`** (`hooks/`): única puerta a los endpoints (`relationshipRequests`:
   `POST/DELETE/PATCH /friend-requests…`, `DELETE /friends/{id}`, `POST /blocks`,
@@ -139,16 +149,17 @@ Acción principal por relación (`primaryRelationshipAction`, `lib/social.ts`):
   rechazar refresca el badge.
 - **Badge de solicitudes**: `FriendRequestBadgeSync` (montado en `PrivateShell`) lee
   `GET /friend-requests/count` al entrar y al volver el foco a la ventana; sin polling (el tiempo
-  real lo sustituirá). Se ve en la pestaña Perfil, en "Mis contactos" (Perfil y Explorar) y en la
+  real lo sustituirá). Se ve en la pestaña Tú, en "Mis contactos" (Perfil y Explorar) y en la
   pestaña "Solicitudes".
 - **Optimista donde es seguro**: quitar amigo en el perfil, filas de solicitudes/bloqueados y
   "Añadir" del buscador se aplican al momento y se deshacen si la llamada falla (salvo si la
   fila ya no existe: `not_pending`, `user_not_available`). Enviar/aceptar en el perfil esperan a la
   respuesta porque puede auto-aceptarse.
 - **Una sola tarjeta**: `components/people/UserListCard` (sobre `ListCardShell`) + `UserAvatar`.
-- **Navegación**: Contactos cuelga de la pestaña Perfil (`also` en `PRIVATE_NAV`) y People de
-  Explorar; la barra sigue con 5 pestañas.
+- **Navegación**: Contactos (y Ajustes, y tu propio perfil público) cuelgan de la pestaña Tú
+  (`also` en `PRIVATE_NAV`) y People de Explorar (también pestaña "Gente" de `/private/explore`).
 - Defectos de Bicicita evitados: URL de desbloqueo, textos en español fijos, `<Link><Button>`
   anidados (se usa `buttonClass()` en enlaces), pestaña "solicitudes" que no se marcaba, sin
   paginación en solicitudes, spinner en vez de skeletons y fallos silenciosos.
-- Tests: `apps/web/src/__tests__/social.test.tsx`.
+- Tests: `apps/web/src/__tests__/social.test.tsx` (contactos, acciones, perfil de otra persona) y
+  `profile.test.tsx` (`ProfileView`).

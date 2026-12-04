@@ -56,29 +56,81 @@ const withBearer = (init: RequestInit, token: string): RequestInit => {
 };
 
 /**
- * /api/private/* — sends the Supabase access token (supabase-js refreshes it before it
- * expires). On a 401 it refreshes the session once and retries. Private pages use only this.
+ * fetch with the Supabase access token (supabase-js refreshes it before it expires). On a 401
+ * it refreshes the session once and retries. null when there is no session.
+ */
+async function authorizedFetch(path: string, init: RequestInit): Promise<Response | null> {
+  const auth = getSupabase().auth;
+  const {
+    data: { session },
+  } = await auth.getSession();
+  if (!session) return null;
+
+  let response = await fetch(path, withBearer(init, session.access_token));
+  if (response.status === 401) {
+    const { data } = await auth.refreshSession();
+    if (!data.session) return null;
+    response = await fetch(path, withBearer(init, data.session.access_token));
+  }
+  return response;
+}
+
+/**
+ * /api/private/* — sends the Supabase access token, refreshing and retrying once on a 401.
+ * Private pages use only this (and privateDownload for files).
  */
 export async function privateApi<T>(
   path: `/api/private/${string}`,
   init: RequestInit & { json?: unknown } = {}
 ): Promise<ApiResult<T>> {
   try {
-    const auth = getSupabase().auth;
-    const {
-      data: { session },
-    } = await auth.getSession();
-    if (!session) return NO_SESSION;
-
-    const request = jsonInit(init);
-    let response = await fetch(path, withBearer(request, session.access_token));
-
-    if (response.status === 401) {
-      const { data } = await auth.refreshSession();
-      if (!data.session) return NO_SESSION;
-      response = await fetch(path, withBearer(request, data.session.access_token));
-    }
+    const response = await authorizedFetch(path, jsonInit(init));
+    if (!response) return NO_SESSION;
     return await parseApiResponse<T>(response);
+  } catch {
+    return NETWORK_ERROR;
+  }
+}
+
+/** A file from a private endpoint that answers with the file itself, not the ok() envelope. */
+export type DownloadResult =
+  | { ok: true; blob: Blob; filename: string | null; status: number }
+  | { ok: false; error: string; status: number; details?: unknown };
+
+/** `filename` of a Content-Disposition header (`filename*=UTF-8''…` first), or null. */
+export function filenameFromDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const encoded = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(header);
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1].trim().replace(/^"|"$/g, ''));
+    } catch {
+      // Malformed encoding: fall back to the plain filename.
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header);
+  return plain ? plain[1].trim() : null;
+}
+
+/**
+ * GET of a private file download (GET /api/private/me/export), with the same token handling
+ * as privateApi. Errors still come in the envelope, so they are parsed like privateApi's.
+ */
+export async function privateDownload(path: `/api/private/${string}`): Promise<DownloadResult> {
+  try {
+    const response = await authorizedFetch(path, {});
+    if (!response) return NO_SESSION;
+    if (!response.ok) {
+      const failed = await parseApiResponse<never>(response);
+      return failed.ok ? { ok: false, error: 'unknown', status: response.status } : failed;
+    }
+    const blob = await response.blob();
+    return {
+      ok: true,
+      blob,
+      filename: filenameFromDisposition(response.headers.get('Content-Disposition')),
+      status: response.status,
+    };
   } catch {
     return NETWORK_ERROR;
   }

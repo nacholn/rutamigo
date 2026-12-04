@@ -47,6 +47,7 @@ export type SocialErrorKey =
   | 'notPending'
   | 'noProfile'
   | 'self'
+  | 'requestsClosed'
   | 'network'
   | 'generic';
 
@@ -57,6 +58,8 @@ const REASON_KEYS: Record<string, SocialErrorKey> = {
   not_pending: 'notPending',
   no_profile: 'noProfile',
   self: 'self',
+  // 403: their privacy setting `friendRequestsFrom` does not let you (FEATURE_PRIVACY.md).
+  friend_requests_closed: 'requestsClosed',
 };
 
 /** `details.reason` of a failed social call ('friend_request_cooldown', 'not_pending'…). */

@@ -36,7 +36,9 @@ export const GET = withAuth(async (request) => {
  * POST /api/private/friend-requests { userId } — sends a request.
  * 201 new (status pending) · 201 crossed request auto-accepted (status accepted)
  * 200 already pending (same request back) · 400 self · 404 user_not_available (missing,
- * inactive or blocked either way) · 409 already_friends · 429 friend_request_cooldown.
+ * inactive, deleted or blocked either way) · 403 friend_requests_closed (their
+ * friend_requests_from is `nobody`, or `shared_groups` and we share no active group) ·
+ * 409 already_friends · 429 friend_request_cooldown.
  */
 export const POST = withAuth(async (request) => {
   try {
@@ -53,6 +55,10 @@ export const POST = withAuth(async (request) => {
         return notAvailable();
       case 'already_friends':
         return fail('Already friends', 409, { reason: 'already_friends' });
+      case 'closed':
+        return fail('This person does not accept friend requests from you', 403, {
+          reason: 'friend_requests_closed',
+        });
       case 'cooldown':
         return fail('Too soon to ask again', 429, {
           reason: 'friend_request_cooldown',

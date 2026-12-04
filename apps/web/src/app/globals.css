@@ -146,6 +146,41 @@
   }
 }
 
+/*
+ * A sheet rising from the bottom edge on phones; from sm (centred card) it fades and grows a
+ * little instead. Slow duration, emphasized-out easing (DESIGN_SYSTEM.md, "Movimiento").
+ */
+.ra-sheet-in {
+  animation: ra-sheet-in var(--ra-dur-slow) var(--ra-ease-emphasized-out) both;
+}
+
+@keyframes ra-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .ra-sheet-in {
+    animation-name: ra-pop-in;
+    animation-duration: var(--ra-dur-base);
+  }
+}
+
+@keyframes ra-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* The three dots of "typing…". */
 .ra-typing-dot {
   animation: ra-typing 1.1s var(--ra-ease-standard) infinite;

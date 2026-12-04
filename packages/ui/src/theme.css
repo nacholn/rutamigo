@@ -4,7 +4,11 @@
  * Brand guide: docs/guides/BRAND.md
  */
 
-/* `dark:` follows the .dark class (set from the system preference or the user choice). */
+/*
+ * `dark:` follows the .dark class on <html>: set before paint by the web's theme script from the
+ * ra_theme cookie (light | dark | system, default system → prefers-color-scheme).
+ * docs/features/FEATURE_THEME.md
+ */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
@@ -138,6 +142,14 @@
 
   --radius: 0.5rem;
 
+  /* Elevation (shadow-card / shadow-raised / shadow-glow). Ink-tinted here, deeper in .dark. */
+  --ra-shadow-card: 0 1px 2px rgb(27 16 53 / 0.06);
+  --ra-shadow-raised: 0 2px 4px rgb(27 16 53 / 0.08), 0 12px 28px -12px rgb(27 16 53 / 0.28);
+  --ra-shadow-glow: 0 18px 50px -12px rgb(255 61 139 / 0.45);
+
+  /* Native controls, scrollbars and form autofill follow the theme. */
+  color-scheme: light;
+
   /*
    * App shell layout (docs/features/FEATURE_APP_SHELL.md). Every fixed/sticky offset derives
    * from these: never hard-code px paddings for the header, tab bar or subfooter.
@@ -197,6 +209,8 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
 }
 
 .dark {
+  color-scheme: dark;
+
   --background: #1b1035;
   --foreground: #fff6ef;
 
@@ -261,6 +275,11 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --chat-name-4: #d98bff;
   --chat-name-5: #8f9dff;
   --chat-name-6: #ffa36b;
+
+  /* Ink shadows vanish on Ink: plain black, stronger. */
+  --ra-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --ra-shadow-raised: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 28px -12px rgb(0 0 0 / 0.7);
+  --ra-shadow-glow: 0 18px 50px -12px rgb(255 61 139 / 0.35);
 }
 
 @theme inline {
@@ -360,9 +379,9 @@ html.ra-keyboard-open [data-ra-bottom-nav] {
   --spacing-shell-bottom: var(--ra-shell-bottom);
 
   /* Flat elevation: cards lean on borders; raised is only for menus, popovers and FABs. */
-  --shadow-card: 0 1px 2px rgb(27 16 53 / 0.06);
-  --shadow-raised: 0 2px 4px rgb(27 16 53 / 0.08), 0 12px 28px -12px rgb(27 16 53 / 0.28);
-  --shadow-glow: 0 18px 50px -12px rgb(255 61 139 / 0.45);
+  --shadow-card: var(--ra-shadow-card);
+  --shadow-raised: var(--ra-shadow-raised);
+  --shadow-glow: var(--ra-shadow-glow);
 }
 
 /* bg-gradient-route / text-gradient-route: the brand gradient. */

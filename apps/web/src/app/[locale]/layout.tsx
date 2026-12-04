@@ -5,7 +5,8 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { Plus_Jakarta_Sans, Unbounded } from 'next/font/google';
 import { Providers } from '@/components/providers/Providers';
 import { isLocale, locales } from '@/i18n';
-import { APP_URL, THEME_COLOR } from '@/lib/seo';
+import { APP_URL, THEME_COLORS } from '@/lib/seo';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import '../globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -32,7 +33,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: THEME_COLOR,
+  // Paper on light devices, Ink on dark ones; ThemeContext follows a forced choice.
+  themeColor: THEME_COLORS,
 };
 
 export async function generateMetadata(props: {
@@ -80,7 +82,12 @@ export default async function LocaleLayout(props: {
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={`${jakarta.variable} ${unbounded.variable}`}>
+    // The theme script adds `.dark` / color-scheme to <html> before hydration (FEATURE_THEME.md).
+    <html lang={locale} className={`${jakarta.variable} ${unbounded.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Before the first paint: cookie / localStorage / device preference → `.dark`. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       {/* Browser extensions add attributes to <body> before hydration. */}
       <body suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>

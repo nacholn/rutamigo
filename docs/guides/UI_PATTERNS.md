@@ -12,19 +12,38 @@ slot o una prop; no se duplica.
 
 ### Barra de pestañas (móvil) · `components/layout/BottomTabBar.tsx`
 Referente: Strava, Instagram · HIG *Tab bars* · M3 *Navigation bar*.
-- Cinco destinos fijos, icono (24 px) + etiqueta (11 px) siempre visibles; el activo solo con
-  color `text-primary` e icono más grueso, sin píldora de fondo (Strava). Barra `bg-card` sólida, 56 px.
-- Contadores con `NavBadge` (no leídos del chat, solicitudes).
+- **Inicio · Explorar · (+) · Grupos · Tú**: cinco columnas iguales, icono (24 px) + etiqueta
+  (11 px) siempre visibles; el activo solo con color `text-primary` e icono más grueso, sin
+  píldora de fondo (Strava). Barra `bg-card` sólida, 56 px + zona segura.
+- El **(+)** central no es un destino: botón redondo elevado `bg-gradient-route` que abre la hoja
+  **Crear** (`CreateSheet`: nueva cita, nueva ruta, proponer grupo). `aria-haspopup="dialog"`.
+- **Tú** muestra el avatar del usuario (`NavAvatar`), con `ring-2 ring-primary` si está activa.
+- Contadores con `NavBadge` (solicitudes en Tú). Chat y notificaciones van en la cabecera.
 - Se oculta con el teclado abierto y dentro del chat (`useImmersiveShell`).
 - Tocar la pestaña activa **sube al principio** de la lista (patrón iOS). Pendiente.
 - Desde `lg`, la navegación pasa a la cabecera: enlaces planos con subrayado `border-primary` en
-  el activo (no píldora). Cabecera `bg-card` de 56 px.
+  el activo (no píldora) y un botón "Crear" con el degradado. Cabecera `bg-card` de 56 px.
+- Detalle en [FEATURE_APP_SHELL.md](../features/FEATURE_APP_SHELL.md).
 
 ### Cabecera y subcabecera · `PrivateHeader`, `PageSubheader`, `DetailSubheader`
-- Cabecera: marca y accesos globales. Subcabecera de detalle: atrás (`BackButton`), título en una
+- Cabecera: marca (izquierda) y accesos globales a la derecha: **Chat** (con contador) y
+  **Notificaciones**. En la pestaña Tú (`/private/profile`) pasan a **(+)** y **Ajustes** (rueda),
+  como el perfil de Strava. Subcabecera de detalle: atrás (`BackButton`), título en una
   línea y como máximo dos acciones icono; el resto en un menú "…".
 - Al hacer scroll, la subcabecera se queda fija (`top-sticky`) sobre un fondo `bg-card` sólido.
 - Atrás: vuelve al historial; sin historial, al padre lógico (lista).
+
+### Pestañas de página · `components/ui/Tabs.tsx`
+Referente: Strava (perfil, actividades) · M3 *Tabs*.
+- Un componente para todas las pestañas en la URL (`?tab=x`): Contactos, Grupos, Citas, Rutas,
+  Miembros y Participantes. Cada pestaña es un `Link` con `replace`, `scroll={false}` y
+  `aria-current="page"` en la activa; `badge` (con `NavBadge`) para novedades, `count` para totales.
+- `variant="underline"` (por defecto, pestañas de nivel de página): fila a todo el ancho con
+  borde inferior `border-border`, activa `text-foreground` con subrayado de 3 px `border-primary`,
+  inactivas `text-muted-foreground`, icono opcional encima de la etiqueta, 44 px mínimo y scroll
+  horizontal si no caben.
+- `variant="pill"`: control segmentado dentro de una tarjeta (activa `bg-foreground text-background`).
+- No se vuelve a copiar el patrón a mano: si falta algo, una prop nueva aquí.
 
 ### Menús
 Referente: Linear, menús contextuales de iOS.
@@ -74,19 +93,54 @@ Referente: WhatsApp, Mail de iOS.
 - **Actualizar**: al recuperar el foco y al reconectar (ya se hace en chat y contadores).
   Pull-to-refresh: solo en la app nativa, pendiente.
 
-## Home: feed (estilo Strava) · `app/[locale]/private/page.tsx`
+## Home: feed social · `app/[locale]/private/page.tsx`
 
-- **Escritorio (`lg`)**: tres columnas. Izquierda `ProfileSummary` (avatar, saludo `h1`, municipio,
-  deportes, accesos), fija al hacer scroll. Centro el **feed**. Derecha el rail de descubrimiento
-  (notificaciones sin leer, grupos para ti, rutas cerca, personas, ranking) en paneles `card`.
-- **Móvil**: una columna — fila compacta de perfil, feed y después los bloques del rail.
-- El feed son `ExploreSection variant="feed"` (sin caja) con `FeedList` de
-  **`FeedMeetupCard`** (`components/feed`): cabecera con grupo u organizador + cuándo + dónde,
-  título, chips, **fila de cifras** (distancia · desnivel · ritmo/velocidad · nivel, cifra grande
-  sobre etiqueta pequeña), foto 2:1 o franja del color del deporte, y pie con plazas y "Ver cita".
-  A sangre en móvil (`-mx-4 border-y`), tarjeta con borde desde `sm`. Las citas a las que voy
-  llevan un filo `border-l-primary`.
-- Vacío / error / CTA del feed van en `FeedPanel`; la carga en `FeedSkeleton`.
+- Una columna (`max-w-2xl`): fila compacta de saludo (avatar 36 px + "Hola, Ana"), banner fino de
+  no leídas si las hay, pestañas underline **Siguiendo · Cerca de ti · Mis citas** y el feed
+  infinito. Desde `lg`, rail de descubrimiento a la derecha (grupos, rutas, ranking, novedades) en
+  paneles `card`; en móvil no existe.
+- Cada elemento es una **tarjeta de actividad** (abajo) o una de sus variantes: cita próxima
+  (`FeedMeetupCard`), fotos (`FeedPhotosCard`, rejilla 2×2 con "+N"), unión a grupo
+  (`FeedGroupJoinCard`) y asistencia (`ActivityCard` con actor). `FeedItemCard` elige por `type`.
+- Separadas 8 px (`space-y-2`), a sangre en móvil (`-mx-4 border-y`), tarjeta con borde desde `sm`.
+  Vacío / error en `FeedPanel` (una acción por pestaña); carga en `FeedSkeleton`.
+
+### Tarjeta de actividad · `components/feed/` (`FeedCard`, `ActivityCard`, `FeedMeetupCard`)
+Referente: actividad de Strava, pero social.
+- **Cabecera**: avatar (actor, grupo con iniciales del color del deporte o `SportGlyph`, el icono
+  del deporte sobre su tinte) + nombre en negrita + "hace 2 h" / fecha · municipio; a la derecha el
+  estado (`MyStatusChip`) o el icono del deporte.
+- **Título** `text-lg font-bold` enlazado al detalle.
+- **Cifras** (`FeedStats`): cifra grande `text-xl font-bold tabular` sobre etiqueta `text-xs`;
+  distancia · desnivel · ritmo (próximas) o distancia · desnivel · tiempo (pasadas). Solo las que
+  hay.
+- **Enlaces externos** (`components/meetups/ExternalLinks`): chips redondos con icono; la etiqueta
+  sale del dominio (strava.com → Strava, wikiloc.com → Wikiloc, si no "Ruta externa" / "Enlace
+  externo"); solo `http(s)`; nueva pestaña con `noopener`. Los usa también el detalle de cita
+  (`size="md"`).
+- **Personas**: `AvatarStack` (2–3 caras con `ring-card` + "+N") y una frase ("Ana, Luis y 3
+  amigos más van" · "6 personas").
+- **Fotos**: tira de 4 miniaturas cuadradas (actividad) o rejilla 2×2 (tarjeta de fotos), "+N"
+  sobre `bg-scrim/60`.
+- **Pie**: plazas `12/20` (`tabular`) y la acción: **Me apunto** (`buttonClass('sun')`, enlace al
+  detalle) o "Ver cita".
+
+## Perfil (estilo Strava) · `components/profile/ProfileView.tsx`
+
+- **Cabecera** en un panel a sangre: avatar de 88 px a la izquierda; a la derecha nombre
+  (`font-heading text-2xl font-bold`), municipio y fila de `SportBadge`. Debajo, contadores
+  "12 amigos · 3 grupos · 40 citas" (`text-sm font-bold tabular`, cada uno con 44 px de alto) y la
+  bio. Acciones a todo el ancho en dos columnas iguales: **Editar perfil** · **Compartir perfil**
+  (tuyo) o la acción de la relación (otros; "Amigos ✓" · "Mensaje" si sois amigos). El resto
+  (quitar amigo, bloquear) en el menú ⋯ de la esquina (`ActionMenu`). Sin subfooter.
+- **Pestañas** underline con icono encima: Resumen · Actividad · Grupos · Rutas (Grupos y Rutas
+  solo en el tuyo).
+- **Progreso**: chips de deporte (`rounded-full`, el elegido `bg-foreground text-background`),
+  rango de la semana, tres cifras y una gráfica de línea SVG propia (ver
+  [FEATURE_PROFILE.md](../features/FEATURE_PROFILE.md#web)): colores solo con clases de token
+  (`stroke-primary`, `fill-primary`, `stroke-border`, `fill-muted-foreground`), así funciona en
+  oscuro; se toca para elegir semana; tabla `sr-only` para lectores.
+- **Privado**: tarjeta con candado (`PrivateNotice`) y la acción que lo abre.
 
 ## Fichas de detalle
 
@@ -158,8 +212,8 @@ Referente: Airbnb.
 
 - `UserAvatar`: iniciales con color del deporte si no hay foto. Tamaños: 32 (burbuja), 40
   (cabecera, fila de miembros), 48–56 (lista de chats), 96 (perfil).
-- Pila de avatares para asistentes: 3–5 caras solapadas con borde `border-card` + "+N".
-  Componente común pendiente.
+- Pila de avatares para asistentes: `AvatarStack` (`components/people`), 2–5 caras de 28 px
+  solapadas con `ring-2 ring-card` + "+N".
 - Presencia: punto `bg-success` en la esquina del avatar (ya en cabecera del chat).
 
 ## Imágenes
@@ -194,9 +248,10 @@ Implementación y tokens en [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#movimiento).
 | `haptic()` + `setHapticsDriver` | `lib/haptics.ts` | — | ✅ Web (`navigator.vibrate`); Capacitor enchufa su driver |
 | `usePointerCoarse`, `useMediaQuery` | `hooks` | `matchMedia` sueltos | ✅ |
 | `ListRow` | `components/ui` | Filas de `UserListCard` | ✅ Personas; `ConversationRow` mantiene la suya |
-| `FeedMeetupCard`, `FeedList`, `FeedPanel`, `FeedSkeleton` | `components/feed` | Rejilla de tarjetas en la home | ✅ Home |
+| `FeedMeetupCard`, `ActivityCard`, `FeedItemCard`, `FeedList`, `FeedPanel`, `FeedSkeleton` | `components/feed` | Rejilla de tarjetas en la home | ✅ Home y perfil |
+| `ExternalLinks` | `components/meetups` | Botones de enlaces del detalle de cita | ✅ Feed, actividad, detalle de cita |
 | `Skeleton` | `components/ui` | Bloques `animate-pulse` sueltos | Pendiente |
-| `AvatarStack` | `components/people` | — | Pendiente |
+| `AvatarStack` | `components/people` | — | ✅ Feed y actividad |
 
 `ActionMenu` se abre siempre con el `onClick` del botón (nunca en pointer-down), así ratón, toque y
 lector de pantalla se comportan igual; con puntero grueso (`pointer: coarse`) es una hoja inferior.

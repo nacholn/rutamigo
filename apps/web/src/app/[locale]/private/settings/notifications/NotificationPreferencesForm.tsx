@@ -7,10 +7,11 @@ import {
   type NotificationPreferences,
   type NotificationType,
 } from '@rutamigo/config';
-import { cn, toast } from '@rutamigo/ui';
+import { toast } from '@rutamigo/ui';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
 import { PushPermissionCard } from '@/components/push/PushPermissionCard';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
+import { Switch } from '@/components/ui/Switch';
 import { ListErrorState, ListSkeleton } from '@/components/ui/ListGrid';
 import { Alert, Button } from '@/components/ui/form';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
@@ -27,7 +28,7 @@ const FORM_ID = 'notification-preferences-form';
 type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; saved: NotificationPreferences };
 
 /**
- * /private/profile/notifications: one row per type, grouped by category (empty ones hidden),
+ * /private/settings/notifications: one row per type, grouped by category (empty ones hidden),
  * with In-app and Push switches, plus "Enable notifications on this device" (PushPermissionCard).
  * Email is hidden until something sends it. Explicit Save in the
  * subfooter sends only what changed (PATCH partial); leaving with changes asks first.
@@ -49,7 +50,7 @@ export function NotificationPreferencesForm() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <DetailSubheader title={t('title')} backFallbackHref={`/${locale}/private/profile`} />
+      <DetailSubheader title={t('title')} backFallbackHref={`/${locale}/private/settings`} />
       <h1 className="text-3xl font-black sm:text-4xl">{t('title')}</h1>
       <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
       <div className="mt-6">
@@ -181,47 +182,5 @@ function PreferencesEditor({
         </Button>
       </PageSubfooter>
     </form>
-  );
-}
-
-/** A checkbox drawn as a switch, 44px tap target. */
-function Switch({
-  checked,
-  onChange,
-  label,
-  invalid,
-}: {
-  checked: boolean;
-  onChange: () => void;
-  label: string;
-  invalid?: boolean;
-}) {
-  return (
-    <label className="relative inline-flex size-11 cursor-pointer items-center justify-center">
-      <input
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={onChange}
-        aria-label={label}
-        aria-invalid={invalid || undefined}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          'relative h-6 w-10 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-          checked ? 'bg-primary' : 'bg-input',
-          invalid && 'ring-2 ring-destructive'
-        )}
-      >
-        <span
-          className={cn(
-            'absolute top-0.5 size-5 rounded-full bg-card shadow-card transition-transform',
-            checked ? 'translate-x-4.5' : 'translate-x-0.5'
-          )}
-        />
-      </span>
-    </label>
   );
 }

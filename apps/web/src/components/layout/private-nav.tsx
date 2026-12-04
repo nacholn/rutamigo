@@ -1,17 +1,17 @@
 'use client';
 
-import { CalendarDays, Compass, MessageCircle, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
+import { Compass, House, Plus, UserRound, UsersRound, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@rutamigo/ui';
 import type { ShellBadges } from '@/contexts/ShellBadgesContext';
 import { formatBadgeCount } from '@/lib/badges';
 
-export type PrivateNavKey = 'explore' | 'meetups' | 'groups' | 'chat' | 'profile';
+export type PrivateNavKey = 'home' | 'explore' | 'create' | 'groups' | 'me';
 
 export interface PrivateNavItem {
   key: PrivateNavKey;
-  /** Path after the locale prefix. */
-  path: string;
+  /** Path after the locale prefix; null for `create`, a button that opens the create sheet. */
+  path: string | null;
   icon: LucideIcon;
   /** Counter shown on the tab (ShellBadgesContext). */
   badge?: keyof ShellBadges;
@@ -19,25 +19,48 @@ export interface PrivateNavItem {
   also?: readonly string[];
 }
 
-/** The private area's sections: mobile tab bar and desktop header nav, same order. */
+/**
+ * The private area's sections, Strava style: Home · Explore · (+) · Groups · You. Same order
+ * in the mobile tab bar and the desktop header nav (where `create` is the "Create" button).
+ * Chat and notifications live in the header.
+ */
 export const PRIVATE_NAV: readonly PrivateNavItem[] = [
-  { key: 'explore', path: '/private', icon: Compass, also: ['/private/people', '/private/rankings', '/private/routes'] },
-  { key: 'meetups', path: '/private/meetups', icon: CalendarDays },
+  { key: 'home', path: '/private', icon: House },
+  {
+    key: 'explore',
+    path: '/private/explore',
+    icon: Compass,
+    also: ['/private/people', '/private/routes', '/private/rankings', '/private/meetups'],
+  },
+  { key: 'create', path: null, icon: Plus },
   { key: 'groups', path: '/private/groups', icon: UsersRound },
-  { key: 'chat', path: '/private/chat', icon: MessageCircle, badge: 'chat' },
-  { key: 'profile', path: '/private/profile', icon: UserRound, badge: 'friendRequests', also: ['/private/contacts'] },
+  {
+    key: 'me',
+    path: '/private/profile',
+    icon: UserRound,
+    badge: 'friendRequests',
+    also: ['/private/contacts', '/private/settings'],
+  },
 ];
+
+/** Where a nav item links to (null for `create`). */
+export const navHref = (locale: string, item: PrivateNavItem): string | null =>
+  item.path === null ? null : `/${locale}${item.path}`;
 
 const isUnder = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 /**
- * Explore is only active on /private itself; the rest also on their nested pages. `also`
- * sections count too (People, Rankings and Routes → Explore, Contacts → Profile).
+ * Home is only active on /private itself; the rest also on their nested pages. `also`
+ * sections count too (People, Routes, Rankings and Meetups → Explore; Contacts and Settings →
+ * You). With `ownUserId`, your own public profile (/private/users/<id>) is You as well.
+ * `create` is never active: it is not a page.
  */
-export function isNavActive(pathname: string, locale: string, item: PrivateNavItem): boolean {
-  const href = `/${locale}${item.path}`;
+export function isNavActive(pathname: string, locale: string, item: PrivateNavItem, ownUserId?: string | null): boolean {
+  const href = navHref(locale, item);
+  if (href === null) return false;
   if (item.also?.some((path) => isUnder(pathname, `/${locale}${path}`))) return true;
-  if (item.key === 'explore') return pathname === href || pathname === `${href}/`;
+  if (item.key === 'me' && ownUserId && isUnder(pathname, `/${locale}/private/users/${ownUserId}`)) return true;
+  if (item.key === 'home') return pathname === href || pathname === `${href}/`;
   return isUnder(pathname, href);
 }
 

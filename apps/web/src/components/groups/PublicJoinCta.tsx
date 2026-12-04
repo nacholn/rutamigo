@@ -19,7 +19,7 @@ export function PublicJoinCta({ slug, groupName }: { slug?: string; groupName?: 
   const href = signedIn ? target : `/${locale}/login?next=${encodeURIComponent(target)}`;
 
   return (
-    <section className="rounded-lg bg-ink px-5 py-6 text-paper sm:px-8">
+    <section className="rounded-lg bg-ink px-5 py-6 text-paper dark:bg-card dark:ring-1 dark:ring-border sm:px-8">
       <h2 className="text-2xl font-black sm:text-3xl">
         {groupName ? t('ctaTitleGroup', { name: groupName }) : t('ctaTitle')}
       </h2>

@@ -142,7 +142,7 @@ pendientes de más de 2 (atascadas: su aviso ya no tendría sentido), `PUSH_OUTB
   `unsubscribe()` en el navegador.
 - **`PushPermissionCard`**: "Notificaciones en este dispositivo" con un estado por caso
   (instrucciones si está bloqueado o hay que instalar la app; botón activar / desactivar). Está en
-  `/private/profile/notifications` encima de los interruptores, cuya nota ahora dice que el push
+  `/private/settings/notifications` encima de los interruptores, cuya nota ahora dice que el push
   llega a los dispositivos donde se active.
 - **Nunca al cargar**: `PushPromptHost` (en `PrivateShell`) espera a `requestPushPrompt(reason)`,
   que se lanza al apuntarse a una cita (`useMeetupActions.join`) o al enviar un mensaje
@@ -172,7 +172,7 @@ se borran solas; las de 403 quedan con `last_send_success = false` hasta que el 
 suscribirse al cargar la app.
 
 Probar en local: worker con `npm run worker -w backend` (o `WORKER_JOBS=push-send`), web con
-`NEXT_PUBLIC_ENABLE_SW=true`, activar en `/es/private/profile/notifications` y provocar una
+`NEXT_PUBLIC_ENABLE_SW=true`, activar en `/es/private/settings/notifications` y provocar una
 notificación desde otra cuenta.
 
 ```sql

@@ -12,6 +12,7 @@ import { GroupFilters } from '@/components/groups/GroupFilters';
 import { SuggestGroupLink } from '@/components/groups/SuggestGroupLink';
 import { ListEmptyState, ListErrorState, ListGrid, ListSkeleton } from '@/components/ui/ListGrid';
 import { Button, buttonClass } from '@/components/ui/form';
+import { Tabs } from '@/components/ui/Tabs';
 import { useGroupMembership } from '@/hooks/useGroupMembership';
 import { usePagedList, type PagedList } from '@/hooks/usePagedList';
 import { useUrlFilters } from '@/hooks/useUrlFilters';
@@ -62,7 +63,7 @@ export function GroupsView() {
 
       <GroupsTabs active={tab} />
 
-      <div className="mt-6">{tab === 'mine' ? <MyGroupsTab /> : <DiscoverTab />}</div>
+      <div className="mt-6">{tab === 'mine' ? <MyGroupsTab /> : <GroupsDiscover />}</div>
     </div>
   );
 }
@@ -71,26 +72,13 @@ function GroupsTabs({ active }: { active: GroupsTab }) {
   const t = useTranslations('groups');
   const pathname = usePathname();
   return (
-    <nav aria-label={t('tabsLabel')} className="mt-6 overflow-x-auto">
-      <ul className="flex min-w-max gap-1 rounded-full bg-muted p-1">
-        {GROUPS_TABS.map((tab) => (
-          <li key={tab} className="flex-1">
-            <Link
-              href={tab === 'mine' ? pathname : `${pathname}?tab=${tab}`}
-              replace
-              scroll={false}
-              aria-current={tab === active ? 'page' : undefined}
-              className={cn(
-                'flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-                tab === active ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {t(`tabs.${tab}`)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Tabs
+      className="mt-6"
+      aria-label={t('tabsLabel')}
+      active={active}
+      items={GROUPS_TABS.map((tab) => ({ id: tab, label: t(`tabs.${tab}`) }))}
+      hrefFor={(tab) => (tab === 'mine' ? pathname : `${pathname}?tab=${tab}`)}
+    />
   );
 }
 
@@ -253,7 +241,8 @@ function InvitationCard({ invitation, onDone }: { invitation: GroupInvitation; o
   );
 }
 
-function DiscoverTab() {
+/** Group search: filters, sort and results (the Discover tab here and Explore's Groups tab). */
+export function GroupsDiscover() {
   const t = useTranslations('groups');
   const filters = useUrlFilters(GROUP_FILTER_DEFAULTS);
   const [sortParam, setSortParam] = useUrlParam(GROUP_SORT_PARAM);
@@ -306,7 +295,7 @@ function SortToggle({ value, onChange }: { value: GroupSort; onChange: (sort: Gr
             onClick={() => sort !== value && onChange(sort)}
             className={cn(
               'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors',
-              sort === value ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
+              sort === value ? 'bg-foreground text-background shadow-card' : 'text-muted-foreground hover:text-foreground'
             )}
           >
             {sort === 'members' ? <UsersRound className="size-4" aria-hidden="true" /> : <ArrowDownAZ className="size-4" aria-hidden="true" />}

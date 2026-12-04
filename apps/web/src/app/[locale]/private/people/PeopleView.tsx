@@ -35,9 +35,34 @@ export function peopleSearchParams(filters: typeof PEOPLE_FILTER_DEFAULTS) {
  */
 export function PeopleView() {
   const t = useTranslations('social.people');
+  const locale = useLocale();
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-black sm:text-4xl">{t('title')}</h1>
+          <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
+        </div>
+        <Link
+          href={`/${locale}/private/contacts`}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
+        >
+          <UsersRound className="size-4" aria-hidden="true" />
+          {t('contactsLink')}
+        </Link>
+      </div>
+
+      <PeopleSearch className="mt-6" />
+    </div>
+  );
+}
+
+/** Filters button + chips, the filter panel and the results (also Explore's People tab). */
+export function PeopleSearch({ className }: { className?: string }) {
+  const t = useTranslations('social.people');
   const filtersT = useTranslations('filters');
   const sportsT = useTranslations('sports');
-  const locale = useLocale();
   const filters = useUrlFilters(PEOPLE_FILTER_DEFAULTS);
   const [panelOpen, setPanelOpen] = useState(false);
   const [town, setTown] = useMunicipality(filters.draft.municipality);
@@ -57,22 +82,8 @@ export function PeopleView() {
     list.setItems((items) => items.map((item) => (item.userId === userId ? { ...item, ...patch } : item)));
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-black sm:text-4xl">{t('title')}</h1>
-          <p className="mt-2 text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        <Link
-          href={`/${locale}/private/contacts`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-primary hover:bg-primary-soft"
-        >
-          <UsersRound className="size-4" aria-hidden="true" />
-          {t('contactsLink')}
-        </Link>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+    <div className={className}>
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
           onClick={() => setPanelOpen((open) => !open)}

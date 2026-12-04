@@ -8,6 +8,7 @@ import { cn, toast } from '@rutamigo/ui';
 import { ResponsiveImage } from '@/components/images/ResponsiveImage';
 import { UserAvatar } from '@/components/people/UserAvatar';
 import { ActionMenu } from '@/components/ui/ActionMenu';
+import { useDisplayName } from '@/hooks/useDisplayName';
 import { useSwipe } from '@/hooks/useSwipe';
 import { isEmojiOnly, senderNameClass } from '@/lib/chat';
 import { haptic } from '@/lib/haptics';
@@ -127,8 +128,9 @@ export function ReplyQuote({
   onClick?: (messageId: string) => void;
 }) {
   const t = useTranslations('chat.message');
+  const nameOf = useDisplayName();
   const gone = reply.deleted || reply.hidden;
-  const name = reply.sender?.name ?? t('unknownSender');
+  const name = reply.sender ? nameOf(reply.sender.name) : t('unknownSender');
   const text = gone ? t('replyGone') : (reply.body ?? (reply.hasImage ? t('photo') : ''));
   const className = cn(
     'mb-1 block w-full rounded-md border-l-[3px] border-current bg-foreground/5 px-2 py-0.5 text-left text-[0.8125rem] leading-snug',
@@ -182,7 +184,8 @@ export function MessageBubble({
   const lastTap = useRef(0);
   const align = mine ? 'end' : 'start';
   const hasActions = Boolean(onReply || onEdit || onDelete || onReact);
-  const senderName = message.sender?.name ?? t('unknownSender');
+  const nameOf = useDisplayName();
+  const senderName = message.sender ? nameOf(message.sender.name) : t('unknownSender');
   // Swipe right to reply (WhatsApp / Telegram), touch only.
   const swipe = useSwipe({
     onSwipeRight: onReply

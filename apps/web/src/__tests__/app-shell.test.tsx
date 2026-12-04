@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import es from '@/messages/es.json';
@@ -17,7 +17,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ profile: { name: 'Ana García' }, signOut: vi.fn() }),
+  useAuth: () => ({
+    profile: { userId: 'u-ana', name: 'Ana García', avatarPathBase: null, sports: [{ sport: 'trail' }] },
+    signOut: vi.fn(),
+  }),
 }));
 
 const withIntl = (ui: React.ReactNode) => (
@@ -32,29 +35,64 @@ function Badges({ value }: { value: Partial<ShellBadges> }) {
   return null;
 }
 
+/** A tab's text without the You avatar's initials (decorative, aria-hidden). */
+const label = (link: HTMLElement) => (link.textContent ?? '').replace(/^AG/, '');
+
 beforeEach(() => {
   nav.pathname = '/es/private';
 });
 
 describe('BottomTabBar', () => {
-  it('lists the five sections and marks only the current one with aria-current', () => {
-    nav.pathname = '/es/private/meetups/123';
+  it('has Home, Explore, a raised Create button, Groups and You, with aria-current on the active one', () => {
+    nav.pathname = '/es/private/groups/trail-norte';
     render(withIntl(<BottomTabBar />));
     const bar = screen.getByRole('navigation', { name: 'Navegación principal' });
     const links = within(bar).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Explorar', 'Citas', 'Grupos', 'Chat', 'Perfil']);
-    expect(within(bar).getByRole('link', { name: 'Citas' })).toHaveAttribute('aria-current', 'page');
-    expect(within(bar).getByRole('link', { name: 'Citas' })).toHaveAttribute('href', '/es/private/meetups');
-    // Explore is exact: not active on nested pages.
-    expect(within(bar).getByRole('link', { name: 'Explorar' })).not.toHaveAttribute('aria-current');
+    expect(links.map(label)).toEqual(['Inicio', 'Explorar', 'Grupos', 'Tú']);
+    expect(links.map((l) => l.getAttribute('href'))).toEqual([
+      '/es/private',
+      '/es/private/explore',
+      '/es/private/groups',
+      '/es/private/profile',
+    ]);
+    expect(within(bar).getByRole('link', { name: 'Grupos' })).toHaveAttribute('aria-current', 'page');
+    // Home is exact: not active on nested pages.
+    expect(within(bar).getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+    // The (+) sits in the middle column and is a dialog trigger, not a link.
+    const items = within(bar).getAllByRole('listitem');
+    expect(items).toHaveLength(5);
+    const create = within(items[2]!).getByRole('button', { name: 'Crear' });
+    expect(create).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(create).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('marks Explore on /private', () => {
+  it('marks Home on /private and Explore on its sections', () => {
+    const { unmount } = render(withIntl(<BottomTabBar />));
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+    unmount();
+    nav.pathname = '/es/private/routes/vuelta-al-lago';
     render(withIntl(<BottomTabBar />));
     expect(screen.getByRole('link', { name: 'Explorar' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('shows badges from ShellBadgesContext, capped at 9+, with an accessible count', () => {
+  it('shows the user avatar on You, ringed when active', () => {
+    nav.pathname = '/es/private/profile';
+    render(withIntl(<BottomTabBar />));
+    const me = screen.getByRole('link', { name: 'Tú' });
+    expect(me).toHaveAttribute('aria-current', 'page');
+    const avatar = within(me).getByText('AG');
+    expect(avatar).toHaveClass('ring-2', 'ring-primary');
+  });
+
+  it('opens the create sheet from the (+)', () => {
+    render(withIntl(<BottomTabBar />));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear' }));
+    const dialog = screen.getByRole('dialog', { name: 'Crear' });
+    expect(within(dialog).getByRole('link', { name: /Nueva cita/ })).toHaveAttribute('href', '/es/private/meetups/new');
+    expect(screen.getByRole('button', { name: 'Crear', expanded: true })).toBeInTheDocument();
+  });
+
+  it('shows the friend-request badge on You, capped at 9+, with an accessible count', () => {
     const value = { chat: 3, friendRequests: 12 };
     render(
       withIntl(
@@ -64,10 +102,10 @@ describe('BottomTabBar', () => {
         </ShellBadgesProvider>
       )
     );
+    // Chat left the bar: only the You badge is here.
     const badges = screen.getAllByTestId('nav-badge').map((b) => b.textContent);
-    expect(badges).toEqual(['3', '9+']);
-    expect(screen.getByRole('link', { name: /^Chat.*3 sin leer$/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Perfil.*9\+ sin leer$/ })).toBeInTheDocument();
+    expect(badges).toEqual(['9+']);
+    expect(screen.getByRole('link', { name: /^Tú.*9\+ sin leer$/ })).toBeInTheDocument();
   });
 
   it('shows no badge when counters are 0', () => {
@@ -77,8 +115,8 @@ describe('BottomTabBar', () => {
 });
 
 describe('PrivateHeader', () => {
-  it('has a notifications bell with its badge', () => {
-    const value = { notifications: 4 };
+  it('has Chat and the notifications bell with their badges', () => {
+    const value = { notifications: 4, chat: 2 };
     render(
       withIntl(
         <ShellBadgesProvider>
@@ -90,6 +128,29 @@ describe('PrivateHeader', () => {
     const bell = screen.getByRole('link', { name: /Notificaciones/ });
     expect(bell).toHaveAttribute('href', '/es/private/notifications');
     expect(within(bell).getByTestId('nav-badge')).toHaveTextContent('4');
+    const chat = screen.getByRole('link', { name: /^Chat/ });
+    expect(chat).toHaveAttribute('href', '/es/private/chat');
+    expect(within(chat).getByTestId('nav-badge')).toHaveTextContent('2');
+    expect(screen.queryByRole('link', { name: 'Ajustes' })).not.toBeInTheDocument();
+  });
+
+  it('lists Home, Explore, Groups and You in the desktop nav, You linking to the profile', () => {
+    render(withIntl(<PrivateHeader />));
+    const desktop = screen.getByRole('navigation', { name: 'Navegación principal' });
+    expect(within(desktop).getAllByRole('link').map(label)).toEqual(['Inicio', 'Explorar', 'Grupos', 'Tú']);
+    expect(within(desktop).getByRole('link', { name: 'Tú' })).toHaveAttribute('href', '/es/private/profile');
+    expect(within(desktop).getByRole('button', { name: 'Crear' })).toHaveAttribute('aria-haspopup', 'dialog');
+  });
+
+  it('on the You tab shows (+) create and the settings cog', () => {
+    nav.pathname = '/es/private/profile';
+    render(withIntl(<PrivateHeader />));
+    expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/es/private/settings');
+    const creates = screen.getAllByRole('button', { name: 'Crear' });
+    // Desktop nav button + the mobile (+) in the actions.
+    expect(creates).toHaveLength(2);
+    fireEvent.click(creates[1]!);
+    expect(screen.getByRole('dialog', { name: 'Crear' })).toBeInTheDocument();
   });
 });
 

@@ -5,6 +5,7 @@ import { meetupSeriesGenerateJob } from './meetup-series-generate';
 import { meetupsAutoCloseJob } from './meetups-auto-close';
 import { notificationsPruneJob } from './notifications-prune';
 import { pushOutboxPruneJob } from './push-outbox-prune';
+import { purgeDeletedAccountsJob } from './purge-deleted-accounts';
 import { pushSendJob } from './push-send';
 import { rankingsRefreshJob } from './rankings-refresh';
 
@@ -14,6 +15,7 @@ import { rankingsRefreshJob } from './rankings-refresh';
  * Adding a job: a file in this folder exporting a JobDefinition (unique name, schedule,
  * timeout; the run returns a small JSON summary stored in job_runs) and one line here.
  * Block 11 (rankings): rankings-refresh. Block 7b (push): push-send, push-outbox-prune.
+ * Privacy: purge-deleted-accounts.
  */
 export function defaultJobs(): JobDefinition[] {
   return [
@@ -27,5 +29,7 @@ export function defaultJobs(): JobDefinition[] {
     // Block 7b
     pushSendJob,
     pushOutboxPruneJob,
+    // Privacy
+    purgeDeletedAccountsJob,
   ];
 }

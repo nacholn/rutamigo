@@ -67,7 +67,7 @@ la cuenta.
 confirmación con aceptación de condiciones. `POST /api/private/me`; si el servidor rechaza un
 campo, se vuelve al paso que lo contiene con el error al lado.
 
-**Ajustes.** `/[locale]/private/profile`: nombre, bio, municipio, deportes, idioma (si cambia,
+**Editar perfil.** `/[locale]/private/settings/profile` (Ajustes → Editar perfil): nombre, bio, municipio, deportes, idioma (si cambia,
 se navega al mismo path en el nuevo idioma). `PATCH /api/private/me` con todo el formulario.
 
 **Cerrar sesión.** `signOut(redirectTo)` cierra la sesión local y hace una carga completa de
@@ -118,6 +118,9 @@ escriben las columnas de una lista blanca.
 - `PATCH /api/webadmin/users/:userId` `{ isActive }`. Un admin no puede bloquearse a sí mismo.
   El bloqueo es inmediato: `withAuth` mira `is_active` en cada petición y responde 403
   `{ reason: "blocked" }`; la web cierra la sesión y lo explica en el login.
+- Una cuenta **borrada por su dueño** (`DELETE /api/private/me`, `profiles.deleted_at`) responde
+  403 `{ reason: "account_deleted" }` y se purga a los 30 días. Ver
+  [FEATURE_PRIVACY.md](FEATURE_PRIVACY.md).
 
 No hace falta migración: `profiles.municipality_id` ya admitía `NULL` "mientras el alta no
 termina", y el perfil solo existe una vez hecho el onboarding.

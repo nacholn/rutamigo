@@ -4,7 +4,7 @@ import { formSnapshot } from '@/lib/formSnapshot';
 import { isTextEntry, isVirtualKeyboardOpen } from '@/lib/keyboard';
 import { buildListUrl } from '@/hooks/usePagedList';
 import { readFilters, writeFilters } from '@/hooks/useUrlFilters';
-import { isNavActive, PRIVATE_NAV } from '@/components/layout/private-nav';
+import { isNavActive, navHref, PRIVATE_NAV } from '@/components/layout/private-nav';
 
 describe('formSnapshot', () => {
   it('ignores key order and undefined members', () => {
@@ -86,12 +86,39 @@ describe('url filters', () => {
 });
 
 describe('private nav', () => {
-  const [explore, meetups] = PRIVATE_NAV;
+  const item = (key: string) => PRIVATE_NAV.find((i) => i.key === key)!;
 
-  it('activates Explore only on /private and the rest on nested pages', () => {
-    expect(isNavActive('/es/private', 'es', explore!)).toBe(true);
-    expect(isNavActive('/es/private/meetups', 'es', explore!)).toBe(false);
-    expect(isNavActive('/es/private/meetups/1', 'es', meetups!)).toBe(true);
-    expect(isNavActive('/es/private/meetupsx', 'es', meetups!)).toBe(false);
+  it('is Home · Explore · Create · Groups · You', () => {
+    expect(PRIVATE_NAV.map((i) => i.key)).toEqual(['home', 'explore', 'create', 'groups', 'me']);
+  });
+
+  it('activates Home only on /private and the rest on nested pages', () => {
+    expect(isNavActive('/es/private', 'es', item('home'))).toBe(true);
+    expect(isNavActive('/es/private/', 'es', item('home'))).toBe(true);
+    expect(isNavActive('/es/private/groups', 'es', item('home'))).toBe(false);
+    expect(isNavActive('/es/private/groups/1', 'es', item('groups'))).toBe(true);
+    expect(isNavActive('/es/private/groupsx', 'es', item('groups'))).toBe(false);
+  });
+
+  it('activates Explore on explore and its sections (people, routes, rankings, meetups)', () => {
+    for (const path of ['explore', 'people', 'routes/r1', 'rankings', 'meetups', 'meetups/123']) {
+      expect(isNavActive(`/es/private/${path}`, 'es', item('explore'))).toBe(true);
+    }
+    expect(isNavActive('/es/private/chat', 'es', item('explore'))).toBe(false);
+  });
+
+  it('activates You on profile, contacts, settings and your own public profile only', () => {
+    for (const path of ['profile', 'profile/notifications', 'contacts', 'settings', 'settings/privacy', 'settings/delete-account']) {
+      expect(isNavActive(`/en/private/${path}`, 'en', item('me'))).toBe(true);
+    }
+    expect(isNavActive('/es/private/users/u1', 'es', item('me'), 'u1')).toBe(true);
+    expect(isNavActive('/es/private/users/u2', 'es', item('me'), 'u1')).toBe(false);
+    expect(isNavActive('/es/private/users/u1', 'es', item('me'))).toBe(false);
+  });
+
+  it('never activates Create (it opens a sheet)', () => {
+    expect(isNavActive('/es/private', 'es', item('create'))).toBe(false);
+    expect(navHref('es', item('create'))).toBeNull();
+    expect(navHref('es', item('groups'))).toBe('/es/private/groups');
   });
 });

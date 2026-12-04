@@ -171,7 +171,7 @@ export function SportPreferencesEditor({
                 <span
                   className={cn(
                     'flex size-6 shrink-0 items-center justify-center rounded-full border-2',
-                    selected ? 'border-transparent bg-ink text-sun' : 'border-input'
+                    selected ? 'border-transparent bg-ink text-sun dark:bg-sun dark:text-ink' : 'border-input'
                   )}
                   aria-hidden="true"
                 >
@@ -185,7 +185,7 @@ export function SportPreferencesEditor({
                   <span className="block text-sm text-muted-foreground">{sportsT(`${sport}.tagline`)}</span>
                 </span>
                 {selected?.isPrimary && value.length > 1 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-sun">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-sun dark:bg-sun dark:text-ink">
                     <Star className="size-3" aria-hidden="true" />
                     {t('primary')}
                   </span>
@@ -202,7 +202,7 @@ export function SportPreferencesEditor({
                           key={level}
                           className={cn(
                             'flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-2 text-center text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                            selected.level === level ? 'border-ink bg-ink text-paper' : 'border-input bg-card hover:bg-muted'
+                            selected.level === level ? 'border-foreground bg-foreground text-background' : 'border-input bg-card hover:bg-muted'
                           )}
                         >
                           <input

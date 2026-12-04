@@ -32,7 +32,8 @@
       "Bash(docker exec rutamigo-postgres psql:*)",
       "Bash(curl http://localhost:*)",
       "Bash(git check-ignore:*)",
-      "Bash(git ls-files:*)"
+      "Bash(git ls-files:*)",
+      "Read(./.env.e2e.local)"
     ],
     "deny": [
       "Read(./.env)",
@@ -40,7 +41,6 @@
       "Read(./.env.prod)",
       "Read(./apps/**/.env)",
       "Read(./apps/**/.env.local)",
-      "Read(./.env.e2e.local)",
       "Bash(npm run migrate:down:*)",
       "Bash(npm run docker:reset)"
     ]

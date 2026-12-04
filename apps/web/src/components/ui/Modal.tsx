@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { cn } from '@rutamigo/ui';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -17,6 +18,7 @@ export function Modal({
   title,
   closeLabel,
   initialFocusId,
+  panelClassName,
   children,
 }: {
   open: boolean;
@@ -24,6 +26,8 @@ export function Modal({
   title: string;
   closeLabel: string;
   initialFocusId?: string;
+  /** Extra classes for the panel (width, entry animation). */
+  panelClassName?: string;
   children: ReactNode;
 }) {
   const titleId = useId();
@@ -73,7 +77,10 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-background shadow-raised sm:max-w-xl sm:rounded-2xl"
+        className={cn(
+          'flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-background shadow-raised sm:max-w-xl sm:rounded-2xl',
+          panelClassName
+        )}
       >
         <div className="flex items-center gap-3 border-b border-border px-4 py-2">
           <h2 id={titleId} className="min-w-0 flex-1 truncate text-lg font-extrabold">

@@ -1,11 +1,12 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   CursorPage,
+  FeedItem,
+  FeedMeetup,
   GroupSummary,
   MeetupSummary,
-  NotificationItem,
   Profile,
   PublicMeetupSummary,
 } from '@rutamigo/config';
@@ -19,34 +20,24 @@ import { PopularGroups } from '@/components/home/PopularGroups';
 import { SportCards } from '@/components/home/SportCards';
 import { UpcomingMeetups } from '@/components/home/UpcomingMeetups';
 import PrivateHomePage from '@/app/[locale]/private/page';
+import { ShellBadgesProvider } from '@/contexts/ShellBadgesContext';
+import { feedTabHref, readFeedTab } from '@/lib/feed';
 
 vi.mock('@/lib/api', () => ({ privateApi: vi.fn(), publicApi: vi.fn() }));
 
+const nav = vi.hoisted(() => ({ search: '' }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/es/private',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(nav.search),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 
+// Mobile layout by default: no desktop rail (its sections have their own tests).
+const media = vi.hoisted(() => ({ desktop: false }));
+vi.mock('@/hooks/useMediaQuery', () => ({ DESKTOP_QUERY: '(min-width: 64rem)', useMediaQuery: () => media.desktop }));
+
 const auth = vi.hoisted(() => ({ status: 'ready' as string, profile: null as unknown }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
-
-/** Realtime: `emit` fires what useLiveNotifications subscribed to. */
-const realtime = vi.hoisted(() => {
-  const handlers = new Map<string, Set<() => void>>();
-  const value = {
-    connected: true,
-    on: (event: string, handler: () => void) => {
-      if (!handlers.has(event)) handlers.set(event, new Set());
-      handlers.get(event)!.add(handler);
-      return () => handlers.get(event)?.delete(handler);
-    },
-    onReconnect: () => () => {},
-    getSocket: () => null,
-  };
-  return { value, emit: (event: string) => handlers.get(event)?.forEach((h) => h()) };
-});
-vi.mock('@/contexts/RealtimeContext', () => ({ useRealtime: () => realtime.value }));
 
 const api = vi.mocked(privateApi);
 const ok = <T,>(data: T): ApiResult<T> => ({ ok: true, data, status: 200 });
@@ -130,21 +121,6 @@ function profile(extra: Partial<Profile> = {}): Profile {
     updatedAt: '2026-01-01T00:00:00.000Z',
     ...extra,
   };
-}
-
-function notification(id: string, name: string): NotificationItem {
-  return {
-    id,
-    type: 'friend_request',
-    actor: { userId: `u-${id}`, name, avatarPathBase: null, municipality: null, primarySport: 'trail' },
-    relatedType: null,
-    relatedId: null,
-    actionUrl: '/private/contacts?tab=requests',
-    data: {},
-    isRead: false,
-    readAt: null,
-    createdAt: new Date().toISOString(),
-  } as NotificationItem;
 }
 
 // ── Landing ────────────────────────────────────────────────────────────────────
@@ -302,174 +278,190 @@ describe('explore helpers', () => {
   });
 });
 
-describe('private Explore home', () => {
-  type Routes = Partial<Record<'going' | 'myGroups' | 'near' | 'groups' | 'notifications', () => ApiResult<unknown>>>;
+describe('private home: social feed', () => {
+  const feedMeetup = (extra: Partial<FeedMeetup> = {}): FeedMeetup => ({
+    ...meetup({ id: 'fm1', title: 'Tirada larga del club', group: { id: 'g1', slug: 'trail-madrid', name: 'Trail Madrid' }, distanceKm: 18, elevationGainM: 650 }),
+    route: { id: 'r1', slug: 'pedriza', title: 'La Pedriza', distanceKm: 18, elevationGainM: 650, url: 'https://es.wikiloc.com/rutas/123' },
+    stravaUrl: 'https://www.strava.com/clubs/1',
+    goingCount: 12,
+    capacity: 20,
+    viewerStatus: 'none',
+    friendsGoing: [
+      { userId: 'f1', name: 'Luis', avatarPathBase: null },
+      { userId: 'f2', name: 'Marta', avatarPathBase: null },
+      { userId: 'f3', name: 'Pablo', avatarPathBase: null },
+    ],
+    friendsGoingCount: 5,
+    ...extra,
+  });
 
-  /** Explore's ranking teaser: not ranked yet (its own states are tested in rankings.test.tsx). */
-  const RANKING = { period: '2026-11', category: 'general', sport: 'all', isFinal: false, refreshedAt: null, items: [], me: { rank: null, score: 0, breakdown: null, toNext: null, podiumGap: null, excluded: false } };
+  const items: FeedItem[] = [
+    { type: 'meetup', id: 'meetup:fm1', ts: new Date().toISOString(), meetup: feedMeetup() },
+    {
+      type: 'photos',
+      id: 'photos:fm2',
+      ts: new Date().toISOString(),
+      meetup: feedMeetup({ id: 'fm2', title: 'Subida al Abantos', status: 'finished' }),
+      photos: [1, 2, 3, 4].map((n) => ({ id: `p${n}`, pathBase: `meetups/fm2/p${n}`, authorId: 'f1', authorName: 'Luis' })),
+      photoCount: 7,
+    },
+    {
+      type: 'group_join',
+      id: 'group_join:g2:f2',
+      ts: new Date().toISOString(),
+      friend: { userId: 'f2', name: 'Marta', avatarPathBase: null },
+      group: { id: 'g2', slug: 'corredores-retiro', name: 'Corredores del Retiro', visibility: 'public', mainImagePathBase: null, memberCount: 31 },
+    },
+    {
+      type: 'attended',
+      id: 'attended:fm3:f3',
+      ts: new Date().toISOString(),
+      friend: { userId: 'f3', name: 'Pablo', avatarPathBase: null },
+      meetup: feedMeetup({ id: 'fm3', title: 'Series en pista', status: 'finished', estimatedMinutes: 75, friendsGoing: [], friendsGoingCount: 0 }),
+    },
+  ];
 
-  function route(routes: Routes) {
-    api.mockImplementation(async (path: string) => {
-      if (path.startsWith('/api/private/rankings')) return ok(RANKING) as never;
-      const key = path.startsWith('/api/private/meetups?going')
-        ? 'going'
-        : path.startsWith('/api/private/meetups?myGroups')
-          ? 'myGroups'
-        : path.startsWith('/api/private/meetups')
-          ? 'near'
-          : path.startsWith('/api/private/groups')
-            ? 'groups'
-            : path.startsWith('/api/private/notifications?')
-              ? 'notifications'
-              : null;
-      const handler = key ? routes[key] : null;
-      return (handler ? handler() : page([])) as never;
-    });
+  const feedCalls = () => api.mock.calls.map(([path]) => String(path)).filter((path) => path.startsWith('/api/private/feed'));
+
+  function renderHome(badges = 0) {
+    return render(
+      withIntl(
+        <ShellBadgesProvider initial={{ notifications: badges }}>
+          <PrivateHomePage />
+        </ShellBadgesProvider>
+      )
+    );
   }
 
   beforeEach(() => {
     api.mockReset();
+    nav.search = '';
+    media.desktop = false;
     auth.profile = profile();
   });
 
-  it('renders the sections in order', async () => {
-    route({});
-    const { container } = render(withIntl(<PrivateHomePage />));
+  it('adds the discovery rail only on desktop', async () => {
+    api.mockResolvedValue(page([]) as never);
+    const { unmount } = renderHome();
+    expect(screen.queryByTestId('home-rail')).not.toBeInTheDocument();
+    await screen.findByTestId('feed-empty-following');
+    unmount();
+    media.desktop = true;
+    renderHome();
+    const rail = screen.getByTestId('home-rail');
+    expect(within(rail).getByRole('heading', { name: 'Grupos para ti' })).toBeInTheDocument();
+    await screen.findByTestId('feed-empty-following');
+  });
+
+  it('reads the tab from the URL and builds tab links', () => {
+    expect(readFeedTab('nearby')).toBe('nearby');
+    expect(readFeedTab('nope')).toBe('following');
+    expect(feedTabHref('es', 'following')).toBe('/es/private');
+    expect(feedTabHref('es', 'mine')).toBe('/es/private?tab=mine');
+  });
+
+  it('greets, shows the tabs and asks the feed for "following"', async () => {
+    api.mockResolvedValue(page(items) as never);
+    renderHome();
     expect(screen.getByRole('heading', { level: 1, name: 'Hola, Ana' })).toBeInTheDocument();
-    const order = [...container.querySelectorAll('[data-explore-section]')].map((s) => s.getAttribute('data-explore-section'));
-    // Feed first (my meetups, then for you), then the discovery rail.
-    // «Novedades» (news) shows while loading and hides when there are none.
-    expect(order).toEqual(['my-next-meetups', 'meetups-for-you', 'notifications', 'groups-for-you', 'routes', 'people', 'rankings', 'news']);
-    const feed = screen.getByTestId('home-feed');
-    expect(feed.querySelector('[data-explore-section="meetups-for-you"]')).not.toBeNull();
-    expect(screen.getByTestId('home-rail').querySelector('[data-explore-section="groups-for-you"]')).not.toBeNull();
-    for (const name of ['Mis próximas citas', 'Citas para ti', 'Grupos para ti', 'Notificaciones sin leer']) {
-      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
-    }
-    await waitFor(() => expect(screen.getByText(es.private.home.nearby.empty)).toBeInTheDocument());
+    const tabs = within(screen.getByRole('navigation', { name: 'Secciones del inicio' }));
+    expect(tabs.getByRole('link', { name: 'Siguiendo' })).toHaveAttribute('aria-current', 'page');
+    expect(tabs.getByRole('link', { name: 'Cerca de ti' })).toHaveAttribute('href', '/es/private?tab=nearby');
+    expect(tabs.getByRole('link', { name: 'Mis citas' })).toHaveAttribute('href', '/es/private?tab=mine');
+    await screen.findByTestId('feed-meetup');
+    expect(feedCalls()).toEqual(['/api/private/feed?tab=following&limit=20']);
   });
 
-  it('asks for meetups of my groups, then (none) meetups and groups near my town, with my only sport', async () => {
-    route({});
-    render(withIntl(<PrivateHomePage />));
-    await waitFor(() => expect(api).toHaveBeenCalledTimes(8));
-    const paths = api.mock.calls.map(([path]) => path);
-    expect(paths).toContain('/api/private/routes?near=28079&radiusKm=25&limit=3');
-    expect(paths).toContain('/api/private/meetups?going=true&limit=3');
-    expect(paths).toContain('/api/private/meetups?myGroups=true&excludeGoing=true&limit=12');
-    expect(paths).toContain('/api/private/meetups?near=28079&radiusKm=25&sport=running&excludeGoing=true&limit=12');
-    expect(paths).toContain('/api/private/groups?near=28079&radiusKm=25&sport=running&limit=12');
-    expect(paths).toContain('/api/private/notifications?unreadOnly=true&limit=3');
-    expect(paths).toContain('/api/private/rankings?period=current&category=general&sport=all&limit=3');
-    expect(paths).toContain('/api/private/articles?locale=es&limit=3');
+  it('renders every item type', async () => {
+    api.mockResolvedValue(page(items) as never);
+    renderHome();
+    const card = await screen.findByTestId('feed-meetup');
+    expect(within(card).getByRole('heading', { level: 3, name: 'Tirada larga del club' })).toBeInTheDocument();
+    expect(within(card).getByText('Luis, Marta y 3 amigos más van')).toBeInTheDocument();
+    expect(within(card).getByText('12/20')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Me apunto' })).toHaveAttribute('href', '/es/private/meetups/fm1');
+    expect(within(card).getByRole('link', { name: /^Wikiloc/ })).toHaveAttribute('href', 'https://es.wikiloc.com/rutas/123');
+    expect(within(card).getByRole('link', { name: /^Strava/ })).toHaveAttribute('target', '_blank');
+
+    const photos = screen.getByTestId('feed-photos');
+    expect(within(photos).getByRole('heading', { name: 'Fotos de Subida al Abantos' })).toBeInTheDocument();
+    expect(within(photos).getAllByRole('img')).toHaveLength(4);
+    expect(within(photos).getByText('+3')).toBeInTheDocument();
+
+    const join = screen.getByTestId('feed-group-join');
+    expect(join).toHaveTextContent('Marta se ha unido a Corredores del Retiro');
+    expect(within(join).getByRole('link', { name: /Ver grupo/ })).toHaveAttribute('href', '/es/private/groups/corredores-retiro');
+
+    const attended = screen.getByTestId('activity-card');
+    expect(attended).toHaveTextContent('Pablo fue a');
+    expect(within(attended).getByRole('heading', { name: 'Series en pista' })).toBeInTheDocument();
+    expect(within(attended).getByText('1 h 15 min')).toBeInTheDocument();
   });
 
-  it('without a town: no near-me requests, a CTA to complete the profile', async () => {
-    auth.profile = profile({ municipality: null });
-    route({});
-    render(withIntl(<PrivateHomePage />));
-    // Meetups of my groups are asked first; with none, the meetups section asks for the town too.
-    await waitFor(() => expect(screen.getAllByRole('link', { name: 'Añadir mi municipio' })).toHaveLength(2));
-    expect(screen.getAllByRole('link', { name: 'Añadir mi municipio' })[0]).toHaveAttribute('href', '/es/private/profile');
-    // Routes still load (all of them, no town filter).
-    await waitFor(() => expect(api).toHaveBeenCalledTimes(6));
-    expect(api.mock.calls.some(([path]) => path.includes('near='))).toBe(false);
+  it('puts the people card after the third item on "following"', async () => {
+    api.mockResolvedValue(page(items) as never);
+    renderHome();
+    await screen.findByTestId('feed-meetup');
+    const rows = within(screen.getByTestId('home-feed-list')).getAllByRole('listitem').filter((li) => li.parentElement === screen.getByTestId('home-feed-list'));
+    expect(rows[3]).toHaveAttribute('data-testid', 'feed-people-card');
   });
 
-  it('shows empty states with a CTA', async () => {
-    route({});
-    render(withIntl(<PrivateHomePage />));
-    expect(await screen.findByText(es.meetups.home.empty)).toBeInTheDocument();
-    expect(await screen.findByText(es.private.home.groupsForYou.empty)).toBeInTheDocument();
-    expect(await screen.findByText(es.private.home.notifications.empty)).toBeInTheDocument();
+  it('switching tab asks the API for that tab', async () => {
+    nav.search = 'tab=mine';
+    api.mockResolvedValue(page([]) as never);
+    renderHome();
+    expect(await screen.findByTestId('feed-empty-mine')).toBeInTheDocument();
+    expect(feedCalls()).toEqual(['/api/private/feed?tab=mine&limit=20']);
     expect(screen.getByRole('link', { name: 'Crear una cita' })).toHaveAttribute('href', '/es/private/meetups/new');
-    expect(screen.getByRole('link', { name: 'Buscar grupos' })).toHaveAttribute('href', '/es/private/groups?tab=discover');
+    expect(screen.getByRole('link', { name: 'Explorar citas' })).toHaveAttribute('href', '/es/private/explore');
   });
 
-  it('filters out what is already mine and shows the rest', async () => {
-    route({
-      near: () =>
-        page([
-          meetup({ id: 'mine', title: 'Ya voy', myStatus: 'signed_up' }),
-          meetup({ id: 'other', title: 'Series en pista' }),
-        ]),
-      groups: () =>
-        page([
-          group({ id: 'in', name: 'Mi grupo', membership: { status: 'active', role: 'member' } as GroupSummary['membership'] }),
-          group({ id: 'out', slug: 'nuevo', name: 'Grupo nuevo' }),
-          group({ id: 'bike', slug: 'bici', name: 'Bici', sports: [{ sport: 'cycling', levels: [], disciplines: [] }] as unknown as GroupSummary['sports'] }),
-        ]),
-    });
-    render(withIntl(<PrivateHomePage />));
-    expect(await screen.findByText('Series en pista')).toBeInTheDocument();
-    expect(screen.queryByText('Ya voy')).not.toBeInTheDocument();
-    expect(await screen.findByText('Grupo nuevo')).toBeInTheDocument();
-    expect(screen.queryByText('Mi grupo')).not.toBeInTheDocument();
-    expect(screen.queryByText('Bici')).not.toBeInTheDocument();
-  });
-
-  it('an error stays inside its section and Retry refetches it', async () => {
-    let calls = 0;
-    route({
-      near: () => {
-        calls += 1;
-        return calls === 1 ? fail : page([meetup({ id: 'ok', title: 'Rodaje suave' })]);
-      },
-    });
-    render(withIntl(<PrivateHomePage />));
-    const section = screen.getByRole('region', { name: 'Citas para ti' });
-    const alert = await within(section).findByRole('alert');
-    expect(alert).toHaveTextContent('No hemos podido cargar la lista');
-    expect(await screen.findByText(es.private.home.groupsForYou.empty)).toBeInTheDocument();
-    fireEvent.click(within(alert).getByRole('button', { name: 'Reintentar' }));
-    expect(await within(section).findByText('Rodaje suave')).toBeInTheDocument();
-  });
-
-  it('shows meetups of my groups first, with "From your groups" and See all to the My groups chip', async () => {
-    route({
-      myGroups: () =>
-        page([
-          meetup({ id: 'org', title: 'La organizo yo', isOrganizer: true }),
-          meetup({ id: 'g1', title: 'Tirada larga del club', sport: 'trail' }),
-        ]),
-      near: () => page([meetup({ id: 'n1', title: 'Cerca pero no' })]),
-    });
-    render(withIntl(<PrivateHomePage />));
-    const section = screen.getByRole('region', { name: 'Citas para ti' });
-    // Any sport: they are my groups.
-    expect(await within(section).findByText('Tirada larga del club')).toBeInTheDocument();
-    expect(within(section).queryByText('La organizo yo')).not.toBeInTheDocument();
-    expect(within(section).getByTestId('explore-subtitle')).toHaveTextContent('De tus grupos');
-    expect(within(section).getByRole('link', { name: /Ver todas/ })).toHaveAttribute('href', '/es/private/meetups?groups=mine');
-    expect(api.mock.calls.some(([path]) => path.startsWith('/api/private/meetups?near='))).toBe(false);
-  });
-
-  it('falls back to near me when my groups have nothing (or the API refuses myGroups)', async () => {
-    route({
-      myGroups: () => ({ ok: false, error: 'Validation failed', status: 400 }),
-      near: () => page([meetup({ id: 'n1', title: 'Rodaje en el Retiro' })]),
-    });
-    render(withIntl(<PrivateHomePage />));
-    const section = screen.getByRole('region', { name: 'Citas para ti' });
-    expect(await within(section).findByText('Rodaje en el Retiro')).toBeInTheDocument();
-    expect(within(section).getByTestId('explore-subtitle')).toHaveTextContent('Cerca de Madrid');
-    expect(within(section).getByRole('link', { name: /Ver todas/ })).toHaveAttribute(
-      'href',
-      '/es/private/meetups?municipality=28079&area=near&radius=25&sport=running'
+  it('pages with the cursor ("Load more")', async () => {
+    api.mockImplementation(async (path: string) =>
+      (path.includes('cursor=c1') ? ok({ items: [items[2]], nextCursor: null }) : ok({ items: [items[0]], nextCursor: 'c1' })) as never
     );
+    renderHome();
+    fireEvent.click(await screen.findByRole('button', { name: 'Cargar más' }));
+    expect(await screen.findByTestId('feed-group-join')).toBeInTheDocument();
+    expect(feedCalls()).toEqual(['/api/private/feed?tab=following&limit=20', '/api/private/feed?tab=following&limit=20&cursor=c1']);
+    expect(screen.queryByRole('button', { name: 'Cargar más' })).not.toBeInTheDocument();
   });
 
-  it('the unread teaser updates on a live notification', async () => {
-    let unread = [notification('n1', 'Luis')];
-    route({ notifications: () => page(unread) });
-    render(withIntl(<PrivateHomePage />));
-    const section = screen.getByRole('region', { name: 'Notificaciones sin leer' });
-    expect(await within(section).findByText(/Luis te ha enviado/)).toBeInTheDocument();
-    expect(within(section).getByTestId('notification-teaser')).toHaveAttribute('href', '/es/private/contacts?tab=requests');
+  it('empty "following" sends you to find people', async () => {
+    api.mockResolvedValue(page([]) as never);
+    renderHome();
+    expect(await screen.findByTestId('feed-empty-following')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Busca gente y grupos' })).toHaveAttribute('href', '/es/private/explore?tab=people');
+  });
 
-    unread = [notification('n2', 'Marta'), notification('n1', 'Luis')];
-    act(() => realtime.emit('notification:new'));
-    expect(await within(section).findByText(/Marta te ha enviado/)).toBeInTheDocument();
-    expect(within(section).getAllByTestId('notification-teaser')).toHaveLength(2);
+  it('"nearby" without a town asks for it and does not fetch', async () => {
+    nav.search = 'tab=nearby';
+    auth.profile = profile({ municipality: null });
+    api.mockResolvedValue(page([]) as never);
+    renderHome();
+    expect(screen.getByTestId('feed-empty-nearbyNoTown')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Añadir mi municipio' })).toHaveAttribute('href', '/es/private/settings/profile');
+    await Promise.resolve();
+    expect(feedCalls()).toEqual([]);
+  });
+
+  it('an error shows Retry, which refetches', async () => {
+    let calls = 0;
+    api.mockImplementation(async () => {
+      calls += 1;
+      return (calls === 1 ? fail : page([items[0]])) as never;
+    });
+    renderHome();
+    const alert = await screen.findByRole('alert');
+    fireEvent.click(within(alert).getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByTestId('feed-meetup')).toBeInTheDocument();
+  });
+
+  it('shows a slim banner when there are unread notifications', async () => {
+    api.mockResolvedValue(page([]) as never);
+    renderHome(2);
+    expect(screen.getByTestId('home-unread-banner')).toHaveAttribute('href', '/es/private/notifications?filter=unread');
+    expect(screen.getByTestId('home-unread-banner')).toHaveTextContent('Tienes 2 notificaciones sin leer');
+    await screen.findByTestId('feed-empty-following');
   });
 });

@@ -203,7 +203,7 @@ export async function ArticleDetailPage({
 
         <aside
           aria-label={t('ctaLabel')}
-          className="mt-12 space-y-3 rounded-2xl bg-ink p-6 text-paper"
+          className="mt-12 space-y-3 rounded-2xl bg-ink p-6 text-paper dark:bg-card dark:ring-1 dark:ring-border"
         >
           <p className="flex items-center gap-2 font-heading text-lg font-bold">
             <Users className="size-5 text-sun" aria-hidden="true" />

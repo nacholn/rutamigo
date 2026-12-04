@@ -174,7 +174,7 @@ export function NotificationsView({ now: fixedNow, timeZone: fixedZone }: { now?
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'flex min-h-11 items-center rounded-full px-4 text-sm font-bold transition-colors',
-                      active ? 'bg-ink text-paper shadow-card' : 'text-muted-foreground hover:text-foreground'
+                      active ? 'bg-foreground text-background shadow-card' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {t(`filter.${filter}`)}

@@ -44,6 +44,7 @@ describe('job registration', () => {
       ['rankings-refresh', { kind: 'interval', everyMs: 60 * MIN, offsetMs: 7 * MIN }],
       ['push-send', { kind: 'interval', everyMs: 20_000, offsetMs: 5_000 }],
       ['push-outbox-prune', { kind: 'daily', at: '03:50', timeZone: 'Europe/Madrid' }],
+      ['purge-deleted-accounts', { kind: 'daily', at: '04:10', timeZone: 'Europe/Madrid' }],
     ]);
     for (const job of jobs) {
       if (job.schedule.kind === 'interval') expect(job.timeoutMs).toBeLessThan(job.schedule.everyMs);
@@ -113,7 +114,7 @@ describe('worker config', () => {
     const config = readWorkerConfig({ WORKER_ID: 'w', WORKER_JOBS: 'notifications-prune', WORKER_INTERVAL_OVERRIDE_MS: '20000' });
     const jobs = selectJobs(defaultJobs(), config);
     expect(jobs.map((j) => [j.name, j.schedule])).toEqual([['notifications-prune', { kind: 'interval', everyMs: 20000 }]]);
-    expect(selectJobs(defaultJobs(), readWorkerConfig({ WORKER_ID: 'w' }))).toHaveLength(8);
+    expect(selectJobs(defaultJobs(), readWorkerConfig({ WORKER_ID: 'w' }))).toHaveLength(9);
     expect(() => selectJobs(defaultJobs(), readWorkerConfig({ WORKER_JOBS: 'nope' }))).toThrow(/Unknown job/);
   });
 });

@@ -344,6 +344,81 @@
       "save": "Enregistrer",
       "saved": "Profil enregistré",
       "unsaved": "Tu as des modifications non enregistrées"
+    },
+    "page": {
+      "tabsLabel": "Sections du profil",
+      "tabs": {
+        "summary": "Résumé",
+        "activity": "Activité",
+        "groups": "Groupes",
+        "routes": "Itinéraires"
+      },
+      "counters": {
+        "friends": "{count, plural, one {# ami} other {# amis}}",
+        "groups": "{count, plural, one {# groupe} other {# groupes}}",
+        "meetups": "{count, plural, one {# sortie} other {# sorties}}"
+      },
+      "countersLabel": "Amis, groupes et sorties",
+      "editProfile": "Modifier le profil",
+      "share": "Partager le profil",
+      "shareTitle": "{name} sur Rutamigo",
+      "linkCopied": "Lien copié",
+      "shareError": "Nous n'avons pas pu partager le lien.",
+      "noTown": "Sans commune",
+      "sports": "Sports",
+      "more": "Plus d'options",
+      "message": "Message",
+      "friends": "Amis",
+      "restricted": {
+        "title": "Ce profil est privé",
+        "body": "Seuls les amis de {name} voient son activité. Envoie-lui une demande d'ami pour la voir."
+      },
+      "activityPrivate": "L'activité de {name} est privée",
+      "errorTitle": "Nous n'avons pas pu charger ton profil",
+      "upcoming": {
+        "title": "Prochaines sorties",
+        "seeAll": "Tout voir",
+        "emptySelf": "Tu n'as aucune sortie prévue.",
+        "emptyOther": "Aucune sortie prévue."
+      },
+      "activity": {
+        "emptySelf": "Tu n'as encore participé à aucune sortie",
+        "emptyOther": "{name} n'a encore participé à aucune sortie",
+        "find": "Trouver des sorties"
+      },
+      "groups": {
+        "empty": "Tu n'es encore dans aucun groupe",
+        "find": "Trouver des groupes"
+      },
+      "routes": {
+        "empty": "Tu n'as encore créé aucun itinéraire",
+        "create": "Créer un itinéraire"
+      }
+    },
+    "progress": {
+      "title": "Progression",
+      "allSports": "Tous",
+      "sportsLabel": "Filtrer par sport",
+      "loading": "Chargement de la progression…",
+      "thisWeek": "Cette semaine",
+      "thisWeekRange": "Cette semaine · {range}",
+      "weekRange": "Semaine du {range}",
+      "distance": "Distance",
+      "time": "Temps",
+      "elevation": "Dénivelé",
+      "km": "{value} km",
+      "m": "{value} m",
+      "hours": "{h} h {m} min",
+      "minutes": "{m} min",
+      "chartTitle": "Les {weeks} dernières semaines",
+      "chartLabel": "Distance par semaine sur les {weeks} dernières semaines : {total} km au total, {max} km la meilleure semaine.",
+      "chartKeys": "Graphique hebdomadaire. Utilise les flèches gauche et droite pour choisir une semaine.",
+      "axisKm": "{value} km",
+      "tableCaption": "Distance par semaine",
+      "week": "Semaine",
+      "meetups": "Sorties",
+      "empty": "Inscris-toi à une sortie pour commencer à cumuler",
+      "error": "Nous n'avons pas pu charger la progression."
     }
   },
   "private": {
@@ -356,26 +431,17 @@
       "notifications": "Notifications",
       "unread": "{count} non lus",
       "main": "Navigation principale",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "home": "Accueil",
+      "create": "Créer",
+      "me": "Toi",
+      "settings": "Réglages"
     },
     "home": {
       "greeting": "Salut, {name}",
-      "subtitle": "Voici ce qui bouge près de {town}.",
-      "subtitleNoTown": "Ajoute ta commune pour voir ce qui bouge près de chez toi.",
-      "yourSports": "Tes sports",
-      "editProfile": "Modifier le profil",
       "noTown": {
         "text": "Ajoute ta commune à ton profil et on te montre les sorties et les groupes près de chez toi.",
         "cta": "Ajouter ma commune"
-      },
-      "nearby": {
-        "title": "Sorties pour toi",
-        "seeAll": "Tout voir",
-        "empty": "Pas encore de sortie de tes sports près de chez toi. Et si tu organisais la première ?",
-        "create": "Créer une sortie",
-        "search": "Chercher des sorties",
-        "fromGroups": "De tes groupes",
-        "nearTown": "Près de {town}"
       },
       "groupsForYou": {
         "title": "Groupes pour toi",
@@ -384,28 +450,7 @@
         "search": "Chercher des groupes",
         "suggest": "Suggérer un groupe"
       },
-      "notifications": {
-        "title": "Notifications non lues",
-        "seeAll": "Tout voir",
-        "empty": "Tu es à jour : aucune notification non lue.",
-        "all": "Voir les notifications"
-      },
-      "feed": {
-        "open": "Voir la sortie",
-        "stats": {
-          "distance": "Distance",
-          "elevation": "Dénivelé",
-          "pace": "Allure",
-          "speed": "Vitesse",
-          "level": "Niveau"
-        }
-      },
-      "links": {
-        "label": "Accès rapides",
-        "meetups": "Mes sorties",
-        "groups": "Mes groupes",
-        "routes": "Itinéraires"
-      }
+      "unread": "{count, plural, one {Tu as # notification non lue} other {Tu as # notifications non lues}}"
     },
     "error": {
       "title": "Nous n'avons pas pu charger ton compte",
@@ -451,7 +496,8 @@
       "noProfile": "Complète ton profil avant d'ajouter des amis.",
       "self": "Tu ne peux pas faire ça avec toi-même.",
       "network": "Pas de connexion. Réessaie dans un instant.",
-      "generic": "Quelque chose n'a pas marché. Réessaie."
+      "generic": "Quelque chose n'a pas marché. Réessaie.",
+      "requestsClosed": "Cette personne n'accepte pas les demandes d'ami."
     },
     "relationship": {
       "friends": "Ami",
@@ -1106,11 +1152,6 @@
       "group": "Groupe",
       "personal": "Sortie perso, sans groupe",
       "links": "Liens",
-      "link": {
-        "strava": "Strava",
-        "instagram": "Instagram",
-        "facebook": "Facebook"
-      },
       "stats": {
         "distance": "Distance",
         "distanceValue": "{km} km",
@@ -1323,11 +1364,17 @@
       "seoTitle": "{title} · {sport} à {place}",
       "seoWhen": "{sport} le {when} à {place}"
     },
-    "home": {
-      "title": "Mes prochaines sorties",
-      "seeAll": "Tout voir",
-      "empty": "Tu n’es encore inscrit à aucune sortie.",
-      "find": "Trouver une sortie"
+    "links": {
+      "label": "Liens",
+      "open": "{label} (ouvre un nouvel onglet)",
+      "external": "Lien externe",
+      "externalRoute": "Itinéraire externe",
+      "kinds": {
+        "strava": "Strava",
+        "wikiloc": "Wikiloc",
+        "instagram": "Instagram",
+        "facebook": "Facebook"
+      }
     }
   },
   "notifications": {
@@ -2312,5 +2359,247 @@
     "emptyFiltered": "Aucune actualité ne correspond à ces filtres.",
     "clearFilters": "Voir toutes les actualités",
     "photoCredit": "Photo : {credit}"
+  },
+  "theme": {
+    "title": "Apparence",
+    "description": "Choisissez l’apparence de Rutamigo. « Système » suit le réglage de votre appareil.",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "create": {
+    "title": "Créer",
+    "close": "Fermer",
+    "meetup": {
+      "title": "Nouvelle sortie",
+      "description": "Retrouve du monde pour courir ou randonner ensemble."
+    },
+    "route": {
+      "title": "Nouvel itinéraire",
+      "description": "Importe un GPX ou trace un parcours pour le partager."
+    },
+    "group": {
+      "title": "Proposer un groupe",
+      "description": "Ton groupe manque ? Propose-le et on le vérifie."
+    }
+  },
+  "explore": {
+    "title": "Explorer",
+    "subtitle": "Sorties, itinéraires, groupes et gens près de chez toi.",
+    "tabsLabel": "Quoi explorer",
+    "tabs": {
+      "meetups": "Sorties",
+      "routes": "Itinéraires",
+      "groups": "Groupes",
+      "people": "Gens"
+    }
+  },
+  "settings": {
+    "title": "Réglages",
+    "sections": {
+      "account": "Compte",
+      "appearance": "Apparence",
+      "notifications": "Notifications",
+      "privacy": "Confidentialité",
+      "contacts": "Contacts",
+      "data": "Données et compte"
+    },
+    "editProfile": {
+      "title": "Modifier le profil",
+      "hint": "Nom, photo, commune et sports"
+    },
+    "email": "E-mail",
+    "language": {
+      "title": "Langue",
+      "saved": "Langue modifiée",
+      "error": "Impossible de changer la langue. Réessaie."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "hint": "Quelles alertes tu reçois et où"
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "hint": "Qui voit ton profil et ton activité"
+    },
+    "friends": {
+      "title": "Amis et demandes",
+      "hint": "Tes amis et les demandes en attente"
+    },
+    "blocked": {
+      "title": "Utilisateurs bloqués",
+      "hint": "Les personnes qui ne peuvent ni te voir ni t’écrire"
+    },
+    "download": {
+      "title": "Télécharger mes données",
+      "hint": "Un fichier JSON avec tout ce qui est à toi",
+      "loading": "Préparation de tes données…",
+      "done": "Téléchargement prêt",
+      "error": "Impossible de télécharger tes données. Réessaie."
+    },
+    "deleteAccount": {
+      "title": "Supprimer le compte",
+      "hint": "Efface ton compte et tes données"
+    },
+    "version": "Rutamigo {version}"
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "subtitle": "Tu décides qui te voit et qui peut te contacter. Les changements sont enregistrés tout de suite.",
+    "saved": "Réglage enregistré",
+    "error": "Impossible d'enregistrer. On l'a remis comme avant.",
+    "loadError": "Impossible de charger tes réglages de confidentialité.",
+    "profileVisibility": {
+      "title": "Qui voit ton profil complet",
+      "description": "Ton nom, ta photo, ta commune et tes sports restent visibles, pour qu’on te trouve dans les groupes et les sorties.",
+      "options": {
+        "public": {
+          "label": "Tout le monde",
+          "hint": "Tout le monde sur Rutamigo voit ta bio, tes chiffres et ton activité."
+        },
+        "friends": {
+          "label": "Amis seulement",
+          "hint": "Les autres ne voient que l’essentiel : nom, photo, commune et sports."
+        }
+      }
+    },
+    "showInPeople": {
+      "title": "Apparaître dans Personnes",
+      "description": "Tu apparais dans la recherche de personnes et les suggestions. Désactivé, seul un lien direct te trouve."
+    },
+    "activityVisibility": {
+      "title": "Qui voit les sorties où tu vas",
+      "description": "Les sorties auxquelles tu t’inscris, sur ton profil et dans l’activité de tes amis.",
+      "options": {
+        "public": {
+          "label": "Tout le monde",
+          "hint": "Qui voit ton profil voit tes sorties."
+        },
+        "friends": {
+          "label": "Amis seulement",
+          "hint": "Seuls tes amis voient tes sorties."
+        },
+        "private": {
+          "label": "Personne",
+          "hint": "Tes sorties n’apparaissent pas sur ton profil. Les groupes et sorties te voient toujours comme participant."
+        }
+      }
+    },
+    "friendRequestsFrom": {
+      "title": "Qui peut t’envoyer des demandes d’ami",
+      "description": "Les demandes déjà en attente ne changent pas.",
+      "options": {
+        "everyone": {
+          "label": "Tout le monde",
+          "hint": "Toute personne sur Rutamigo."
+        },
+        "shared_groups": {
+          "label": "Les gens de tes groupes",
+          "hint": "Seulement ceux qui partagent au moins un groupe avec toi."
+        },
+        "nobody": {
+          "label": "Personne",
+          "hint": "Personne ne peut t’envoyer de demandes. Toi, tu peux en envoyer."
+        }
+      }
+    }
+  },
+  "account": {
+    "deletedUser": "Utilisateur supprimé",
+    "delete": {
+      "title": "Supprimer le compte",
+      "intro": "Dommage de te voir partir. Avant de continuer, voici ce qui va se passer :",
+      "consequencesTitle": "Ce qui se passe quand tu le supprimes",
+      "consequences": {
+        "anonymised": "Ton profil est anonymisé tout de suite : ton nom devient « Utilisateur supprimé » et ta photo, ta bio et tes sports disparaissent.",
+        "meetups": "Les prochaines sorties que tu organises sont annulées et les inscrits sont prévenus.",
+        "groups": "Tu quittes tous tes groupes et les sorties où tu allais.",
+        "permanent": "Après {days} jours, tout est effacé définitivement et ne peut pas être récupéré."
+      },
+      "downloadTitle": "Télécharge tes données avant",
+      "downloadHint": "Après, on ne pourra plus te les donner.",
+      "confirmLabel": "Écris {word} pour confirmer",
+      "confirmHint": "En majuscules, pareil dans toutes les langues.",
+      "submit": "Supprimer mon compte",
+      "dialogTitle": "Supprimer ton compte ?",
+      "dialogDescription": "Il est anonymisé maintenant et effacé définitivement dans {days} jours. Impossible d’annuler.",
+      "dialogConfirm": "Oui, le supprimer",
+      "cancel": "Annuler",
+      "mismatch": "Écris {word} exactement pour confirmer.",
+      "error": "Impossible de supprimer ton compte. Réessaie.",
+      "done": "Ton compte a été supprimé. À bientôt sur les sentiers !"
+    }
+  },
+  "feed": {
+    "tabsLabel": "Sections de l'accueil",
+    "tabs": {
+      "following": "Abonnements",
+      "nearby": "Près de toi",
+      "mine": "Mes sorties"
+    },
+    "label": "Activité de tes proches",
+    "stats": {
+      "distance": "Distance",
+      "elevation": "Dénivelé",
+      "duration": "Temps",
+      "pace": "Allure",
+      "speed": "Vitesse"
+    },
+    "meetup": {
+      "personal": "Sortie perso",
+      "join": "J'y vais",
+      "open": "Voir la sortie",
+      "capacity": "{going}/{capacity}",
+      "seatsLabel": "{going} places prises sur {capacity}",
+      "goingCount": "{count, plural, one {# inscrit} other {# inscrits}}"
+    },
+    "friends": {
+      "one": "{a} y va",
+      "two": "{a} et {b} y vont",
+      "three": "{a}, {b} et {c} y vont",
+      "more": "{a}, {b} et {count, plural, one {# autre ami} other {# autres amis}} y vont",
+      "oneMore": "{a} et {count, plural, one {# autre ami} other {# autres amis}} y vont"
+    },
+    "photos": {
+      "title": "Photos de {meetup}",
+      "count": "{count, plural, one {# photo} other {# photos}}",
+      "more": "Voir {count, plural, one {# autre photo} other {# autres photos}}",
+      "alt": "Photo de {author}",
+      "altNoAuthor": "Photo de la sortie"
+    },
+    "groupJoin": {
+      "text": "<person>{friend}</person> a rejoint <place>{group}</place>",
+      "members": "{count, plural, one {# membre} other {# membres}}",
+      "open": "Voir le groupe"
+    },
+    "attended": {
+      "text": "<strong>{friend}</strong> a participé à"
+    },
+    "activity": {
+      "people": "{count, plural, =0 {Personne inscrit} one {# personne} other {# personnes}}"
+    },
+    "empty": {
+      "following": {
+        "title": "Ton accueil est bien calme",
+        "body": "Fais-toi des amis et rejoins des groupes : tu verras ici leurs sorties, leurs photos et où ils vont.",
+        "cta": "Trouver des gens et des groupes"
+      },
+      "nearby": {
+        "title": "Rien de nouveau près de toi",
+        "body": "Il n'y a pas de sorties publiques de tes sports dans ta zone. Tu organises la première ?",
+        "cta": "Créer une sortie"
+      },
+      "nearbyNoTown": {
+        "title": "Où t'entraînes-tu ?",
+        "body": "Ajoute ta commune à ton profil et on te montre les sorties proches.",
+        "cta": "Ajouter ma commune"
+      },
+      "mine": {
+        "title": "Tu n'as pas encore de sorties",
+        "body": "Crée une sortie ou inscris-toi à l'une d'elles et elle apparaîtra ici.",
+        "create": "Créer une sortie",
+        "explore": "Explorer les sorties"
+      }
+    }
   }
 }

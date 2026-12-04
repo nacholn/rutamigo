@@ -1,7 +1,8 @@
 # Portada pública y Explorar (bloque 10)
 
-Dos "home": la **portada pública** (`/[locale]`, SEO, sin sesión) y **Explorar** (`/[locale]/private`,
-la pestaña de inicio con sesión). Solo web (`apps/web`); usa endpoints que ya existen.
+Dos "home": la **portada pública** (`/[locale]`, SEO, sin sesión) y el **Inicio** con sesión
+(`/[locale]/private`, pestaña "Inicio"; hasta la fase 2 de navegación se llamaba "Explorar", que
+ahora es `/private/explore`, ver [FEATURE_APP_SHELL.md](FEATURE_APP_SHELL.md)). Solo web (`apps/web`); usa endpoints que ya existen.
 
 ## Portada pública (`app/[locale]/page.tsx`)
 
@@ -53,59 +54,34 @@ una señal fiable, así que **no hay redirección en servidor**. La portada se s
 Sin loader a pantalla completa ni parpadeo (el defecto de Bicicita). La cabecera ya cambiaba a
 "Mi cuenta" (`HeaderAccountLinks`).
 
-## Explorar (`app/[locale]/private/page.tsx`)
+## Inicio con sesión (`app/[locale]/private/page.tsx`)
 
-Cliente (dentro de `PrivateShell`, siempre con perfil). **Maquetación de feed al estilo Strava**
-(ver [UI_PATTERNS.md](../guides/UI_PATTERNS.md#home-feed-estilo-strava--applocaleprivatepagetsx)):
+Cliente (dentro de `PrivateShell`, siempre con perfil). Desde diciembre de 2026 es un **feed
+social** al estilo Strava (ver [FEATURE_FEED.md](FEATURE_FEED.md#web) y
+[UI_PATTERNS.md](../guides/UI_PATTERNS.md#home-feed-social--applocaleprivatepagetsx)):
 
-- Desde `lg`, tres columnas: `_explore/ProfileSummary` (avatar, saludo `h1`, municipio, deportes
-  con nivel, accesos rápidos y "Editar perfil"; fija al hacer scroll) · **feed** (`home-feed`:
-  Mis próximas citas + Citas para ti como `FeedMeetupCard`) · **rail** (`home-rail`:
-  Notificaciones sin leer, Grupos para ti, Rutas cerca, Personas, Ranking, en paneles).
-- En móvil, una columna con ese mismo orden; el perfil es una fila compacta, sin hero.
+1. Fila compacta de saludo: avatar pequeño + "Hola, {nombre}" (`h1`), sin tarjeta.
+2. Banner fino "Tienes N notificaciones sin leer" (contador del shell, `useShellBadges`), solo si
+   hay alguna; enlaza a `/private/notifications?filter=unread`.
+3. Pestañas **Siguiendo · Cerca de ti · Mis citas** (`?tab=`) y el feed infinito (`_explore/HomeFeed`).
+4. Desde `lg`, un **rail** a la derecha (solo se monta en escritorio, `useMediaQuery(DESKTOP_QUERY)`):
+   Grupos para ti, Rutas cerca, Ranking y Novedades (`_explore/GroupsForYou`, `RoutesNearby`,
+   `RankingTeaser`, `NewsTeaser`, en paneles `card` con `ExploreSection`). En móvil no se pinta
+   para no esconder nada bajo una lista sin fin.
 
-Secciones, en orden del DOM:
+La página envuelve la vista en `<Suspense>` (usa `useSearchParams`).
 
-| Sección | Petición | Notas |
-|---|---|---|
-| Mis próximas citas | `GET /api/private/meetups?going=true&limit=3` | `components/meetups/MyNextMeetups` |
-| Citas para ti | 1.º `GET /api/private/meetups?myGroups=true&excludeGoing=true&limit=12`; si no deja nada, `GET /api/private/meetups?near={mi municipio}&radiusKm=25[&sport=]&excludeGoing=true&limit=12` | `_explore/MeetupsForYou`. Ver "Citas para ti" abajo; se muestran 3 |
-| Notificaciones sin leer | `GET /api/private/notifications?unreadOnly=true&limit=3` | En vivo con `useLiveNotifications` (`notification:new` y reconexión); abrir una la marca leída |
-| Grupos para ti | `GET /api/private/groups?near={mi municipio}&radiusKm=25[&sport=]&limit=12` | Fuera los grupos donde soy miembro activo y los sin deporte en común; se muestran 3 |
-| Rutas cerca | `GET /api/private/routes?near={mi municipio}&radiusKm=25&limit=3` | `_explore/RoutesNearby` |
-| Personas | — | Buscar personas + Mis contactos (badge de solicitudes) |
-| Ranking | `GET /api/private/rankings?period=current&category=general&sport=all&limit=3` | `_explore/RankingTeaser` |
-
-- **Citas para ti** (una sola sección, título fijo, sin parpadeo de títulos): primero las citas
-  **de mis grupos** (`EXPLORE_GROUP_MEETUPS_PARAMS` = `myGroups=true&excludeGoing=true`: programadas
-  y futuras de mis grupos activos a las que no voy; de cualquier deporte, porque son mis grupos; ver
-  [FEATURE_MEETUPS.md](FEATURE_MEETUPS.md)). Si eso no deja nada —no tengo grupos, mis grupos no
-  tienen nada programado o una API antigua rechaza `myGroups` (400)— la misma sección pasa a
-  **cerca de ti** (`exploreNearParams(profile, 'meetups')`, que añade `excludeGoing=true`, y filtro
-  por mis deportes). Una línea bajo el título dice el origen («De tus grupos» / «Cerca de {town}»)
-  y "Ver todas" lleva a `/private/meetups?groups=mine` (chip "Mis grupos" de Próximas) o a la
-  lista con los filtros de cerca (`exploreSeeAllHref`). En ambos casos se quitan también las que
-  organizo. Se eligió el respaldo en lugar de dos secciones para que quien no tiene grupos no vea un
-  bloque vacío y quien los tiene vea primero lo suyo, con una petición si hay citas de grupo.
-- **Deportes**: la API acepta un solo `sport`. Con un deporte va en la URL; con varios se pide sin
-  deporte y se filtra en cliente (`sharesSport`), por eso se piden 12 y se enseñan 3.
-- **Sin municipio**: "Grupos para ti" no hace petición y "Citas para ti" solo pide las de mis
-  grupos; sin ellas, las dos muestran "Añadir mi municipio" → `/private/profile`. El saludo usa `subtitleNoTown`.
-- **Estados** (`components/explore/ExploreSection`, `variant="feed"` sin caja en el feed y
-  `card` en el rail): skeleton (`FeedSkeleton` en el feed, `ListSkeleton` en el rail; vacío y
-  error del feed dentro de `FeedPanel`), vacío con CTA
-  (`ExploreEmpty`: crear cita / buscar citas, buscar / sugerir grupo, ver notificaciones), error
-  con Reintentar dentro de la sección (`ExploreError`, el resto sigue funcionando) y "Ver todo"
-  hacia la lista privada con los mismos filtros en la URL (`exploreSeeAllHref`).
-- Accesibilidad: un `h1` (saludo), cada sección es un `<section aria-labelledby>` con `h2`; enlaces y
-  botones ≥ 44 px; una columna a 360 px.
-- Las secciones viven junto a la página en `app/[locale]/private/_explore/` (carpeta privada, no
-  es ruta).
+Se retiraron `ProfileSummary` (tarjeta de perfil), `MyNextMeetups`, `MeetupsForYou` y
+`UnreadNotifications` (teaser con lista): el feed (Mis citas, Siguiendo) y el banner los
+sustituyen. `lib/home.ts` (`exploreNearParams`, `exploreSeeAllHref`, `sharesSport`) sigue sirviendo
+al rail. "Añadir mi municipio" (`CompleteTownCta`) apunta ya a `/private/settings/profile`.
 
 ## Textos
 
 `home.*` (portada: citas, grupos, enlaces por deporte), `hero.ctaSignedIn|ctaOnboarding`,
-`cta.buttonSignedIn|buttonOnboarding`, `private.home.*` (Explorar). Se eliminaron las claves de
+`cta.buttonSignedIn|buttonOnboarding`, `private.home.*` (saludo, banner `unread`, rail) y `feed.*`
+(pestañas, tarjetas y vacíos del feed). Se quitaron `private.home.nearby|notifications|feed|links|
+subtitle|subtitleNoTown|yourSports|editProfile` y `meetups.home` al retirar sus componentes. Se eliminaron las claves de
 "próximamente" que ya no se usaban (`private.home.soon|groupsTitle|groupsText|meetupsTitle|meetupsText`
 y `private.soon.meetups|groups|notifications`); `ComingSoon` se eliminó después, con el bloque del chat.
 
@@ -113,9 +89,10 @@ y `private.soon.meetups|groups|notifications`); `ComingSoon` se eliminó despué
 
 `apps/web/src/__tests__/home.test.tsx`: datos de la portada (URL interna, `revalidate`, `null` si
 la API falla), secciones con datos y ocultas sin ellos, hora en la zona de cada cita, enlaces por
-deporte, JSON-LD, CTA según sesión, orden de Explorar, parámetros según municipio y deportes, sin
-municipio, vacíos, error + reintento, citas de mis grupos primero (subtítulo y "Ver todas") con
-respaldo a cerca de ti, y el teaser de notificaciones con un evento en vivo.
+deporte, JSON-LD, CTA según sesión, ayudantes de Explorar, y el Inicio con sesión: saludo y
+pestañas, petición por pestaña, cada tipo de elemento, tarjeta de gente tras el 3.º, paginación por
+cursor, vacíos (incl. "Cerca" sin municipio sin petición), error + reintento, banner de no leídas y
+rail solo en escritorio.
 
 ## Pendiente
 
