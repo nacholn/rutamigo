@@ -29,6 +29,15 @@ describe('GroupsPage', () => {
     );
   });
 
+  it('links to the group, meetup and chat imports', async () => {
+    mockFetch(listRoute);
+    render(<GroupsPage />);
+    expect(await screen.findByText('trail-vigo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Importar' })).toHaveAttribute('href', '/groups/import');
+    expect(screen.getByRole('link', { name: 'Importar citas' })).toHaveAttribute('href', '/groups/import-meetups');
+    expect(screen.getByRole('link', { name: 'Importar mensajes' })).toHaveAttribute('href', '/groups/import-messages');
+  });
+
   it('creating a group requires an owner', async () => {
     const fetchMock = mockFetch(
       listRoute,

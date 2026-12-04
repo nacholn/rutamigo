@@ -1,0 +1,1350 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "slug": "rodaje-madrid-rio-8-nov-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Rodaje suave por Madrid Río",
+      "description": "Rodaje tranquilo junto al río, a ritmo de charla. Al acabar, café en Matadero.",
+      "startsAt": "2026-11-08T09:30:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puente del Rey",
+      "meetingLatitude": 40.419,
+      "meetingLongitude": -3.7225,
+      "distanceKm": 8.1,
+      "elevationGainM": 60,
+      "paceMinSecPerKm": 330,
+      "paceMaxSecPerKm": 390,
+      "estimatedMinutes": 50,
+      "level": "beginner",
+      "attributes": {
+        "stroller_friendly": true
+      },
+      "creatorEmail": "rutaamigojose@yopmail.com",
+      "group": "runners-madrid-rio",
+      "route": {
+        "creatorEmail": "rutaamigojose@yopmail.com",
+        "title": "Madrid Río: Puente del Rey – Matadero"
+      },
+      "participants": [
+        "rutaamigoana@yopmail.com",
+        "rutaamigorocio@yopmail.com",
+        "rutaamigoraul@yopmail.com",
+        "rutaamigovictor@yopmail.com"
+      ]
+    },
+    {
+      "slug": "series-madrid-rio-24-nov-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Series de 1 km en Madrid Río",
+      "description": "Calentamiento de 2 km, 5 × 1 km con 2 minutos de recuperación y vuelta a la calma.",
+      "startsAt": "2026-11-24T19:30:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puente de Toledo",
+      "meetingLatitude": 40.406,
+      "meetingLongitude": -3.714,
+      "distanceKm": 8,
+      "elevationGainM": 30,
+      "paceMinSecPerKm": 270,
+      "paceMaxSecPerKm": 300,
+      "estimatedMinutes": 40,
+      "level": "intermediate",
+      "creatorEmail": "rutaamigorocio@yopmail.com",
+      "group": "runners-madrid-rio",
+      "participants": [
+        "rutaamigojose@yopmail.com",
+        "rutaamigoraul@yopmail.com",
+        "rutaamigosara@yopmail.com"
+      ]
+    },
+    {
+      "slug": "tirada-larga-el-pardo-13-dic-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Tirada larga hasta El Pardo",
+      "description": "Ida y vuelta por la senda del Manzanares. Hay fuente a mitad de camino, pero lleva agua.",
+      "startsAt": "2026-12-13T09:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puente de los Franceses",
+      "meetingLatitude": 40.433,
+      "meetingLongitude": -3.733,
+      "distanceKm": 6.8,
+      "elevationGainM": 50,
+      "paceMinSecPerKm": 320,
+      "paceMaxSecPerKm": 360,
+      "estimatedMinutes": 40,
+      "level": "intermediate",
+      "creatorEmail": "rutaamigojose@yopmail.com",
+      "group": "runners-madrid-rio",
+      "route": {
+        "creatorEmail": "rutaamigomiguel@yopmail.com",
+        "title": "Senda del Manzanares hasta El Pardo"
+      },
+      "participants": [
+        "rutaamigoana@yopmail.com",
+        "rutaamigolucia@yopmail.com",
+        "rutaamigosara@yopmail.com",
+        "rutaamigovictor@yopmail.com",
+        "rutaamigoraul@yopmail.com"
+      ]
+    },
+    {
+      "slug": "rodaje-navideno-madrid-rio-27-dic-2026",
+      "sport": "running",
+      "discipline": "urban",
+      "title": "Rodaje navideño con gorro",
+      "description": "Último rodaje del año, con gorro de Papá Noel obligatorio. Se puede venir con carrito.",
+      "startsAt": "2026-12-27T10:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Matadero Madrid",
+      "meetingLatitude": 40.392,
+      "meetingLongitude": -3.697,
+      "distanceKm": 7,
+      "elevationGainM": 20,
+      "paceMinSecPerKm": 360,
+      "paceMaxSecPerKm": 420,
+      "estimatedMinutes": 45,
+      "level": "beginner",
+      "attributes": {
+        "stroller_friendly": true
+      },
+      "creatorEmail": "rutaamigoana@yopmail.com",
+      "group": "runners-madrid-rio",
+      "participants": [
+        "rutaamigojose@yopmail.com",
+        "rutaamigorocio@yopmail.com",
+        "rutaamigovictor@yopmail.com",
+        "rutaamigolucia@yopmail.com",
+        "rutaamigoraul@yopmail.com",
+        "rutaamigosara@yopmail.com"
+      ]
+    },
+    {
+      "slug": "tres-vueltas-retiro-15-nov-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Tres vueltas al Retiro",
+      "description": "Tres vueltas por el perímetro del parque. Nadie se queda atrás.",
+      "startsAt": "2026-11-15T09:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puerta de Alcalá",
+      "meetingLatitude": 40.42,
+      "meetingLongitude": -3.6888,
+      "distanceKm": 4.3,
+      "elevationGainM": 30,
+      "paceMinSecPerKm": 360,
+      "paceMaxSecPerKm": 400,
+      "estimatedMinutes": 25,
+      "level": "beginner",
+      "creatorEmail": "rutaamigolucia@yopmail.com",
+      "group": "corredores-del-retiro",
+      "route": {
+        "creatorEmail": "rutaamigolucia@yopmail.com",
+        "title": "Vuelta al Retiro"
+      },
+      "participants": [
+        "rutaamigobeatriz@yopmail.com",
+        "rutaamigopatricia@yopmail.com",
+        "rutaamigoana@yopmail.com"
+      ]
+    },
+    {
+      "slug": "iniciacion-retiro-10-dic-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Iniciación: 30 minutos sin parar",
+      "description": "Para quien empieza: alternamos trote y paseo hasta aguantar 30 minutos. Grupo pequeño a propósito.",
+      "startsAt": "2026-12-10T19:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puerta de Alcalá",
+      "meetingLatitude": 40.42,
+      "meetingLongitude": -3.6888,
+      "distanceKm": 5,
+      "elevationGainM": 10,
+      "paceMinSecPerKm": 390,
+      "paceMaxSecPerKm": 450,
+      "estimatedMinutes": 35,
+      "level": "beginner",
+      "maxParticipants": 4,
+      "creatorEmail": "rutaamigobeatriz@yopmail.com",
+      "group": "corredores-del-retiro",
+      "participants": [
+        "rutaamigolucia@yopmail.com",
+        "rutaamigopatricia@yopmail.com",
+        "rutaamigorocio@yopmail.com",
+        "rutaamigoana@yopmail.com"
+      ]
+    },
+    {
+      "slug": "cuestas-retiro-12-ene-2027",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Cuestas en el Retiro",
+      "description": "8 repeticiones de la cuesta de Moyano. Trae frontal, a esa hora ya es de noche.",
+      "startsAt": "2027-01-12T19:30:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Estanque Grande del Retiro",
+      "meetingLatitude": 40.4178,
+      "meetingLongitude": -3.6845,
+      "distanceKm": 8,
+      "elevationGainM": 90,
+      "paceMinSecPerKm": 300,
+      "paceMaxSecPerKm": 330,
+      "estimatedMinutes": 40,
+      "level": "intermediate",
+      "creatorEmail": "rutaamigolucia@yopmail.com",
+      "group": "corredores-del-retiro",
+      "participants": [
+        "rutaamigoraul@yopmail.com",
+        "rutaamigojose@yopmail.com",
+        "rutaamigoana@yopmail.com"
+      ]
+    },
+    {
+      "slug": "garabitas-casa-de-campo-22-nov-2026",
+      "sport": "trail",
+      "discipline": "short",
+      "title": "Trail al Cerro Garabitas",
+      "description": "Sendas de tierra hasta Garabitas y bajada por los pinares. Zapatilla de trail recomendada.",
+      "startsAt": "2026-11-22T09:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Lago de la Casa de Campo",
+      "meetingLatitude": 40.4196,
+      "meetingLongitude": -3.736,
+      "distanceKm": 7.2,
+      "elevationGainM": 80,
+      "paceMinSecPerKm": 360,
+      "paceMaxSecPerKm": 420,
+      "estimatedMinutes": 45,
+      "level": "intermediate",
+      "attributes": {
+        "poles_allowed": false
+      },
+      "creatorEmail": "rutaamigosara@yopmail.com",
+      "group": "trail-casa-de-campo",
+      "route": {
+        "creatorEmail": "rutaamigosara@yopmail.com",
+        "title": "Casa de Campo: lago y Garabitas"
+      },
+      "participants": [
+        "rutaamigoalicia@yopmail.com",
+        "rutaamigoraul@yopmail.com",
+        "rutaamigorocio@yopmail.com"
+      ]
+    },
+    {
+      "slug": "trail-nocturno-casa-de-campo-17-dic-2026",
+      "sport": "trail",
+      "discipline": "short",
+      "title": "Trail nocturno con frontal",
+      "description": "10 km por sendas de la Casa de Campo de noche. Frontal obligatorio y algo reflectante.",
+      "startsAt": "2026-12-17T19:30:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Metro Lago",
+      "meetingLatitude": 40.4198,
+      "meetingLongitude": -3.734,
+      "distanceKm": 10,
+      "elevationGainM": 220,
+      "paceMinSecPerKm": 380,
+      "paceMaxSecPerKm": 440,
+      "estimatedMinutes": 70,
+      "level": "intermediate",
+      "attributes": {
+        "poles_allowed": false
+      },
+      "creatorEmail": "rutaamigoalicia@yopmail.com",
+      "group": "trail-casa-de-campo",
+      "participants": [
+        "rutaamigosara@yopmail.com",
+        "rutaamigojose@yopmail.com",
+        "rutaamigoraul@yopmail.com"
+      ]
+    },
+    {
+      "slug": "rodaje-batan-10-ene-2027",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Rodaje por el Batán",
+      "description": "Rodaje por pistas anchas, ideal para quien quiere pasarse al trail poco a poco.",
+      "startsAt": "2027-01-10T10:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puerta del Batán",
+      "meetingLatitude": 40.413,
+      "meetingLongitude": -3.744,
+      "distanceKm": 9,
+      "elevationGainM": 60,
+      "paceMinSecPerKm": 340,
+      "paceMaxSecPerKm": 380,
+      "estimatedMinutes": 55,
+      "level": "beginner",
+      "creatorEmail": "rutaamigosara@yopmail.com",
+      "group": "trail-casa-de-campo",
+      "participants": [
+        "rutaamigorocio@yopmail.com",
+        "rutaamigojose@yopmail.com",
+        "rutaamigoalicia@yopmail.com"
+      ]
+    },
+    {
+      "slug": "penalara-cara-norte-14-nov-2026",
+      "sport": "trail",
+      "discipline": "skyrunning",
+      "title": "Peñalara por la cara norte",
+      "description": "Subida al techo de Madrid. Si hay hielo arriba, nos damos la vuelta en Dos Hermanas.",
+      "startsAt": "2026-11-14T08:30:00+01:00",
+      "municipalityId": "28120",
+      "meetingPointName": "Puerto de Cotos",
+      "meetingLatitude": 40.824,
+      "meetingLongitude": -3.963,
+      "distanceKm": 6.4,
+      "elevationGainM": 600,
+      "paceMinSecPerKm": 450,
+      "paceMaxSecPerKm": 540,
+      "estimatedMinutes": 55,
+      "level": "advanced",
+      "attributes": {
+        "poles_allowed": true
+      },
+      "creatorEmail": "rutaamigooscar@yopmail.com",
+      "group": "trail-guadarrama",
+      "route": {
+        "creatorEmail": "rutaamigooscar@yopmail.com",
+        "title": "Peñalara desde Cotos"
+      },
+      "participants": [
+        "rutaamigocarlos@yopmail.com",
+        "rutaamigopablo@yopmail.com",
+        "rutaamigoirene@yopmail.com",
+        "rutaamigoteresa@yopmail.com"
+      ]
+    },
+    {
+      "slug": "cuerda-larga-28-nov-2026",
+      "sport": "trail",
+      "discipline": "marathon",
+      "title": "Cuerda Larga de punta a punta",
+      "description": "Travesía por los cordales. Coche de vuelta organizado desde La Morcuera.",
+      "startsAt": "2026-11-28T08:00:00+01:00",
+      "municipalityId": "28093",
+      "meetingPointName": "Puerto de Navacerrada",
+      "meetingLatitude": 40.793,
+      "meetingLongitude": -4.006,
+      "distanceKm": 17.0,
+      "elevationGainM": 530,
+      "paceMinSecPerKm": 480,
+      "paceMaxSecPerKm": 600,
+      "estimatedMinutes": 155,
+      "level": "advanced",
+      "attributes": {
+        "poles_allowed": true
+      },
+      "creatorEmail": "rutaamigocarlos@yopmail.com",
+      "group": "trail-guadarrama",
+      "route": {
+        "creatorEmail": "rutaamigocarlos@yopmail.com",
+        "title": "Cuerda Larga: Navacerrada – Morcuera"
+      },
+      "participants": [
+        "rutaamigopablo@yopmail.com",
+        "rutaamigodiego@yopmail.com",
+        "rutaamigosergio@yopmail.com",
+        "rutaamigoivan@yopmail.com",
+        "rutaamigojorge@yopmail.com"
+      ]
+    },
+    {
+      "slug": "abantos-19-dic-2026",
+      "sport": "trail",
+      "discipline": "skyrunning",
+      "title": "Abantos con nieve (si la hay)",
+      "description": "Subida a Abantos por el Arboreto Luis Ceballos. Si nieva, crampones ligeros.",
+      "startsAt": "2026-12-19T09:00:00+01:00",
+      "municipalityId": "28131",
+      "meetingPointName": "Plaza de la Constitución",
+      "meetingLatitude": 40.592,
+      "meetingLongitude": -4.147,
+      "distanceKm": 6.3,
+      "elevationGainM": 720,
+      "paceMinSecPerKm": 420,
+      "paceMaxSecPerKm": 500,
+      "estimatedMinutes": 50,
+      "level": "intermediate",
+      "attributes": {
+        "poles_allowed": true
+      },
+      "creatorEmail": "rutaamigoivan@yopmail.com",
+      "group": "trail-guadarrama",
+      "route": {
+        "creatorEmail": "rutaamigoivan@yopmail.com",
+        "title": "Monte Abantos desde San Lorenzo"
+      },
+      "participants": [
+        "rutaamigocarlos@yopmail.com",
+        "rutaamigooscar@yopmail.com",
+        "rutaamigoteresa@yopmail.com",
+        "rutaamigoirene@yopmail.com"
+      ]
+    },
+    {
+      "slug": "fuenfria-calzada-16-ene-2027",
+      "sport": "trail",
+      "discipline": "marathon",
+      "title": "Calzada romana y Puerto de la Fuenfría",
+      "description": "Subida por la calzada romana y vuelta por la carretera de la República.",
+      "startsAt": "2027-01-16T09:00:00+01:00",
+      "municipalityId": "28038",
+      "meetingPointName": "Las Dehesas",
+      "meetingLatitude": 40.751,
+      "meetingLongitude": -4.056,
+      "distanceKm": 5.7,
+      "elevationGainM": 520,
+      "paceMinSecPerKm": 420,
+      "paceMaxSecPerKm": 480,
+      "estimatedMinutes": 45,
+      "level": "intermediate",
+      "creatorEmail": "rutaamigojorge@yopmail.com",
+      "group": "trail-guadarrama",
+      "route": {
+        "creatorEmail": "rutaamigojorge@yopmail.com",
+        "title": "Valle de la Fuenfría por la calzada romana"
+      },
+      "participants": [
+        "rutaamigocarlos@yopmail.com",
+        "rutaamigodiego@yopmail.com",
+        "rutaamigosergio@yopmail.com"
+      ]
+    },
+    {
+      "slug": "entreno-largo-ultra-13-feb-2027",
+      "sport": "trail",
+      "discipline": "ultra",
+      "title": "Entreno largo para el ultra de primavera",
+      "description": "Seis o siete horas de monte. Avituallamiento propio, salimos con luz de frontal.",
+      "startsAt": "2027-02-13T07:30:00+01:00",
+      "municipalityId": "28093",
+      "meetingPointName": "Puerto de Navacerrada",
+      "meetingLatitude": 40.793,
+      "meetingLongitude": -4.006,
+      "distanceKm": 32,
+      "elevationGainM": 1800,
+      "paceMinSecPerKm": 480,
+      "paceMaxSecPerKm": 600,
+      "estimatedMinutes": 290,
+      "level": "advanced",
+      "attributes": {
+        "poles_allowed": true
+      },
+      "creatorEmail": "rutaamigopablo@yopmail.com",
+      "group": "trail-guadarrama",
+      "participants": [
+        "rutaamigocarlos@yopmail.com",
+        "rutaamigoivan@yopmail.com",
+        "rutaamigodiego@yopmail.com"
+      ]
+    },
+    {
+      "slug": "pedriza-refugio-giner-21-nov-2026",
+      "sport": "trekking",
+      "discipline": "mountain",
+      "title": "Circular por el Refugio Giner",
+      "description": "Circular clásica con parada para comer en el refugio. Calzado de montaña.",
+      "startsAt": "2026-11-21T09:00:00+01:00",
+      "municipalityId": "28082",
+      "meetingPointName": "Aparcamiento de Canto Cochino",
+      "meetingLatitude": 40.7535,
+      "meetingLongitude": -3.8835,
+      "distanceKm": 7.5,
+      "elevationGainM": 450,
+      "estimatedMinutes": 300,
+      "level": "intermediate",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": false
+      },
+      "creatorEmail": "rutaamigomarta@yopmail.com",
+      "group": "senderistas-de-la-pedriza",
+      "route": {
+        "creatorEmail": "rutaamigomarta@yopmail.com",
+        "title": "Circular de La Pedriza por el Refugio Giner"
+      },
+      "participants": [
+        "rutaamigoirene@yopmail.com",
+        "rutaamigooscar@yopmail.com",
+        "rutaamigonuria@yopmail.com",
+        "rutaamigopaula@yopmail.com",
+        "rutaamigolorena@yopmail.com"
+      ]
+    },
+    {
+      "slug": "subida-yelmo-12-dic-2026",
+      "sport": "trekking",
+      "discipline": "mountain",
+      "title": "Subida a El Yelmo",
+      "description": "Subida a El Yelmo por la Gran Cañada. La gatera final es opcional.",
+      "startsAt": "2026-12-12T09:00:00+01:00",
+      "municipalityId": "28082",
+      "meetingPointName": "Aparcamiento de Canto Cochino",
+      "meetingLatitude": 40.7535,
+      "meetingLongitude": -3.8835,
+      "distanceKm": 5.6,
+      "elevationGainM": 690,
+      "estimatedMinutes": 270,
+      "level": "intermediate",
+      "attributes": {
+        "circular": false,
+        "dog_friendly": false
+      },
+      "creatorEmail": "rutaamigoirene@yopmail.com",
+      "group": "senderistas-de-la-pedriza",
+      "route": {
+        "creatorEmail": "rutaamigoirene@yopmail.com",
+        "title": "El Yelmo desde Canto Cochino"
+      },
+      "participants": [
+        "rutaamigomarta@yopmail.com",
+        "rutaamigopaula@yopmail.com",
+        "rutaamigolorena@yopmail.com"
+      ]
+    },
+    {
+      "slug": "charca-verde-23-ene-2027",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Paseo a la Charca Verde",
+      "description": "Paseo corto junto al río Manzanares. Perros bienvenidos con correa.",
+      "startsAt": "2027-01-23T10:00:00+01:00",
+      "municipalityId": "28082",
+      "meetingPointName": "Aparcamiento de Canto Cochino",
+      "meetingLatitude": 40.7535,
+      "meetingLongitude": -3.8835,
+      "distanceKm": 7,
+      "elevationGainM": 150,
+      "estimatedMinutes": 150,
+      "level": "beginner",
+      "attributes": {
+        "circular": false,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigonuria@yopmail.com",
+      "group": "senderistas-de-la-pedriza",
+      "participants": [
+        "rutaamigomarta@yopmail.com",
+        "rutaamigolorena@yopmail.com",
+        "rutaamigooscar@yopmail.com"
+      ]
+    },
+    {
+      "slug": "siete-picos-29-nov-2026",
+      "sport": "trekking",
+      "discipline": "mountain",
+      "title": "Siete Picos y Camino Schmid",
+      "description": "Cresteamos Siete Picos y volvemos por el Camino Schmid.",
+      "startsAt": "2026-11-29T09:00:00+01:00",
+      "municipalityId": "28093",
+      "meetingPointName": "Puerto de Navacerrada",
+      "meetingLatitude": 40.793,
+      "meetingLongitude": -4.006,
+      "distanceKm": 6.1,
+      "elevationGainM": 280,
+      "estimatedMinutes": 300,
+      "level": "intermediate",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigoteresa@yopmail.com",
+      "group": "club-montana-cercedilla",
+      "route": {
+        "creatorEmail": "rutaamigoteresa@yopmail.com",
+        "title": "Siete Picos desde el Puerto de Navacerrada"
+      },
+      "participants": [
+        "rutaamigojorge@yopmail.com",
+        "rutaamigopaula@yopmail.com",
+        "rutaamigodiego@yopmail.com"
+      ]
+    },
+    {
+      "slug": "camino-schmid-20-dic-2026",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Camino Schmid hasta Cercedilla",
+      "description": "Bajamos al valle de la Fuenfría por el Camino Schmid y volvemos en el tren de Cercedilla.",
+      "startsAt": "2026-12-20T09:30:00+01:00",
+      "municipalityId": "28093",
+      "meetingPointName": "Puerto de Navacerrada",
+      "meetingLatitude": 40.793,
+      "meetingLongitude": -4.006,
+      "distanceKm": 7.1,
+      "elevationGainM": 10,
+      "estimatedMinutes": 240,
+      "level": "beginner",
+      "attributes": {
+        "circular": false,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigopaula@yopmail.com",
+      "group": "club-montana-cercedilla",
+      "route": {
+        "creatorEmail": "rutaamigopaula@yopmail.com",
+        "title": "Camino Schmid"
+      },
+      "participants": [
+        "rutaamigojorge@yopmail.com",
+        "rutaamigocarlos@yopmail.com",
+        "rutaamigoteresa@yopmail.com"
+      ]
+    },
+    {
+      "slug": "trail-corto-fuenfria-6-feb-2027",
+      "sport": "trail",
+      "discipline": "short",
+      "title": "Trail corto por la Fuenfría",
+      "description": "12 km por pistas y sendas del valle. Buen entreno para quien empieza en montaña.",
+      "startsAt": "2027-02-06T09:30:00+01:00",
+      "municipalityId": "28038",
+      "meetingPointName": "Las Dehesas",
+      "meetingLatitude": 40.751,
+      "meetingLongitude": -4.056,
+      "distanceKm": 12,
+      "elevationGainM": 550,
+      "paceMinSecPerKm": 420,
+      "paceMaxSecPerKm": 480,
+      "estimatedMinutes": 90,
+      "level": "intermediate",
+      "attributes": {
+        "poles_allowed": false
+      },
+      "creatorEmail": "rutaamigodiego@yopmail.com",
+      "group": "club-montana-cercedilla",
+      "participants": [
+        "rutaamigojorge@yopmail.com",
+        "rutaamigocarlos@yopmail.com"
+      ]
+    },
+    {
+      "slug": "puerto-navacerrada-7-nov-2026",
+      "sport": "cycling",
+      "discipline": "road",
+      "title": "Subida al Puerto de Navacerrada",
+      "description": "Subida a ritmo de cada uno; reagrupamos arriba y bajamos juntos.",
+      "startsAt": "2026-11-07T09:00:00+01:00",
+      "municipalityId": "28047",
+      "meetingPointName": "Estación de Collado Villalba",
+      "meetingLatitude": 40.635,
+      "meetingLongitude": -4.004,
+      "distanceKm": 18.0,
+      "elevationGainM": 950,
+      "speedMinKmh": 24,
+      "speedMaxKmh": 30,
+      "estimatedMinutes": 40,
+      "level": "advanced",
+      "attributes": {
+        "no_drop": false
+      },
+      "creatorEmail": "rutaamigojavier@yopmail.com",
+      "group": "grupeta-puertos-de-madrid",
+      "route": {
+        "creatorEmail": "rutaamigojavier@yopmail.com",
+        "title": "Puerto de Navacerrada desde Collado Villalba"
+      },
+      "participants": [
+        "rutaamigoandres@yopmail.com",
+        "rutaamigomiguel@yopmail.com",
+        "rutaamigohugo@yopmail.com"
+      ]
+    },
+    {
+      "slug": "morcuera-canencia-6-dic-2026",
+      "sport": "cycling",
+      "discipline": "road",
+      "title": "Morcuera y Canencia",
+      "description": "Doble puerto. Ropa de invierno: arriba puede haber 0 grados.",
+      "startsAt": "2026-12-06T09:30:00+01:00",
+      "municipalityId": "28085",
+      "meetingPointName": "Plaza de España, Miraflores",
+      "meetingLatitude": 40.8115,
+      "meetingLongitude": -3.765,
+      "distanceKm": 7.0,
+      "elevationGainM": 640,
+      "speedMinKmh": 22,
+      "speedMaxKmh": 28,
+      "estimatedMinutes": 15,
+      "level": "advanced",
+      "attributes": {
+        "no_drop": false
+      },
+      "creatorEmail": "rutaamigoandres@yopmail.com",
+      "group": "grupeta-puertos-de-madrid",
+      "route": {
+        "creatorEmail": "rutaamigoandres@yopmail.com",
+        "title": "Puerto de la Morcuera desde Miraflores"
+      },
+      "participants": [
+        "rutaamigojavier@yopmail.com",
+        "rutaamigohugo@yopmail.com",
+        "rutaamigopatricia@yopmail.com"
+      ]
+    },
+    {
+      "slug": "grupeta-no-drop-el-pardo-17-ene-2027",
+      "sport": "cycling",
+      "discipline": "road",
+      "title": "Grupeta no-drop por El Pardo",
+      "description": "Salida tranquila sin dejar a nadie atrás. Perfecta para quien se estrena en grupeta.",
+      "startsAt": "2027-01-17T09:30:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Puerta de Hierro",
+      "meetingLatitude": 40.455,
+      "meetingLongitude": -3.745,
+      "distanceKm": 6.8,
+      "elevationGainM": 50,
+      "speedMinKmh": 20,
+      "speedMaxKmh": 25,
+      "estimatedMinutes": 20,
+      "level": "intermediate",
+      "attributes": {
+        "no_drop": true
+      },
+      "creatorEmail": "rutaamigomiguel@yopmail.com",
+      "group": "grupeta-puertos-de-madrid",
+      "route": {
+        "creatorEmail": "rutaamigomiguel@yopmail.com",
+        "title": "Senda del Manzanares hasta El Pardo"
+      },
+      "participants": [
+        "rutaamigopatricia@yopmail.com",
+        "rutaamigohugo@yopmail.com",
+        "rutaamigojavier@yopmail.com",
+        "rutaamigoandres@yopmail.com"
+      ]
+    },
+    {
+      "slug": "mtb-dehesa-boyal-15-nov-2026",
+      "sport": "cycling",
+      "discipline": "mtb",
+      "title": "MTB por la Dehesa Boyal",
+      "description": "30 km de pistas y algún sendero técnico. Casco obligatorio.",
+      "startsAt": "2026-11-15T09:30:00+01:00",
+      "municipalityId": "28047",
+      "meetingPointName": "Polideportivo de Collado Villalba",
+      "meetingLatitude": 40.63,
+      "meetingLongitude": -4.01,
+      "distanceKm": 30,
+      "elevationGainM": 600,
+      "speedMinKmh": 14,
+      "speedMaxKmh": 18,
+      "estimatedMinutes": 110,
+      "level": "intermediate",
+      "attributes": {
+        "no_drop": true
+      },
+      "creatorEmail": "rutaamigoalberto@yopmail.com",
+      "group": "mtb-collado-villalba",
+      "participants": [
+        "rutaamigoruben@yopmail.com",
+        "rutaamigojavier@yopmail.com"
+      ]
+    },
+    {
+      "slug": "gravel-santillana-13-dic-2026",
+      "sport": "cycling",
+      "discipline": "gravel",
+      "title": "Gravel alrededor de Santillana",
+      "description": "Vuelta al embalse por pistas con vistas a La Pedriza.",
+      "startsAt": "2026-12-13T10:00:00+01:00",
+      "municipalityId": "28082",
+      "meetingPointName": "Castillo de Manzanares el Real",
+      "meetingLatitude": 40.7272,
+      "meetingLongitude": -3.8611,
+      "distanceKm": 10.0,
+      "elevationGainM": 70,
+      "speedMinKmh": 16,
+      "speedMaxKmh": 22,
+      "estimatedMinutes": 30,
+      "level": "intermediate",
+      "attributes": {
+        "no_drop": true
+      },
+      "creatorEmail": "rutaamigoruben@yopmail.com",
+      "group": "mtb-collado-villalba",
+      "route": {
+        "creatorEmail": "rutaamigoirene@yopmail.com",
+        "title": "Vuelta al embalse de Santillana"
+      },
+      "participants": [
+        "rutaamigoalberto@yopmail.com",
+        "rutaamigoandres@yopmail.com"
+      ]
+    },
+    {
+      "slug": "enduro-sierra-31-ene-2027",
+      "sport": "cycling",
+      "discipline": "enduro",
+      "title": "Enduro: bajadas técnicas en la sierra",
+      "description": "Subidas por pista y bajadas técnicas. Protecciones recomendadas.",
+      "startsAt": "2027-01-31T09:30:00+01:00",
+      "municipalityId": "28047",
+      "meetingPointName": "Polideportivo de Collado Villalba",
+      "meetingLatitude": 40.63,
+      "meetingLongitude": -4.01,
+      "distanceKm": 25,
+      "elevationGainM": 900,
+      "speedMinKmh": 12,
+      "speedMaxKmh": 16,
+      "estimatedMinutes": 105,
+      "level": "advanced",
+      "attributes": {
+        "no_drop": false
+      },
+      "creatorEmail": "rutaamigoalberto@yopmail.com",
+      "group": "mtb-collado-villalba",
+      "participants": [
+        "rutaamigoruben@yopmail.com",
+        "rutaamigojavier@yopmail.com",
+        "rutaamigoandres@yopmail.com"
+      ]
+    },
+    {
+      "slug": "rodaje-valdelasfuentes-22-nov-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Rodaje por Valdelasfuentes",
+      "description": "10 km por el parque y el carril bici hacia Sanse.",
+      "startsAt": "2026-11-22T09:30:00+01:00",
+      "municipalityId": "28006",
+      "meetingPointName": "Parque de Valdelasfuentes",
+      "meetingLatitude": 40.548,
+      "meetingLongitude": -3.645,
+      "distanceKm": 10,
+      "elevationGainM": 60,
+      "paceMinSecPerKm": 300,
+      "paceMaxSecPerKm": 340,
+      "estimatedMinutes": 55,
+      "level": "intermediate",
+      "creatorEmail": "rutaamigoalvaro@yopmail.com",
+      "group": "running-alcobendas-sanse",
+      "participants": [
+        "rutaamigodavid@yopmail.com",
+        "rutaamigoraul@yopmail.com"
+      ]
+    },
+    {
+      "slug": "ritmos-10k-alcobendas-9-ene-2027",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Ritmos de 10K",
+      "description": "3 × 3 km a ritmo de 10K. Ideal si preparas la carrera de enero.",
+      "startsAt": "2027-01-09T09:30:00+01:00",
+      "municipalityId": "28006",
+      "meetingPointName": "Parque de Valdelasfuentes",
+      "meetingLatitude": 40.548,
+      "meetingLongitude": -3.645,
+      "distanceKm": 12,
+      "elevationGainM": 60,
+      "paceMinSecPerKm": 280,
+      "paceMaxSecPerKm": 310,
+      "estimatedMinutes": 60,
+      "level": "intermediate",
+      "creatorEmail": "rutaamigodavid@yopmail.com",
+      "group": "running-alcobendas-sanse",
+      "participants": [
+        "rutaamigoalvaro@yopmail.com",
+        "rutaamigoraul@yopmail.com"
+      ]
+    },
+    {
+      "slug": "paular-presillas-28-nov-2026",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "El Paular y Las Presillas",
+      "description": "Paseo otoñal por el valle con parada en Las Presillas.",
+      "startsAt": "2026-11-28T10:00:00+01:00",
+      "municipalityId": "28120",
+      "meetingPointName": "Monasterio de El Paular",
+      "meetingLatitude": 40.9047,
+      "meetingLongitude": -3.8794,
+      "distanceKm": 7.2,
+      "elevationGainM": 50,
+      "estimatedMinutes": 210,
+      "level": "beginner",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigosilvia@yopmail.com",
+      "group": "caminantes-sierra-norte",
+      "route": {
+        "creatorEmail": "rutaamigosilvia@yopmail.com",
+        "title": "Valle del Lozoya: El Paular y Las Presillas"
+      },
+      "participants": [
+        "rutaamigoelena@yopmail.com",
+        "rutaamigonuria@yopmail.com",
+        "rutaamigofernando@yopmail.com"
+      ]
+    },
+    {
+      "slug": "hayedo-montejo-12-dic-2026",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Hayedo de Montejo en invierno",
+      "description": "Visita guiada al hayedo. Las plazas del centro se reservan antes: avisad si venís.",
+      "startsAt": "2026-12-12T10:30:00+01:00",
+      "municipalityId": "28088",
+      "meetingPointName": "Centro de Recursos del Hayedo",
+      "meetingLatitude": 41.1065,
+      "meetingLongitude": -3.501,
+      "distanceKm": 2.7,
+      "elevationGainM": 150,
+      "estimatedMinutes": 150,
+      "level": "beginner",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": false
+      },
+      "creatorEmail": "rutaamigolorena@yopmail.com",
+      "group": "caminantes-sierra-norte",
+      "route": {
+        "creatorEmail": "rutaamigolorena@yopmail.com",
+        "title": "Hayedo de Montejo"
+      },
+      "participants": [
+        "rutaamigoelena@yopmail.com",
+        "rutaamigosilvia@yopmail.com",
+        "rutaamigopaula@yopmail.com",
+        "rutaamigofernando@yopmail.com",
+        "rutaamigonuria@yopmail.com"
+      ]
+    },
+    {
+      "slug": "etapa-valle-lozoya-6-feb-2027",
+      "sport": "trekking",
+      "discipline": "long_distance",
+      "title": "Etapa larga por el valle del Lozoya",
+      "description": "22 km de Rascafría a Lozoya por caminos ganaderos. Volvemos en coche compartido.",
+      "startsAt": "2027-02-06T08:30:00+01:00",
+      "municipalityId": "28120",
+      "meetingPointName": "Plaza de Rascafría",
+      "meetingLatitude": 40.904,
+      "meetingLongitude": -3.88,
+      "distanceKm": 22,
+      "elevationGainM": 600,
+      "estimatedMinutes": 420,
+      "level": "intermediate",
+      "attributes": {
+        "circular": false,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigoelena@yopmail.com",
+      "group": "caminantes-sierra-norte",
+      "participants": [
+        "rutaamigosilvia@yopmail.com",
+        "rutaamigopaula@yopmail.com",
+        "rutaamigolorena@yopmail.com"
+      ]
+    },
+    {
+      "slug": "vertical-bola-del-mundo-21-nov-2026",
+      "sport": "trail",
+      "discipline": "vertical",
+      "title": "Kilómetro vertical a la Bola del Mundo",
+      "description": "Subida directa por la pista de esquí. Bajada tranquila por la carretera.",
+      "startsAt": "2026-11-21T10:00:00+01:00",
+      "municipalityId": "28093",
+      "meetingPointName": "Puerto de Navacerrada",
+      "meetingLatitude": 40.793,
+      "meetingLongitude": -4.006,
+      "distanceKm": 4.6,
+      "elevationGainM": 410,
+      "paceMinSecPerKm": 600,
+      "paceMaxSecPerKm": 780,
+      "estimatedMinutes": 55,
+      "level": "advanced",
+      "attributes": {
+        "poles_allowed": true
+      },
+      "creatorEmail": "rutaamigopablo@yopmail.com",
+      "group": "vertical-navacerrada",
+      "route": {
+        "creatorEmail": "rutaamigopablo@yopmail.com",
+        "title": "Bola del Mundo vertical"
+      },
+      "participants": [
+        "rutaamigodiego@yopmail.com",
+        "rutaamigoteresa@yopmail.com",
+        "rutaamigojorge@yopmail.com"
+      ]
+    },
+    {
+      "slug": "repeticiones-vertical-23-ene-2027",
+      "sport": "trail",
+      "discipline": "vertical",
+      "title": "Repeticiones de vertical en Navacerrada",
+      "description": "Tres subidas cortas y muy duras. Bastones recomendados.",
+      "startsAt": "2027-01-23T09:30:00+01:00",
+      "municipalityId": "28093",
+      "meetingPointName": "Puerto de Navacerrada",
+      "meetingLatitude": 40.793,
+      "meetingLongitude": -4.006,
+      "distanceKm": 6,
+      "elevationGainM": 700,
+      "paceMinSecPerKm": 600,
+      "paceMaxSecPerKm": 800,
+      "estimatedMinutes": 70,
+      "level": "advanced",
+      "attributes": {
+        "poles_allowed": true
+      },
+      "creatorEmail": "rutaamigodiego@yopmail.com",
+      "group": "vertical-navacerrada",
+      "participants": [
+        "rutaamigopablo@yopmail.com",
+        "rutaamigoteresa@yopmail.com"
+      ]
+    },
+    {
+      "slug": "cerro-de-los-angeles-29-nov-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Rodaje al Cerro de los Ángeles",
+      "description": "Rodaje suave con subida final al cerro. Ritmo cómodo para todas.",
+      "startsAt": "2026-11-29T09:30:00+01:00",
+      "municipalityId": "28065",
+      "meetingPointName": "Cerro de los Ángeles",
+      "meetingLatitude": 40.311,
+      "meetingLongitude": -3.688,
+      "distanceKm": 8,
+      "elevationGainM": 80,
+      "paceMinSecPerKm": 360,
+      "paceMaxSecPerKm": 420,
+      "estimatedMinutes": 50,
+      "level": "beginner",
+      "creatorEmail": "rutaamigolaura@yopmail.com",
+      "group": "corredoras-de-getafe",
+      "participants": [
+        "rutaamigobeatriz@yopmail.com",
+        "rutaamigoeva@yopmail.com"
+      ]
+    },
+    {
+      "slug": "seis-km-getafe-15-dic-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Quedada entre semana: 6 km suaves",
+      "description": "6 km por calles iluminadas. Se puede venir con carrito.",
+      "startsAt": "2026-12-15T19:00:00+01:00",
+      "municipalityId": "28065",
+      "meetingPointName": "Plaza de la Constitución de Getafe",
+      "meetingLatitude": 40.305,
+      "meetingLongitude": -3.732,
+      "distanceKm": 6,
+      "elevationGainM": 20,
+      "paceMinSecPerKm": 380,
+      "paceMaxSecPerKm": 440,
+      "estimatedMinutes": 40,
+      "level": "beginner",
+      "attributes": {
+        "stroller_friendly": true
+      },
+      "creatorEmail": "rutaamigoeva@yopmail.com",
+      "group": "corredoras-de-getafe",
+      "participants": [
+        "rutaamigolaura@yopmail.com",
+        "rutaamigobeatriz@yopmail.com"
+      ]
+    },
+    {
+      "slug": "laguna-grande-19-dic-2026",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Laguna Grande de Peñalara",
+      "description": "Paseo sin prisas hasta la laguna. En el parque natural no se permiten perros sueltos.",
+      "startsAt": "2026-12-19T10:00:00+01:00",
+      "municipalityId": "28120",
+      "meetingPointName": "Puerto de Cotos",
+      "meetingLatitude": 40.824,
+      "meetingLongitude": -3.963,
+      "distanceKm": 4.7,
+      "elevationGainM": 190,
+      "estimatedMinutes": 180,
+      "level": "beginner",
+      "attributes": {
+        "circular": false,
+        "dog_friendly": false
+      },
+      "creatorEmail": "rutaamigoelena@yopmail.com",
+      "group": "senderismo-tranquilo-madrid",
+      "route": {
+        "creatorEmail": "rutaamigoelena@yopmail.com",
+        "title": "Laguna Grande de Peñalara"
+      },
+      "participants": [
+        "rutaamigonuria@yopmail.com",
+        "rutaamigolorena@yopmail.com",
+        "rutaamigocarmen@yopmail.com",
+        "rutaamigocristina@yopmail.com"
+      ]
+    },
+    {
+      "slug": "bosque-herreria-14-nov-2026",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Bosque de la Herrería y Silla de Felipe II",
+      "description": "Bosque otoñal y vistas al monasterio desde la Silla de Felipe II.",
+      "startsAt": "2026-11-14T10:30:00+01:00",
+      "municipalityId": "28131",
+      "meetingPointName": "Estación de El Escorial",
+      "meetingLatitude": 40.589,
+      "meetingLongitude": -4.146,
+      "distanceKm": 4.5,
+      "elevationGainM": 80,
+      "estimatedMinutes": 150,
+      "level": "beginner",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigofernando@yopmail.com",
+      "group": "senderismo-tranquilo-madrid",
+      "route": {
+        "creatorEmail": "rutaamigofernando@yopmail.com",
+        "title": "Bosque de la Herrería y Silla de Felipe II"
+      },
+      "participants": [
+        "rutaamigonuria@yopmail.com",
+        "rutaamigocarmen@yopmail.com",
+        "rutaamigoelena@yopmail.com",
+        "rutaamigolorena@yopmail.com"
+      ]
+    },
+    {
+      "slug": "patones-ponton-27-feb-2027",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Patones de Arriba y el Pontón de la Oliva",
+      "description": "Pueblo de pizarra negra y la presa del Pontón de la Oliva.",
+      "startsAt": "2027-02-27T10:00:00+01:00",
+      "municipalityId": "28107",
+      "meetingPointName": "Patones de Arriba",
+      "meetingLatitude": 40.865,
+      "meetingLongitude": -3.477,
+      "distanceKm": 9.5,
+      "elevationGainM": 230,
+      "estimatedMinutes": 240,
+      "level": "intermediate",
+      "attributes": {
+        "circular": false,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigonuria@yopmail.com",
+      "group": "senderismo-tranquilo-madrid",
+      "route": {
+        "creatorEmail": "rutaamigonuria@yopmail.com",
+        "title": "Patones de Arriba – Pontón de la Oliva"
+      },
+      "participants": [
+        "rutaamigolorena@yopmail.com",
+        "rutaamigocristina@yopmail.com",
+        "rutaamigofernando@yopmail.com"
+      ]
+    },
+    {
+      "slug": "cerro-san-pedro-5-dic-2026",
+      "sport": "trail",
+      "discipline": "short",
+      "title": "Cerro de San Pedro",
+      "description": "Subida al Cerro de San Pedro con vistas a toda la sierra.",
+      "startsAt": "2026-12-05T09:00:00+01:00",
+      "municipalityId": "28045",
+      "meetingPointName": "Estación de Colmenar Viejo",
+      "meetingLatitude": 40.6588,
+      "meetingLongitude": -3.7663,
+      "distanceKm": 13.1,
+      "elevationGainM": 540,
+      "paceMinSecPerKm": 400,
+      "paceMaxSecPerKm": 470,
+      "estimatedMinutes": 95,
+      "level": "intermediate",
+      "attributes": {
+        "poles_allowed": false
+      },
+      "creatorEmail": "rutaamigosergio@yopmail.com",
+      "group": "trail-colmenar-viejo",
+      "route": {
+        "creatorEmail": "rutaamigosergio@yopmail.com",
+        "title": "Cerro de San Pedro desde Colmenar Viejo"
+      },
+      "participants": [
+        "rutaamigomarina@yopmail.com",
+        "rutaamigohugo@yopmail.com",
+        "rutaamigoirene@yopmail.com"
+      ]
+    },
+    {
+      "slug": "dehesa-navalvillar-8-nov-2026",
+      "sport": "trail",
+      "discipline": "short",
+      "title": "Trail por la Dehesa de Navalvillar",
+      "description": "14 km entre fresnos y vacas. Cuidado con las cancelas: se dejan como estaban.",
+      "startsAt": "2026-11-08T09:30:00+01:00",
+      "municipalityId": "28045",
+      "meetingPointName": "Dehesa de Navalvillar",
+      "meetingLatitude": 40.67,
+      "meetingLongitude": -3.75,
+      "distanceKm": 14,
+      "elevationGainM": 350,
+      "paceMinSecPerKm": 390,
+      "paceMaxSecPerKm": 450,
+      "estimatedMinutes": 100,
+      "level": "intermediate",
+      "attributes": {
+        "poles_allowed": false
+      },
+      "creatorEmail": "rutaamigomarina@yopmail.com",
+      "group": "trail-colmenar-viejo",
+      "participants": [
+        "rutaamigosergio@yopmail.com",
+        "rutaamigoirene@yopmail.com"
+      ]
+    },
+    {
+      "slug": "marcha-nordica-monte-del-pilar-22-nov-2026",
+      "sport": "trekking",
+      "discipline": "nordic_walking",
+      "title": "Marcha nórdica por el Monte del Pilar",
+      "description": "Marcha nórdica a ritmo vivo por los pinares del Monte del Pilar.",
+      "startsAt": "2026-11-22T10:00:00+01:00",
+      "municipalityId": "28115",
+      "meetingPointName": "Monte del Pilar",
+      "meetingLatitude": 40.443,
+      "meetingLongitude": -3.81,
+      "distanceKm": 7,
+      "elevationGainM": 80,
+      "estimatedMinutes": 120,
+      "level": "beginner",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigocristina@yopmail.com",
+      "group": "marcha-nordica-pozuelo",
+      "participants": [
+        "rutaamigocarmen@yopmail.com",
+        "rutaamigonuria@yopmail.com"
+      ]
+    },
+    {
+      "slug": "tecnica-marcha-nordica-12-ene-2027",
+      "sport": "trekking",
+      "discipline": "nordic_walking",
+      "title": "Técnica de marcha nórdica para principiantes",
+      "description": "Aprendemos el gesto con los bastones. Hay bastones de préstamo.",
+      "startsAt": "2027-01-12T10:00:00+01:00",
+      "municipalityId": "28115",
+      "meetingPointName": "Estación de Pozuelo",
+      "meetingLatitude": 40.436,
+      "meetingLongitude": -3.814,
+      "distanceKm": 5,
+      "elevationGainM": 40,
+      "estimatedMinutes": 90,
+      "level": "beginner",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigocarmen@yopmail.com",
+      "group": "marcha-nordica-pozuelo",
+      "participants": [
+        "rutaamigocristina@yopmail.com",
+        "rutaamigonuria@yopmail.com"
+      ]
+    },
+    {
+      "slug": "dehesa-de-la-villa-8-dic-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Rodaje abierto por la Dehesa de la Villa",
+      "description": "Rodaje abierto a quien quiera, aprovechando el festivo.",
+      "startsAt": "2026-12-08T10:00:00+01:00",
+      "municipalityId": "28079",
+      "meetingPointName": "Metro Francos Rodríguez",
+      "meetingLatitude": 40.456,
+      "meetingLongitude": -3.712,
+      "distanceKm": 2.5,
+      "elevationGainM": 30,
+      "paceMinSecPerKm": 360,
+      "paceMaxSecPerKm": 420,
+      "estimatedMinutes": 15,
+      "level": "beginner",
+      "creatorEmail": "rutaamigorocio@yopmail.com",
+      "route": {
+        "creatorEmail": "rutaamigorocio@yopmail.com",
+        "title": "Dehesa de la Villa"
+      },
+      "participants": [
+        "rutaamigovictor@yopmail.com",
+        "rutaamigoadrian@yopmail.com"
+      ]
+    },
+    {
+      "slug": "laguna-del-campillo-20-dic-2026",
+      "sport": "running",
+      "discipline": "road",
+      "title": "Vuelta a la Laguna del Campillo",
+      "description": "Vuelta llana alrededor de la laguna, con aves y sin tráfico.",
+      "startsAt": "2026-12-20T10:00:00+01:00",
+      "municipalityId": "28123",
+      "meetingPointName": "Laguna del Campillo",
+      "meetingLatitude": 40.325,
+      "meetingLongitude": -3.511,
+      "distanceKm": 2.5,
+      "elevationGainM": 20,
+      "paceMinSecPerKm": 360,
+      "paceMaxSecPerKm": 420,
+      "estimatedMinutes": 15,
+      "level": "beginner",
+      "creatorEmail": "rutaamigoadrian@yopmail.com",
+      "route": {
+        "creatorEmail": "rutaamigoadrian@yopmail.com",
+        "title": "Laguna del Campillo"
+      },
+      "participants": [
+        "rutaamigoeva@yopmail.com",
+        "rutaamigodavid@yopmail.com"
+      ]
+    },
+    {
+      "slug": "abantos-senderismo-6-mar-2027",
+      "sport": "trekking",
+      "discipline": "hiking",
+      "title": "Senderismo abierto: Monte Abantos",
+      "description": "Subida a Abantos a ritmo de senderismo, abierta a todo el mundo.",
+      "startsAt": "2027-03-06T10:00:00+01:00",
+      "municipalityId": "28131",
+      "meetingPointName": "Plaza de la Constitución",
+      "meetingLatitude": 40.592,
+      "meetingLongitude": -4.147,
+      "distanceKm": 6.3,
+      "elevationGainM": 720,
+      "estimatedMinutes": 240,
+      "level": "intermediate",
+      "attributes": {
+        "circular": true,
+        "dog_friendly": true
+      },
+      "creatorEmail": "rutaamigomarina@yopmail.com",
+      "route": {
+        "creatorEmail": "rutaamigoivan@yopmail.com",
+        "title": "Monte Abantos desde San Lorenzo"
+      },
+      "participants": [
+        "rutaamigofernando@yopmail.com",
+        "rutaamigocarmen@yopmail.com",
+        "rutaamigoadrian@yopmail.com"
+      ]
+    }
+  ]
+}

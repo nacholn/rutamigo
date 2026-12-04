@@ -3,16 +3,18 @@
  * PRE). Same shape and report as the news import (articles.ts): `{ version: 1, items }`,
  * one row per item, idempotent by a natural key. See docs/features/FEATURE_DEMO_IMPORT.md.
  *
- * Order: users → groups → routes. Relations use natural keys (email, group slug), never ids.
+ * Order: users → groups → routes → meetups → messages. Relations use natural keys (email, group
+ * slug, route creator + title, meetup slug), never ids.
  */
 
-import type { GroupRole, RouteType, SupportedLocale } from './constants';
+import type { GroupRole, RouteType, SupportedLocale, Visibility } from './constants';
 import type { GroupPayload } from './groups';
 import type { RouteDifficulty, RouteTerrain } from './routes';
-import type { SportSlug } from './sports';
+import type { SportAttributes } from './sport-attributes';
+import type { DisciplineSlug, Level, SportSlug } from './sports';
 import type { ProfileSport } from './types';
 
-export const DEMO_IMPORT_KINDS = ['users', 'groups', 'routes'] as const;
+export const DEMO_IMPORT_KINDS = ['users', 'groups', 'routes', 'meetups', 'messages'] as const;
 export type DemoImportKind = (typeof DEMO_IMPORT_KINDS)[number];
 
 export const DEMO_IMPORT_LIMITS = {
@@ -28,6 +30,10 @@ export const DEMO_IMPORT_LIMITS = {
   maxPoints: 2000,
   /** Credit of a photo («Autor · Licencia · Wikimedia Commons»). */
   creditMax: 200,
+  /** People signed up to one meetup of the file (besides the organiser). */
+  maxParticipants: 100,
+  /** Messages of one chat thread of the file. */
+  maxMessagesPerThread: 200,
 } as const;
 
 /** A photo downloaded by the server (Wikimedia Commons only) and its credit. */
@@ -76,6 +82,56 @@ export interface RouteImportItem {
   photo?: DemoImportPhoto | null;
 }
 
+/**
+ * One meetup: the fields of the create form (parseMeetupPayload, without groupId / routeId) plus
+ * a fixed slug, the organiser, its group and route by natural key and who is signed up. Past
+ * dates are allowed: those meetups are imported already finished.
+ */
+export interface MeetupImportItem {
+  slug: string;
+  sport: SportSlug;
+  discipline?: DisciplineSlug | null;
+  title: string;
+  description?: string | null;
+  /** ISO instant with offset. */
+  startsAt: string;
+  timezone?: string;
+  municipalityId: string;
+  meetingPointName?: string | null;
+  meetingLatitude?: number | null;
+  meetingLongitude?: number | null;
+  distanceKm?: number | null;
+  elevationGainM?: number | null;
+  estimatedMinutes?: number | null;
+  level?: Level | null;
+  paceMinSecPerKm?: number | null;
+  paceMaxSecPerKm?: number | null;
+  speedMinKmh?: number | null;
+  speedMaxKmh?: number | null;
+  attributes?: SportAttributes;
+  maxParticipants?: number | null;
+  visibility?: Visibility | null;
+  creatorEmail: string;
+  group?: string | null;
+  route?: { creatorEmail: string; title: string } | null;
+  /** In sign-up order; past the cap they are waitlisted. */
+  participants?: string[];
+}
+
+/** One message of a chat thread. `replyTo` is the index of an earlier message of the thread. */
+export interface DemoImportMessage {
+  from: string;
+  /** ISO instant with offset, not in the future; messages go in chronological order. */
+  sentAt: string;
+  body: string;
+  replyTo?: number;
+}
+
+/** The history of one chat: a group's (by slug) or a meetup's (by slug). */
+export type MessageThreadImportItem = ({ group: string; meetup?: never } | { meetup: string; group?: never }) & {
+  messages: DemoImportMessage[];
+};
+
 export interface DemoImportBundle<T> {
   version: 1;
   items: T[];
@@ -116,3 +172,7 @@ export function normalizeDemoEmail(value: unknown): string | null {
 /** Group slug written in the file: lower-case words joined by single dashes. */
 export const isDemoGroupSlug = (value: unknown): value is string =>
   typeof value === 'string' && value.length <= 140 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+
+/** Meetup slug written in the file: same shape, up to the column's 180 characters. */
+export const isDemoMeetupSlug = (value: unknown): value is string =>
+  typeof value === 'string' && value.length <= 180 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);

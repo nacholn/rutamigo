@@ -1,9 +1,18 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { normalizeDemoEmail, type GroupImportItem, type RouteImportItem, type UserImportItem } from '@rutamigo/config';
+import {
+  normalizeDemoEmail,
+  type GroupImportItem,
+  type MeetupImportItem,
+  type MessageThreadImportItem,
+  type RouteImportItem,
+  type UserImportItem,
+} from '@rutamigo/config';
+import { checkMessageBundle } from '@/lib/chat-import';
 import { checkGroupBundle } from '@/lib/group-import';
 import { isAllowedImageUrl, isReportRow } from '@/lib/import-common';
+import { checkMeetupBundle } from '@/lib/meetup-import';
 import { checkRouteBundle } from '@/lib/route-import';
 import { checkUserBundle } from '@/lib/user-import';
 
@@ -23,14 +32,29 @@ const bundleOf = (name: string) => JSON.parse(readFileSync(join(DIR, name), 'utf
 const users = load<UserImportItem>('users-');
 const groups = load<GroupImportItem>('groups-');
 const routes = load<RouteImportItem>('routes-');
+const meetups = load<MeetupImportItem>('meetups-');
+const threads = load<MessageThreadImportItem>('messages-');
 const emails = new Set(users.map((u) => u.email));
 const slugs = new Set(groups.map((g) => g.slug));
+const groupBySlug = new Map(groups.map((g) => [g.slug, g]));
+const membersOf = (slug: string) => {
+  const g = groupBySlug.get(slug)!;
+  return new Set([g.ownerEmail, ...(g.members ?? []).map((m) => m.email)]);
+};
+const adminsOf = (slug: string) => {
+  const g = groupBySlug.get(slug)!;
+  return new Set([g.ownerEmail, ...(g.members ?? []).filter((m) => m.role === 'admin').map((m) => m.email)]);
+};
+/** The data files are dated: check them against the day they were written. */
+const WRITTEN = new Date('2026-12-04T00:00:00Z');
 
 describe('demo import files', () => {
   it('has users, groups and routes files', () => {
     expect(users.length).toBeGreaterThan(0);
     expect(groups.length).toBeGreaterThan(0);
     expect(routes.length).toBeGreaterThan(0);
+    expect(meetups.length).toBeGreaterThan(0);
+    expect(threads.length).toBeGreaterThan(0);
   });
 
   it.each(files)('%s passes the import validation, item by item', (name) => {
@@ -38,7 +62,11 @@ describe('demo import files', () => {
       ? checkUserBundle(bundleOf(name))
       : name.startsWith('groups-')
         ? checkGroupBundle(bundleOf(name))
-        : checkRouteBundle(bundleOf(name));
+        : name.startsWith('routes-')
+          ? checkRouteBundle(bundleOf(name))
+          : name.startsWith('meetups-')
+            ? checkMeetupBundle(bundleOf(name), WRITTEN)
+            : checkMessageBundle(bundleOf(name), WRITTEN);
     expect(check.ok).toBe(true);
     if (!check.ok) return;
     const rejected = (check.items as unknown[]).filter((item) => isReportRow(item as never));
@@ -78,6 +106,39 @@ describe('demo import files', () => {
       if (isReportRow(item)) continue;
       expect(item.analysis.distanceKm, item.title).toBeGreaterThan(0.5);
       expect(item.analysis.distanceKm, item.title).toBeLessThan(60);
+    }
+  });
+
+  it('has meetups organised and joined by members of their group, on routes of the files', () => {
+    const titles = new Set(routes.map((r) => `${r.creatorEmail}:${r.title}`));
+    for (const m of meetups) {
+      expect(emails, m.slug).toContain(m.creatorEmail);
+      for (const p of m.participants ?? []) expect(emails, m.slug).toContain(p);
+      if (m.group) {
+        expect(slugs, m.slug).toContain(m.group);
+        const members = membersOf(m.group);
+        expect(members, m.slug).toContain(m.creatorEmail);
+        for (const p of m.participants ?? []) expect(members, `${m.slug} ${p}`).toContain(p);
+      }
+      if (m.route) expect(titles, m.slug).toContain(`${m.route.creatorEmail}:${m.route.title}`);
+    }
+  });
+
+  it('has chat histories written by members of each chat, in date order', () => {
+    const meetupBySlug = new Map(meetups.map((m) => [m.slug, m]));
+    for (const t of threads) {
+      let allowed: Set<string>;
+      if (t.group) {
+        expect(slugs).toContain(t.group);
+        allowed = membersOf(t.group);
+      } else {
+        const m = meetupBySlug.get(t.meetup!);
+        expect(m, t.meetup).toBeDefined();
+        allowed = new Set([m!.creatorEmail, ...(m!.participants ?? []), ...(m!.group ? adminsOf(m!.group) : [])]);
+      }
+      for (const msg of t.messages) expect(allowed, `${t.group ?? t.meetup} ${msg.from}`).toContain(msg.from);
+      const dates = t.messages.map((msg) => Date.parse(msg.sentAt));
+      expect(dates).toEqual([...dates].sort((a, b) => a - b));
     }
   });
 });

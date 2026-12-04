@@ -1,0 +1,1226 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "group": "runners-madrid-rio",
+      "messages": [
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-02T08:15:00+01:00",
+          "body": "¡Bienvenidos al grupo! La idea es quedar los domingos por la mañana en Madrid Río y algún martes para series."
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-11-02T08:40:00+01:00",
+          "body": "Genial, José. Yo me apunto a los domingos seguro, los martes según curro."
+        },
+        {
+          "from": "rutaamigorocio@yopmail.com",
+          "sentAt": "2026-11-02T09:05:00+01:00",
+          "body": "Hola a todos 👋 Vengo del grupo de la Dehesa de la Villa, encantada."
+        },
+        {
+          "from": "rutaamigovictor@yopmail.com",
+          "sentAt": "2026-11-02T12:30:00+01:00",
+          "body": "¿A qué ritmo soléis ir los domingos? Estoy volviendo de una lesión."
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-02T12:48:00+01:00",
+          "body": "Tranquilo, Víctor: el domingo vamos a 5:30-6:30, a ritmo de charla.",
+          "replyTo": 3
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-05T20:10:00+01:00",
+          "body": "He creado la cita del domingo 8 desde el Puente del Rey, ya podéis apuntaros."
+        },
+        {
+          "from": "rutaamigosara@yopmail.com",
+          "sentAt": "2026-11-05T21:02:00+01:00",
+          "body": "Este domingo no puedo, tengo trail en la Casa de Campo. ¡La próxima!"
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-11-08T12:10:00+01:00",
+          "body": "Qué buen rodaje hoy. Y el café en Matadero, mejor todavía ☕"
+        },
+        {
+          "from": "rutaamigovictor@yopmail.com",
+          "sentAt": "2026-11-08T12:25:00+01:00",
+          "body": "Ni una molestia en la rodilla. Gracias por esperarme en el último km."
+        },
+        {
+          "from": "rutaamigorocio@yopmail.com",
+          "sentAt": "2026-11-20T18:30:00+01:00",
+          "body": "El martes 24 hago series de 1 km desde el Puente de Toledo. Quien quiera, que se apunte."
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-20T18:45:00+01:00",
+          "body": "¿Cuántas series?",
+          "replyTo": 9
+        },
+        {
+          "from": "rutaamigorocio@yopmail.com",
+          "sentAt": "2026-11-20T18:52:00+01:00",
+          "body": "Cinco, con dos minutos de recuperación. Se pueden hacer menos."
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-11-25T07:50:00+01:00",
+          "body": "¿Qué tal ayer? Me dio pena no ir, salí tardísimo del trabajo."
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-25T08:05:00+01:00",
+          "body": "Muy bien, aunque la quinta se me hizo eterna 😅"
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-30T19:00:00+01:00",
+          "body": "Para el domingo 13 propongo tirada larga hasta El Pardo, unos 18-20 km ida y vuelta. ¿Cómo lo veis?"
+        },
+        {
+          "from": "rutaamigosara@yopmail.com",
+          "sentAt": "2026-11-30T19:22:00+01:00",
+          "body": "¡Me apunto! Me viene genial para el medio maratón."
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-11-30T19:40:00+01:00",
+          "body": "Yo también. Y el 27 podríamos hacer el rodaje navideño con gorro, como el año pasado."
+        },
+        {
+          "from": "rutaamigovictor@yopmail.com",
+          "sentAt": "2026-12-01T09:15:00+01:00",
+          "body": "Lo del gorro me parece fundamental 🎅"
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-12-02T21:30:00+01:00",
+          "body": "Apuntada a El Pardo. ¿Alguien sabe si la fuente del camino funciona en invierno?"
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-12-02T21:41:00+01:00",
+          "body": "La de la Playa Fluvial sí. Aun así, mejor lleva agua.",
+          "replyTo": 18
+        }
+      ]
+    },
+    {
+      "group": "corredores-del-retiro",
+      "messages": [
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-11-03T07:30:00+01:00",
+          "body": "Buenos días, corredores. Aquí organizamos las salidas por el Retiro: perímetro, cuestas y grupos de iniciación."
+        },
+        {
+          "from": "rutaamigobeatriz@yopmail.com",
+          "sentAt": "2026-11-03T08:10:00+01:00",
+          "body": "¡Hola! Me encantaría montar un grupo para quien empieza de cero."
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-11-03T08:20:00+01:00",
+          "body": "Me parece fenomenal, Beatriz. Cuando quieras creas la cita.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigopatricia@yopmail.com",
+          "sentAt": "2026-11-04T13:05:00+01:00",
+          "body": "Yo empecé a correr en septiembre, así que cuenta conmigo para ese grupo."
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-10T19:30:00+01:00",
+          "body": "¿El domingo vueltas al Retiro? Vengo desde Atocha."
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-11-10T19:45:00+01:00",
+          "body": "Sí, el 15 a las 9 en la Puerta de Alcalá. Tres vueltas tranquilas."
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-11-15T11:00:00+01:00",
+          "body": "Qué gusto el Retiro a primera hora, ni un alma. ¡Gracias, Lucía!"
+        },
+        {
+          "from": "rutaamigopatricia@yopmail.com",
+          "sentAt": "2026-11-15T11:20:00+01:00",
+          "body": "Tres vueltas sin parar, mi récord 💪"
+        },
+        {
+          "from": "rutaamigobeatriz@yopmail.com",
+          "sentAt": "2026-11-26T20:00:00+01:00",
+          "body": "Creada la cita de iniciación del jueves 10 de diciembre. Es un grupo pequeño a propósito, para ir con calma."
+        },
+        {
+          "from": "rutaamigorocio@yopmail.com",
+          "sentAt": "2026-11-26T20:30:00+01:00",
+          "body": "Me apunto para acompañar, que yo también empecé así."
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-28T10:15:00+01:00",
+          "body": "¿Las cuestas de enero son en la de Moyano?"
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-11-28T10:30:00+01:00",
+          "body": "Sí, la de la Cuesta de Moyano hasta el Paseo de Coches. Ocho repeticiones.",
+          "replyTo": 10
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-28T10:35:00+01:00",
+          "body": "Uf. Allí estaré, pero no prometo las ocho 😂"
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-12-03T18:40:00+01:00",
+          "body": "Recordad que el Retiro cierra a las 22 h en invierno, por si alguna quedada se alarga."
+        }
+      ]
+    },
+    {
+      "group": "trail-casa-de-campo",
+      "messages": [
+        {
+          "from": "rutaamigosara@yopmail.com",
+          "sentAt": "2026-11-04T19:00:00+01:00",
+          "body": "Hola, gente del trail urbano. La Casa de Campo tiene más sendas de lo que parece: aquí las vamos descubriendo."
+        },
+        {
+          "from": "rutaamigoalicia@yopmail.com",
+          "sentAt": "2026-11-04T19:20:00+01:00",
+          "body": "¡Por fin un grupo para esto! Yo llevo años entrenando por Garabitas."
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-05T08:00:00+01:00",
+          "body": "¿Hace falta zapatilla de trail o vale la de asfalto?"
+        },
+        {
+          "from": "rutaamigoalicia@yopmail.com",
+          "sentAt": "2026-11-05T08:12:00+01:00",
+          "body": "Para las pistas vale la de asfalto. Para las bajadas de Garabitas, mejor trail.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigosara@yopmail.com",
+          "sentAt": "2026-11-17T21:00:00+01:00",
+          "body": "El domingo 22 subimos a Garabitas desde el lago. ¡Apuntaos!"
+        },
+        {
+          "from": "rutaamigorocio@yopmail.com",
+          "sentAt": "2026-11-22T12:30:00+01:00",
+          "body": "Ha sido precioso. No sabía que había pinares así a diez minutos de casa."
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-22T13:10:00+01:00",
+          "body": "Me la perdí, pero me apunto a la siguiente. ¿Habrá nocturna?"
+        },
+        {
+          "from": "rutaamigoalicia@yopmail.com",
+          "sentAt": "2026-11-22T13:30:00+01:00",
+          "body": "Sí, el 17 de diciembre por la tarde. Con frontal, que a las 19:30 ya es noche cerrada.",
+          "replyTo": 6
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-29T17:45:00+01:00",
+          "body": "¿Alguien me recomienda un frontal que no cueste un riñón?"
+        },
+        {
+          "from": "rutaamigosara@yopmail.com",
+          "sentAt": "2026-11-29T18:05:00+01:00",
+          "body": "Con 300 lúmenes te sobra para la Casa de Campo. Que tenga batería recargable."
+        },
+        {
+          "from": "rutaamigoalicia@yopmail.com",
+          "sentAt": "2026-12-02T20:15:00+01:00",
+          "body": "He visto jabalíes cerca del Batán. Nada grave, pero mejor no ir con comida en la mano 🐗"
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-12-02T20:30:00+01:00",
+          "body": "Tomo nota 😅"
+        }
+      ]
+    },
+    {
+      "group": "trail-guadarrama",
+      "messages": [
+        {
+          "from": "rutaamigocarlos@yopmail.com",
+          "sentAt": "2026-11-01T10:00:00+01:00",
+          "body": "Arrancamos el grupo de Trail Guadarrama. Salidas largas de fin de semana por la sierra, nivel medio-alto."
+        },
+        {
+          "from": "rutaamigopablo@yopmail.com",
+          "sentAt": "2026-11-01T10:30:00+01:00",
+          "body": "Buen invento, Carlos. Yo me encargo de los verticales."
+        },
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-11-03T18:00:00+01:00",
+          "body": "Propongo Peñalara el sábado 14 desde Cotos, por la cara norte."
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-11-03T18:20:00+01:00",
+          "body": "¿Cómo estará arriba? El año pasado por estas fechas ya había hielo."
+        },
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-11-03T18:35:00+01:00",
+          "body": "Lo miramos el jueves. Si hay hielo, nos damos la vuelta en Dos Hermanas.",
+          "replyTo": 3
+        },
+        {
+          "from": "rutaamigoirene@yopmail.com",
+          "sentAt": "2026-11-14T16:40:00+01:00",
+          "body": "Peñalara sin viento y con mar de nubes. Día de los que no se olvidan."
+        },
+        {
+          "from": "rutaamigocarlos@yopmail.com",
+          "sentAt": "2026-11-14T17:00:00+01:00",
+          "body": "Brutal. El sábado 28 hacemos la Cuerda Larga entera, para quien se anime."
+        },
+        {
+          "from": "rutaamigosergio@yopmail.com",
+          "sentAt": "2026-11-14T17:30:00+01:00",
+          "body": "¿Cómo organizamos los coches? Se acaba en La Morcuera."
+        },
+        {
+          "from": "rutaamigocarlos@yopmail.com",
+          "sentAt": "2026-11-14T17:45:00+01:00",
+          "body": "Dejamos un coche en La Morcuera el viernes por la tarde y salimos todos desde Navacerrada.",
+          "replyTo": 7
+        },
+        {
+          "from": "rutaamigoivan@yopmail.com",
+          "sentAt": "2026-11-28T18:20:00+01:00",
+          "body": "Cuerda Larga hecha. Las piernas me dicen que 25 km por los cordales no son 25 km normales."
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-11-28T18:45:00+01:00",
+          "body": "Vaya ventolera en Asómate de Hoyos. ¡Pero qué día!"
+        },
+        {
+          "from": "rutaamigojorge@yopmail.com",
+          "sentAt": "2026-11-29T09:00:00+01:00",
+          "body": "Gracias por el coche, Carlos. Para enero he creado la calzada romana desde Cercedilla."
+        },
+        {
+          "from": "rutaamigoivan@yopmail.com",
+          "sentAt": "2026-12-01T20:00:00+01:00",
+          "body": "Abantos el sábado 19. Si nieva, crampones ligeros; si no, zapatilla normal."
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-12-01T20:20:00+01:00",
+          "body": "Me apunto. ¿Alguien que salga desde Madrid y tenga hueco en el coche?"
+        },
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-12-01T20:31:00+01:00",
+          "body": "Yo salgo de Moncloa a las 8. Tengo dos plazas.",
+          "replyTo": 13
+        },
+        {
+          "from": "rutaamigopablo@yopmail.com",
+          "sentAt": "2026-12-03T07:30:00+01:00",
+          "body": "He subido el entreno largo para el ultra de febrero. Ya sé que queda lejos, pero así nos vamos organizando."
+        }
+      ]
+    },
+    {
+      "group": "senderistas-de-la-pedriza",
+      "messages": [
+        {
+          "from": "rutaamigomarta@yopmail.com",
+          "sentAt": "2026-11-02T09:00:00+01:00",
+          "body": "Bienvenidos a Senderistas de La Pedriza. Rutas para disfrutar del granito sin prisas."
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-02T09:30:00+01:00",
+          "body": "Qué ilusión, La Pedriza es mi sitio favorito de Madrid."
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-11-02T11:00:00+01:00",
+          "body": "¿Hay que llegar muy pronto para aparcar en Canto Cochino?"
+        },
+        {
+          "from": "rutaamigoirene@yopmail.com",
+          "sentAt": "2026-11-02T11:15:00+01:00",
+          "body": "Los fines de semana se cierra el acceso cuando se llena. Antes de las 9 vas bien.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigomarta@yopmail.com",
+          "sentAt": "2026-11-16T19:00:00+01:00",
+          "body": "Circular por el Refugio Giner el sábado 21. Comemos en el refugio."
+        },
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-11-16T19:30:00+01:00",
+          "body": "¿Cuántas horas calculas?"
+        },
+        {
+          "from": "rutaamigomarta@yopmail.com",
+          "sentAt": "2026-11-16T19:40:00+01:00",
+          "body": "Unas cinco con paradas. Nivel medio, sin trepadas.",
+          "replyTo": 5
+        },
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-11-21T17:00:00+01:00",
+          "body": "Qué día más bonito. Gracias, Marta, por esperarme en las subidas."
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-21T17:30:00+01:00",
+          "body": "Os paso las fotos por aquí mañana, que tengo el móvil a cero."
+        },
+        {
+          "from": "rutaamigoirene@yopmail.com",
+          "sentAt": "2026-11-27T20:00:00+01:00",
+          "body": "El 12 de diciembre subimos a El Yelmo. La gatera del final es opcional 😄"
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-11-27T20:20:00+01:00",
+          "body": "¡Apuntada! ¿La gatera da mucho miedo?"
+        },
+        {
+          "from": "rutaamigoirene@yopmail.com",
+          "sentAt": "2026-11-27T20:28:00+01:00",
+          "body": "Es estrecha pero corta. Quien no quiera, espera abajo con las vistas.",
+          "replyTo": 10
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-12-02T18:00:00+01:00",
+          "body": "Para enero propongo un paseo fácil a la Charca Verde, que se pueda venir con perro."
+        }
+      ]
+    },
+    {
+      "group": "club-montana-cercedilla",
+      "messages": [
+        {
+          "from": "rutaamigojorge@yopmail.com",
+          "sentAt": "2026-11-03T20:00:00+01:00",
+          "body": "Hola a todos. El club sale desde Cercedilla y el Puerto de Navacerrada: senderismo de montaña y algo de trail."
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-11-03T20:30:00+01:00",
+          "body": "Propongo Siete Picos a finales de mes. Hace mucho que no cresteamos."
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-11-04T08:00:00+01:00",
+          "body": "Me apunto. ¿Domingo 29?"
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-11-04T08:20:00+01:00",
+          "body": "Perfecto, el 29 a las 9 en el Puerto de Navacerrada.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-11-29T16:00:00+01:00",
+          "body": "Siete Picos con niebla y sol a ratos. Qué maravilla."
+        },
+        {
+          "from": "rutaamigocarlos@yopmail.com",
+          "sentAt": "2026-11-29T16:30:00+01:00",
+          "body": "Me la perdí por la Cuerda Larga del sábado. ¿Repetimos en primavera?"
+        },
+        {
+          "from": "rutaamigojorge@yopmail.com",
+          "sentAt": "2026-11-30T10:00:00+01:00",
+          "body": "El 20 de diciembre bajamos el Camino Schmid y volvemos en tren desde Cercedilla."
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-11-30T10:20:00+01:00",
+          "body": "La he creado yo. ¿Comida en el valle o de vuelta en el pueblo?"
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-11-30T10:45:00+01:00",
+          "body": "En el pueblo, que en diciembre en la Fuenfría hace frío.",
+          "replyTo": 7
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-12-02T19:00:00+01:00",
+          "body": "Para febrero he creado un trail corto por la Fuenfría, para quien quiera probar a correr por el monte."
+        }
+      ]
+    },
+    {
+      "group": "grupeta-puertos-de-madrid",
+      "messages": [
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-11-01T18:00:00+01:00",
+          "body": "Grupeta de puertos: Navacerrada, Morcuera, Canencia, Cotos… Salimos los sábados."
+        },
+        {
+          "from": "rutaamigoandres@yopmail.com",
+          "sentAt": "2026-11-01T18:15:00+01:00",
+          "body": "¡Por fin! Me encargo de las rutas de Miraflores."
+        },
+        {
+          "from": "rutaamigomiguel@yopmail.com",
+          "sentAt": "2026-11-02T09:00:00+01:00",
+          "body": "Yo voy más tranquilo, pero me apunto a las salidas de llano."
+        },
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-11-02T09:20:00+01:00",
+          "body": "Para ti la grupeta no-drop de enero por El Pardo, Miguel 😉",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigohugo@yopmail.com",
+          "sentAt": "2026-11-07T14:00:00+01:00",
+          "body": "Navacerrada hecho. Arriba hacía un frío de narices."
+        },
+        {
+          "from": "rutaamigoandres@yopmail.com",
+          "sentAt": "2026-11-07T14:20:00+01:00",
+          "body": "Para la próxima, chaleco y guantes largos en la bajada, que se nos quedaron las manos heladas."
+        },
+        {
+          "from": "rutaamigopatricia@yopmail.com",
+          "sentAt": "2026-11-20T21:00:00+01:00",
+          "body": "Hola, soy nueva en la grupeta. ¿El 6 de diciembre es muy duro?"
+        },
+        {
+          "from": "rutaamigoandres@yopmail.com",
+          "sentAt": "2026-11-20T21:15:00+01:00",
+          "body": "Son dos puertos, unos 70 km. Si subes Navacerrada a tu ritmo, la acabas.",
+          "replyTo": 6
+        },
+        {
+          "from": "rutaamigopatricia@yopmail.com",
+          "sentAt": "2026-11-20T21:20:00+01:00",
+          "body": "Pues me apunto. Si me quedo, que me esperen arriba 😅"
+        },
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-12-01T19:00:00+01:00",
+          "body": "Previsión para el domingo 6 en Miraflores: 2 grados a las 9:30. Ropa de invierno, sí o sí."
+        },
+        {
+          "from": "rutaamigohugo@yopmail.com",
+          "sentAt": "2026-12-01T19:30:00+01:00",
+          "body": "Llevo termo de café para arriba ☕"
+        },
+        {
+          "from": "rutaamigomiguel@yopmail.com",
+          "sentAt": "2026-12-03T08:00:00+01:00",
+          "body": "He creado la no-drop del 17 de enero. Ritmo de paseo, nadie se queda atrás."
+        }
+      ]
+    },
+    {
+      "group": "mtb-collado-villalba",
+      "messages": [
+        {
+          "from": "rutaamigoalberto@yopmail.com",
+          "sentAt": "2026-11-05T20:00:00+01:00",
+          "body": "Grupo de MTB, gravel y enduro desde Villalba. Casco siempre, risas también."
+        },
+        {
+          "from": "rutaamigoruben@yopmail.com",
+          "sentAt": "2026-11-05T20:20:00+01:00",
+          "body": "Buenas. Yo traigo la gravel y la de enduro, según toque."
+        },
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-11-06T08:00:00+01:00",
+          "body": "Me apunto al MTB del domingo 15, aunque yo soy más de carretera."
+        },
+        {
+          "from": "rutaamigoalberto@yopmail.com",
+          "sentAt": "2026-11-15T13:30:00+01:00",
+          "body": "Buena salida por la Dehesa Boyal. Javier, ¡para ser de carretera bajas como un tiro!",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-11-15T13:45:00+01:00",
+          "body": "Bajé con los ojos cerrados, no te creas 😂"
+        },
+        {
+          "from": "rutaamigoruben@yopmail.com",
+          "sentAt": "2026-11-29T19:00:00+01:00",
+          "body": "Gravel alrededor de Santillana el 13 de diciembre. Ruta preciosa con La Pedriza de fondo."
+        },
+        {
+          "from": "rutaamigoandres@yopmail.com",
+          "sentAt": "2026-11-29T19:15:00+01:00",
+          "body": "¿Se puede hacer con bici de carretera con cubiertas de 32?"
+        },
+        {
+          "from": "rutaamigoruben@yopmail.com",
+          "sentAt": "2026-11-29T19:25:00+01:00",
+          "body": "Hay tramos de piedra suelta. Mejor 38 o más.",
+          "replyTo": 6
+        },
+        {
+          "from": "rutaamigoalberto@yopmail.com",
+          "sentAt": "2026-12-03T18:00:00+01:00",
+          "body": "El enduro de enero ya está creado. Protecciones recomendadas, las bajadas son serias."
+        }
+      ]
+    },
+    {
+      "group": "running-alcobendas-sanse",
+      "messages": [
+        {
+          "from": "rutaamigoalvaro@yopmail.com",
+          "sentAt": "2026-11-10T20:00:00+01:00",
+          "body": "Hola, corredores del norte. Rodajes por Valdelasfuentes y el carril bici hacia Sanse."
+        },
+        {
+          "from": "rutaamigodavid@yopmail.com",
+          "sentAt": "2026-11-10T20:30:00+01:00",
+          "body": "Genial, así no tengo que bajar a Madrid para correr acompañado."
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-11T08:00:00+01:00",
+          "body": "Yo trabajo en Alcobendas: me viene perfecto alguna salida después del curro."
+        },
+        {
+          "from": "rutaamigoalvaro@yopmail.com",
+          "sentAt": "2026-11-22T12:00:00+01:00",
+          "body": "Buen rodaje hoy. Diez kilómetros a 5:15, bastante fresquitos."
+        },
+        {
+          "from": "rutaamigodavid@yopmail.com",
+          "sentAt": "2026-11-22T12:30:00+01:00",
+          "body": "Para enero propongo ritmos de 10K. ¿Alguien corre la carrera de Alcobendas?"
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-22T12:45:00+01:00",
+          "body": "¡Yo! Me apunto a esos ritmos.",
+          "replyTo": 4
+        },
+        {
+          "from": "rutaamigodavid@yopmail.com",
+          "sentAt": "2026-12-02T19:00:00+01:00",
+          "body": "Creada la cita del 9 de enero: 3 × 3 km a ritmo de 10K."
+        }
+      ]
+    },
+    {
+      "group": "caminantes-sierra-norte",
+      "messages": [
+        {
+          "from": "rutaamigoelena@yopmail.com",
+          "sentAt": "2026-11-02T10:00:00+01:00",
+          "body": "Caminantes de la Sierra Norte: pueblos de pizarra, hayedos y caminos ganaderos."
+        },
+        {
+          "from": "rutaamigosilvia@yopmail.com",
+          "sentAt": "2026-11-02T10:30:00+01:00",
+          "body": "Qué bonito. El 28 propongo El Paular y Las Presillas, que en otoño está espectacular."
+        },
+        {
+          "from": "rutaamigofernando@yopmail.com",
+          "sentAt": "2026-11-03T12:00:00+01:00",
+          "body": "Me apunto. ¿Se puede comer en Rascafría después?"
+        },
+        {
+          "from": "rutaamigosilvia@yopmail.com",
+          "sentAt": "2026-11-03T12:15:00+01:00",
+          "body": "Sí, hay un par de sitios en la plaza. Reservamos para quien quiera.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-28T17:00:00+01:00",
+          "body": "Qué colores en el valle. Gracias, Silvia."
+        },
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-11-29T10:00:00+01:00",
+          "body": "El 12 de diciembre vamos al Hayedo de Montejo. Hay que reservar plaza en el centro de recursos."
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-11-29T10:30:00+01:00",
+          "body": "¿Lo reservas tú para todos o cada uno el suyo?"
+        },
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-11-29T10:40:00+01:00",
+          "body": "Lo reservo yo para el grupo. Apuntaos a la cita antes del lunes y así sé cuántos somos.",
+          "replyTo": 6
+        },
+        {
+          "from": "rutaamigoelena@yopmail.com",
+          "sentAt": "2026-12-03T19:00:00+01:00",
+          "body": "En febrero, etapa larga por el valle del Lozoya. Unos 22 km: llevad buen calzado."
+        }
+      ]
+    },
+    {
+      "group": "vertical-navacerrada",
+      "messages": [
+        {
+          "from": "rutaamigopablo@yopmail.com",
+          "sentAt": "2026-11-06T20:00:00+01:00",
+          "body": "Aquí se sube. Kilómetros verticales y desnivel del bueno."
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-11-06T20:15:00+01:00",
+          "body": "¡Por fin un grupo de locos como yo!"
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-11-07T09:00:00+01:00",
+          "body": "¿Bastones sí o no en la Bola del Mundo?"
+        },
+        {
+          "from": "rutaamigopablo@yopmail.com",
+          "sentAt": "2026-11-07T09:10:00+01:00",
+          "body": "Sí, en la pista de esquí ayudan mucho.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigojorge@yopmail.com",
+          "sentAt": "2026-11-21T13:00:00+01:00",
+          "body": "Bola del Mundo en 52 minutos. Me quedé sin aire, pero lo bajé de la hora."
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-11-21T13:15:00+01:00",
+          "body": "Bestia 🔥"
+        },
+        {
+          "from": "rutaamigopablo@yopmail.com",
+          "sentAt": "2026-11-21T13:30:00+01:00",
+          "body": "Muy bien todos. En enero, repeticiones de vertical; las ha creado Diego."
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-12-02T20:00:00+01:00",
+          "body": "¿Alguien tiene crampones de trail que me recomiende para enero?"
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-12-02T20:20:00+01:00",
+          "body": "Los de cadenas ligeras van genial para pistas heladas.",
+          "replyTo": 7
+        }
+      ]
+    },
+    {
+      "group": "corredoras-de-getafe",
+      "messages": [
+        {
+          "from": "rutaamigolaura@yopmail.com",
+          "sentAt": "2026-11-08T20:00:00+01:00",
+          "body": "Hola, chicas. Grupo para correr juntas por Getafe, a ritmo cómodo y sin presiones."
+        },
+        {
+          "from": "rutaamigobeatriz@yopmail.com",
+          "sentAt": "2026-11-08T20:30:00+01:00",
+          "body": "Me encanta. Yo vengo también del grupo del Retiro."
+        },
+        {
+          "from": "rutaamigoeva@yopmail.com",
+          "sentAt": "2026-11-09T09:00:00+01:00",
+          "body": "Hola, soy Eva. Acabo de tener a mi hija y quiero volver a correr poco a poco."
+        },
+        {
+          "from": "rutaamigolaura@yopmail.com",
+          "sentAt": "2026-11-09T09:20:00+01:00",
+          "body": "¡Bienvenida, Eva! Haremos alguna quedada entre semana con carrito.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigolaura@yopmail.com",
+          "sentAt": "2026-11-29T12:00:00+01:00",
+          "body": "Rodaje al Cerro de los Ángeles hecho. La subida final, durilla pero preciosa."
+        },
+        {
+          "from": "rutaamigoeva@yopmail.com",
+          "sentAt": "2026-11-29T12:20:00+01:00",
+          "body": "He creado la quedada del 15 de diciembre. Se puede venir con carrito 👶"
+        },
+        {
+          "from": "rutaamigobeatriz@yopmail.com",
+          "sentAt": "2026-11-29T12:40:00+01:00",
+          "body": "¡Allí estaré!"
+        }
+      ]
+    },
+    {
+      "group": "senderismo-tranquilo-madrid",
+      "messages": [
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-04T10:00:00+01:00",
+          "body": "Senderismo tranquilo: rutas sencillas, buen ambiente y paradas para hacer fotos."
+        },
+        {
+          "from": "rutaamigocarmen@yopmail.com",
+          "sentAt": "2026-11-04T10:30:00+01:00",
+          "body": "Justo lo que buscaba. Yo voy despacito, ¿eh?"
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-04T10:40:00+01:00",
+          "body": "Aquí nadie tiene prisa, Carmen 😊",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigofernando@yopmail.com",
+          "sentAt": "2026-11-08T18:00:00+01:00",
+          "body": "El sábado 14, Bosque de la Herrería y Silla de Felipe II. Llegamos en tren a El Escorial."
+        },
+        {
+          "from": "rutaamigocristina@yopmail.com",
+          "sentAt": "2026-11-14T15:30:00+01:00",
+          "body": "Qué bosque más bonito en otoño. Mil fotos."
+        },
+        {
+          "from": "rutaamigoelena@yopmail.com",
+          "sentAt": "2026-11-14T16:00:00+01:00",
+          "body": "Y qué vistas al monasterio. Gracias, Fernando."
+        },
+        {
+          "from": "rutaamigoelena@yopmail.com",
+          "sentAt": "2026-11-30T11:00:00+01:00",
+          "body": "El 19 de diciembre, Laguna Grande de Peñalara desde Cotos. Sin prisas."
+        },
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-11-30T11:30:00+01:00",
+          "body": "¿Hay mucha subida?"
+        },
+        {
+          "from": "rutaamigoelena@yopmail.com",
+          "sentAt": "2026-11-30T11:40:00+01:00",
+          "body": "Unos 300 metros, por un camino muy cómodo.",
+          "replyTo": 7
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-12-03T09:00:00+01:00",
+          "body": "Para febrero, Patones y el Pontón de la Oliva. El pueblo de pizarra negra merece la pena."
+        }
+      ]
+    },
+    {
+      "group": "trail-colmenar-viejo",
+      "messages": [
+        {
+          "from": "rutaamigosergio@yopmail.com",
+          "sentAt": "2026-11-03T19:00:00+01:00",
+          "body": "Trail por Colmenar y alrededores: dehesas, cerros y mucho cielo."
+        },
+        {
+          "from": "rutaamigomarina@yopmail.com",
+          "sentAt": "2026-11-03T19:30:00+01:00",
+          "body": "El domingo 8 hacemos la Dehesa de Navalvillar. Cuidado con las vacas 🐄"
+        },
+        {
+          "from": "rutaamigoirene@yopmail.com",
+          "sentAt": "2026-11-08T13:00:00+01:00",
+          "body": "Ruta preciosa. Las vacas, muy tranquilas, por cierto."
+        },
+        {
+          "from": "rutaamigohugo@yopmail.com",
+          "sentAt": "2026-11-20T20:00:00+01:00",
+          "body": "Hola, vengo de la bici. ¿Muy técnico el Cerro de San Pedro?"
+        },
+        {
+          "from": "rutaamigosergio@yopmail.com",
+          "sentAt": "2026-11-20T20:15:00+01:00",
+          "body": "Hay un tramo final de piedra, pero se sube andando si hace falta.",
+          "replyTo": 3
+        },
+        {
+          "from": "rutaamigosergio@yopmail.com",
+          "sentAt": "2026-12-02T21:00:00+01:00",
+          "body": "Recordad: este sábado 5 a las 9 en la estación de Colmenar."
+        }
+      ]
+    },
+    {
+      "group": "marcha-nordica-pozuelo",
+      "messages": [
+        {
+          "from": "rutaamigocristina@yopmail.com",
+          "sentAt": "2026-11-10T10:00:00+01:00",
+          "body": "Marcha nórdica en Pozuelo: técnica, buen ritmo y aire puro en el Monte del Pilar."
+        },
+        {
+          "from": "rutaamigocarmen@yopmail.com",
+          "sentAt": "2026-11-10T10:30:00+01:00",
+          "body": "¿Tenéis bastones de préstamo? No sé si me va a gustar."
+        },
+        {
+          "from": "rutaamigocristina@yopmail.com",
+          "sentAt": "2026-11-10T10:40:00+01:00",
+          "body": "Sí, llevo tres pares de sobra.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-22T13:00:00+01:00",
+          "body": "Me ha encantado. Se trabaja todo el cuerpo."
+        },
+        {
+          "from": "rutaamigocarmen@yopmail.com",
+          "sentAt": "2026-12-01T12:00:00+01:00",
+          "body": "He creado una cita de técnica para principiantes en enero. ¡Invitad a quien queráis!"
+        }
+      ]
+    },
+    {
+      "meetup": "rodaje-madrid-rio-8-nov-2026",
+      "messages": [
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-11-07T19:00:00+01:00",
+          "body": "Mañana a las 9:30 en el Puente del Rey, junto a la fuente."
+        },
+        {
+          "from": "rutaamigovictor@yopmail.com",
+          "sentAt": "2026-11-07T19:20:00+01:00",
+          "body": "Allí estaré. Voy despacito, que vuelvo de lesión."
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-11-07T19:35:00+01:00",
+          "body": "Pues vamos juntos, Víctor 🙂",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigorocio@yopmail.com",
+          "sentAt": "2026-11-08T09:20:00+01:00",
+          "body": "Llegando, cinco minutos."
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-11-08T11:45:00+01:00",
+          "body": "¡Gracias por el rodaje! ¿Repetimos el domingo que viene?"
+        }
+      ]
+    },
+    {
+      "meetup": "penalara-cara-norte-14-nov-2026",
+      "messages": [
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-11-12T20:00:00+01:00",
+          "body": "Previsión para el sábado: despejado y algo de viento arriba. Sin hielo de momento."
+        },
+        {
+          "from": "rutaamigoteresa@yopmail.com",
+          "sentAt": "2026-11-12T20:15:00+01:00",
+          "body": "Genial. ¿Cortavientos y guantes?"
+        },
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-11-12T20:20:00+01:00",
+          "body": "Sí, y una capa de abrigo para la cumbre.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigopablo@yopmail.com",
+          "sentAt": "2026-11-14T07:50:00+01:00",
+          "body": "En Cotos ya. El parking está casi vacío."
+        },
+        {
+          "from": "rutaamigoirene@yopmail.com",
+          "sentAt": "2026-11-14T16:10:00+01:00",
+          "body": "Fotos de la cumbre subidas a la cita. ¡Qué día!"
+        }
+      ]
+    },
+    {
+      "meetup": "pedriza-refugio-giner-21-nov-2026",
+      "messages": [
+        {
+          "from": "rutaamigomarta@yopmail.com",
+          "sentAt": "2026-11-19T19:00:00+01:00",
+          "body": "Recordad: comida para el refugio, agua y calzado de montaña."
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-11-19T19:30:00+01:00",
+          "body": "¿Bastones?"
+        },
+        {
+          "from": "rutaamigomarta@yopmail.com",
+          "sentAt": "2026-11-19T19:40:00+01:00",
+          "body": "Opcionales. Para la bajada vienen bien.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-11-21T08:30:00+01:00",
+          "body": "Salgo de Tres Cantos, ¿alguien quiere que le recoja?"
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-11-21T08:35:00+01:00",
+          "body": "¡Yo! Estoy en la rotonda de la entrada.",
+          "replyTo": 3
+        },
+        {
+          "from": "rutaamigooscar@yopmail.com",
+          "sentAt": "2026-11-21T17:15:00+01:00",
+          "body": "Gracias a todos, gran día."
+        }
+      ]
+    },
+    {
+      "meetup": "puerto-navacerrada-7-nov-2026",
+      "messages": [
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-11-06T19:00:00+01:00",
+          "body": "Mañana a las 9 en la estación. Subimos cada uno a su ritmo y reagrupamos arriba."
+        },
+        {
+          "from": "rutaamigomiguel@yopmail.com",
+          "sentAt": "2026-11-06T19:30:00+01:00",
+          "body": "Llevo cámara de repuesto y bomba por si acaso."
+        },
+        {
+          "from": "rutaamigohugo@yopmail.com",
+          "sentAt": "2026-11-07T08:50:00+01:00",
+          "body": "Aparcado frente a la estación."
+        },
+        {
+          "from": "rutaamigoandres@yopmail.com",
+          "sentAt": "2026-11-07T13:40:00+01:00",
+          "body": "Brutal la subida. La próxima, Morcuera."
+        }
+      ]
+    },
+    {
+      "meetup": "cuerda-larga-28-nov-2026",
+      "messages": [
+        {
+          "from": "rutaamigocarlos@yopmail.com",
+          "sentAt": "2026-11-27T18:00:00+01:00",
+          "body": "Coche dejado en La Morcuera. Mañana a las 8 en el Puerto de Navacerrada."
+        },
+        {
+          "from": "rutaamigosergio@yopmail.com",
+          "sentAt": "2026-11-27T18:30:00+01:00",
+          "body": "¿Avituallamiento en algún sitio?"
+        },
+        {
+          "from": "rutaamigocarlos@yopmail.com",
+          "sentAt": "2026-11-27T18:40:00+01:00",
+          "body": "Ninguno: lleva todo desde el principio. Calcula 1,5 litros como mínimo.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigoivan@yopmail.com",
+          "sentAt": "2026-11-28T07:45:00+01:00",
+          "body": "Llegando al puerto. Hace un frío que pela 🥶"
+        },
+        {
+          "from": "rutaamigodiego@yopmail.com",
+          "sentAt": "2026-11-28T17:50:00+01:00",
+          "body": "Vaya pedazo de travesía. Gracias, Carlos, por organizarla."
+        }
+      ]
+    },
+    {
+      "meetup": "paular-presillas-28-nov-2026",
+      "messages": [
+        {
+          "from": "rutaamigosilvia@yopmail.com",
+          "sentAt": "2026-11-27T19:00:00+01:00",
+          "body": "Mañana a las 10 en la puerta del monasterio. He reservado mesa en la plaza para las 14:30."
+        },
+        {
+          "from": "rutaamigofernando@yopmail.com",
+          "sentAt": "2026-11-27T19:20:00+01:00",
+          "body": "¡Perfecto! Llevo mi perra, que se porta muy bien."
+        },
+        {
+          "from": "rutaamigoelena@yopmail.com",
+          "sentAt": "2026-11-28T16:00:00+01:00",
+          "body": "Qué bien hemos comido. Volvemos en primavera."
+        }
+      ]
+    },
+    {
+      "meetup": "tirada-larga-el-pardo-13-dic-2026",
+      "messages": [
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-12-01T20:00:00+01:00",
+          "body": "Pensad en el ritmo: vamos a 5:20-6:00. Si alguien quiere ir más rápido, que haga la vuelta progresiva."
+        },
+        {
+          "from": "rutaamigosara@yopmail.com",
+          "sentAt": "2026-12-01T20:30:00+01:00",
+          "body": "Yo haré los últimos 5 km a ritmo de medio maratón."
+        },
+        {
+          "from": "rutaamigovictor@yopmail.com",
+          "sentAt": "2026-12-02T09:00:00+01:00",
+          "body": "Para mí será la tirada más larga desde la lesión. Si me quedo, me doy la vuelta antes."
+        },
+        {
+          "from": "rutaamigoana@yopmail.com",
+          "sentAt": "2026-12-02T09:15:00+01:00",
+          "body": "Te acompaño, Víctor, sin problema.",
+          "replyTo": 2
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-12-03T18:00:00+01:00",
+          "body": "¿Hay sitio para dejar la mochila en el Puente de los Franceses?"
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-12-03T18:20:00+01:00",
+          "body": "Mejor no dejar nada. Riñonera con agua y llaves.",
+          "replyTo": 4
+        }
+      ]
+    },
+    {
+      "meetup": "iniciacion-retiro-10-dic-2026",
+      "messages": [
+        {
+          "from": "rutaamigobeatriz@yopmail.com",
+          "sentAt": "2026-12-01T19:00:00+01:00",
+          "body": "Bienvenidas y bienvenidos. Haremos 3 minutos trotando y 1 andando, hasta completar 30 minutos."
+        },
+        {
+          "from": "rutaamigopatricia@yopmail.com",
+          "sentAt": "2026-12-01T19:30:00+01:00",
+          "body": "¿Y si no aguanto?"
+        },
+        {
+          "from": "rutaamigobeatriz@yopmail.com",
+          "sentAt": "2026-12-01T19:35:00+01:00",
+          "body": "Andamos lo que haga falta. Aquí no se queda nadie atrás.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigolucia@yopmail.com",
+          "sentAt": "2026-12-02T08:00:00+01:00",
+          "body": "El grupo está lleno; quien se apunte ahora queda en lista de espera. Si alguien no puede ir, que se borre para dejar sitio."
+        }
+      ]
+    },
+    {
+      "meetup": "hayedo-montejo-12-dic-2026",
+      "messages": [
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-12-01T18:00:00+01:00",
+          "body": "Plazas del Hayedo reservadas para seis. Si alguien no puede ir, avisad cuanto antes."
+        },
+        {
+          "from": "rutaamigofernando@yopmail.com",
+          "sentAt": "2026-12-01T18:30:00+01:00",
+          "body": "¿Se puede ir con perro?"
+        },
+        {
+          "from": "rutaamigolorena@yopmail.com",
+          "sentAt": "2026-12-01T18:40:00+01:00",
+          "body": "No, en el hayedo no se permiten perros.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigopaula@yopmail.com",
+          "sentAt": "2026-12-02T10:00:00+01:00",
+          "body": "¿Alguien sale desde Madrid? Tengo tres plazas en el coche."
+        },
+        {
+          "from": "rutaamigonuria@yopmail.com",
+          "sentAt": "2026-12-02T10:30:00+01:00",
+          "body": "¡Yo! Te escribo por privado.",
+          "replyTo": 3
+        }
+      ]
+    },
+    {
+      "meetup": "trail-nocturno-casa-de-campo-17-dic-2026",
+      "messages": [
+        {
+          "from": "rutaamigoalicia@yopmail.com",
+          "sentAt": "2026-12-01T21:00:00+01:00",
+          "body": "Frontal obligatorio y algo reflectante. Salimos del Metro Lago a las 19:30 en punto."
+        },
+        {
+          "from": "rutaamigoraul@yopmail.com",
+          "sentAt": "2026-12-01T21:20:00+01:00",
+          "body": "Ya tengo frontal nuevo, gracias por los consejos 🔦"
+        },
+        {
+          "from": "rutaamigojose@yopmail.com",
+          "sentAt": "2026-12-02T08:00:00+01:00",
+          "body": "¿Cuánto tiempo calculáis?"
+        },
+        {
+          "from": "rutaamigoalicia@yopmail.com",
+          "sentAt": "2026-12-02T08:10:00+01:00",
+          "body": "Algo más de una hora. A las 21 estamos de vuelta.",
+          "replyTo": 2
+        }
+      ]
+    },
+    {
+      "meetup": "morcuera-canencia-6-dic-2026",
+      "messages": [
+        {
+          "from": "rutaamigoandres@yopmail.com",
+          "sentAt": "2026-12-02T19:00:00+01:00",
+          "body": "Previsión para el domingo: frío pero seco. Bajada de la Morcuera con chaleco."
+        },
+        {
+          "from": "rutaamigopatricia@yopmail.com",
+          "sentAt": "2026-12-02T19:30:00+01:00",
+          "body": "Un poco nerviosa, es mi primer doble puerto 😬"
+        },
+        {
+          "from": "rutaamigojavier@yopmail.com",
+          "sentAt": "2026-12-02T19:40:00+01:00",
+          "body": "Tranquila, en la cima de cada puerto se espera.",
+          "replyTo": 1
+        },
+        {
+          "from": "rutaamigohugo@yopmail.com",
+          "sentAt": "2026-12-03T08:00:00+01:00",
+          "body": "Termo de café confirmado para la cima ☕"
+        }
+      ]
+    }
+  ]
+}

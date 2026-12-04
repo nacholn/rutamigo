@@ -153,3 +153,13 @@ export async function activeUserIdsByEmail(emails: string[]): Promise<Map<string
   );
   return new Map(result.rows.map((r) => [r.email, r.user_id]));
 }
+
+/** id of each active group among `slugs`, keyed by slug. */
+export async function groupIdsBySlug(slugs: string[]): Promise<Map<string, string>> {
+  if (slugs.length === 0) return new Map();
+  const result = await query<{ id: string; slug: string }>(
+    '/* import:groups-by-slug */ SELECT id, slug FROM groups WHERE slug = ANY($1::text[]) AND is_active',
+    [slugs]
+  );
+  return new Map(result.rows.map((r) => [r.slug, r.id]));
+}

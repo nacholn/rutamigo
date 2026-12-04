@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, FileUp, Plus } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight, FileUp, MessageSquarePlus, Plus } from 'lucide-react';
 import { imageUrl, type AdminGroup, type AdminGroupStatus, type GroupPayload, type PaginatedData } from '@rutamigo/config';
 import { ConfirmDialog, SportBadge, toast } from '@rutamigo/ui';
 import { adminApi } from '@/lib/api';
@@ -98,6 +98,20 @@ export default function GroupsPage() {
           >
             <FileUp aria-hidden="true" />
             Importar
+          </Link>
+          <Link
+            href="/groups/import-meetups"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+          >
+            <CalendarPlus aria-hidden="true" />
+            Importar citas
+          </Link>
+          <Link
+            href="/groups/import-messages"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+          >
+            <MessageSquarePlus aria-hidden="true" />
+            Importar mensajes
           </Link>
           <Button onClick={() => setView({ kind: 'create' })}>
             <Plus aria-hidden="true" />

@@ -15,6 +15,7 @@ import {
   activeUserIdsByEmail,
   attachImportedImage,
   checkEnvelope,
+  groupIdsBySlug,
   invalidRow,
   isPlainObject,
   isReportRow,
@@ -137,15 +138,6 @@ async function routeExists(creator: string, title: string): Promise<boolean> {
     [creator, title]
   );
   return (result.rowCount ?? 0) > 0;
-}
-
-async function groupIdsBySlug(slugs: string[]): Promise<Map<string, string>> {
-  if (slugs.length === 0) return new Map();
-  const result = await query<{ id: string; slug: string }>(
-    '/* import:groups-by-slug */ SELECT id, slug FROM groups WHERE slug = ANY($1::text[]) AND is_active',
-    [slugs]
-  );
-  return new Map(result.rows.map((r) => [r.slug, r.id]));
 }
 
 async function attachPhoto(routeId: string, creator: string, photo: DemoImportPhoto): Promise<boolean> {

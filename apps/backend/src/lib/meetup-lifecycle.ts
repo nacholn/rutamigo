@@ -128,79 +128,89 @@ export async function createMeetup(viewer: string, body: Record<string, unknown>
   const parsed = parseMeetupPayload(await prefillFromRoute({ query }, body), { now, requireFuture: true });
   if (!parsed.ok) return fieldFailure(parsed);
   const p = parsed.value;
+  return withTransaction((client) => createMeetupInTx(client, viewer, p));
+}
 
-  return withTransaction(async (client) => {
-    const profile = (await getProfileStates([viewer], client)).get(viewer);
-    if (!profile) return meetupFailures.noProfile();
-    if (!(await activeSportSlugs([p.sport])).has(p.sport)) return meetupFailures.field('sport', 'invalid');
-    if (!(await getMunicipality(p.municipalityId))) return meetupFailures.field('municipalityId', 'not_found');
-    if (p.routeId && !(await routeExists(client, p.routeId))) return meetupFailures.field('routeId', 'not_found');
+/**
+ * The checks and inserts of createMeetup inside the caller's transaction (also used by the
+ * admin JSON import, which passes a fixed slug). `viewer` is the organiser.
+ */
+export async function createMeetupInTx(
+  client: Queryable,
+  viewer: string,
+  p: MeetupPayload,
+  options: { slug?: string } = {}
+): Promise<CreateResult> {
+  const profile = (await getProfileStates([viewer], client)).get(viewer);
+  if (!profile) return meetupFailures.noProfile();
+  if (!(await activeSportSlugs([p.sport])).has(p.sport)) return meetupFailures.field('sport', 'invalid');
+  if (!(await getMunicipality(p.municipalityId))) return meetupFailures.field('municipalityId', 'not_found');
+  if (p.routeId && !(await routeExists(client, p.routeId))) return meetupFailures.field('routeId', 'not_found');
 
-    let group: GroupContext | null = null;
-    if (p.groupId) {
-      const access = await getGroupAccess(viewer, p.groupId, client);
-      if (!access || !access.visible) return meetupFailures.field('groupId', 'not_found');
-      if (access.myStatus !== 'active') {
-        return meetupFailures.forbidden('group_membership_required', { groupId: access.id, groupSlug: access.slug });
-      }
-      group = await getGroupContext(client, p.groupId);
-      if (!group) return meetupFailures.field('groupId', 'not_found');
-      if (!group.sports.includes(p.sport)) return meetupFailures.field('sport', 'not_in_group');
+  let group: GroupContext | null = null;
+  if (p.groupId) {
+    const access = await getGroupAccess(viewer, p.groupId, client);
+    if (!access || !access.visible) return meetupFailures.field('groupId', 'not_found');
+    if (access.myStatus !== 'active') {
+      return meetupFailures.forbidden('group_membership_required', { groupId: access.id, groupSlug: access.slug });
     }
+    group = await getGroupContext(client, p.groupId);
+    if (!group) return meetupFailures.field('groupId', 'not_found');
+    if (!group.sports.includes(p.sport)) return meetupFailures.field('sport', 'not_in_group');
+  }
 
-    const visibility = resolveVisibility(p.visibility, group);
-    if (isFail(visibility)) return visibility;
-    const capacity = resolveCapacity(p.maxParticipants, group);
-    if (isFail(capacity)) return capacity;
+  const visibility = resolveVisibility(p.visibility, group);
+  if (isFail(visibility)) return visibility;
+  const capacity = resolveCapacity(p.maxParticipants, group);
+  if (isFail(capacity)) return capacity;
 
-    const id = randomUUID();
-    const slug = `${slugifyMeetupTitle(p.title)}-${id.slice(0, 8)}`;
-    await client.query(
-      `/* meetup:insert */ INSERT INTO meetups (
-         id, sport, discipline, group_id, route_id, created_by, title, slug, description,
-         starts_at, timezone, municipality_id, meeting_point_name, meeting_latitude, meeting_longitude,
-         distance_km, elevation_gain_m, estimated_minutes, level, pace_min_sec_per_km, pace_max_sec_per_km,
-         attributes, max_participants, visibility, instagram_url, facebook_url, strava_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21,
-               $22::jsonb, $23, $24, $25, $26, $27)`,
-      [
-        id,
-        p.sport,
-        p.discipline,
-        p.groupId,
-        p.routeId,
-        viewer,
-        p.title,
-        slug,
-        p.description,
-        p.startsAt,
-        p.timezone,
-        p.municipalityId,
-        p.meetingPointName,
-        p.meetingLatitude,
-        p.meetingLongitude,
-        p.distanceKm,
-        p.elevationGainM,
-        p.estimatedMinutes,
-        p.level,
-        p.paceMinSecPerKm,
-        p.paceMaxSecPerKm,
-        JSON.stringify(p.attributes),
-        capacity,
-        visibility,
-        p.instagramUrl,
-        p.facebookUrl,
-        p.stravaUrl,
-      ]
-    );
-    await client.query(
-      `/* meetup:organizer-rsvp */ INSERT INTO meetup_participants (meetup_id, user_id, status) VALUES ($1, $2, 'signed_up')`,
-      [id, viewer]
-    );
-    // The meetup's chat: organiser + the group's owner / admins.
-    await syncMeetupChatMembers(client, [id], null, { create: true });
-    return { ok: true, id, slug };
-  });
+  const id = randomUUID();
+  const slug = options.slug ?? `${slugifyMeetupTitle(p.title)}-${id.slice(0, 8)}`;
+  await client.query(
+    `/* meetup:insert */ INSERT INTO meetups (
+       id, sport, discipline, group_id, route_id, created_by, title, slug, description,
+       starts_at, timezone, municipality_id, meeting_point_name, meeting_latitude, meeting_longitude,
+       distance_km, elevation_gain_m, estimated_minutes, level, pace_min_sec_per_km, pace_max_sec_per_km,
+       attributes, max_participants, visibility, instagram_url, facebook_url, strava_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21,
+             $22::jsonb, $23, $24, $25, $26, $27)`,
+    [
+      id,
+      p.sport,
+      p.discipline,
+      p.groupId,
+      p.routeId,
+      viewer,
+      p.title,
+      slug,
+      p.description,
+      p.startsAt,
+      p.timezone,
+      p.municipalityId,
+      p.meetingPointName,
+      p.meetingLatitude,
+      p.meetingLongitude,
+      p.distanceKm,
+      p.elevationGainM,
+      p.estimatedMinutes,
+      p.level,
+      p.paceMinSecPerKm,
+      p.paceMaxSecPerKm,
+      JSON.stringify(p.attributes),
+      capacity,
+      visibility,
+      p.instagramUrl,
+      p.facebookUrl,
+      p.stravaUrl,
+    ]
+  );
+  await client.query(
+    `/* meetup:organizer-rsvp */ INSERT INTO meetup_participants (meetup_id, user_id, status) VALUES ($1, $2, 'signed_up')`,
+    [id, viewer]
+  );
+  // The meetup's chat: organiser + the group's owner / admins.
+  await syncMeetupChatMembers(client, [id], null, { create: true });
+  return { ok: true, id, slug };
 }
 
 // ── Update ───────────────────────────────────────────────────────────────────────
