@@ -226,7 +226,7 @@ function ReadyGroup({
           groupId={overview.id}
           groupName={overview.name}
           pathBase={overview.mainImagePathBase}
-          onChange={(mainImagePathBase) => onUpdate((o) => ({ ...o, mainImagePathBase }))}
+          onChange={(mainImagePathBase) => onUpdate((o) => ({ ...o, mainImagePathBase, mainImageCredit: null }))}
         />
       )}
 

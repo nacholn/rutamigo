@@ -48,7 +48,7 @@ export async function swapGroupMainImage(
       [groupId]
     );
     if (!current.rows[0]) return { found: false };
-    await db.query('/* image:group-main-set */ UPDATE groups SET main_image_path_base = $1 WHERE id = $2', [
+    await db.query('/* image:group-main-set */ UPDATE groups SET main_image_path_base = $1, main_image_credit = NULL WHERE id = $2', [
       pathBase,
       groupId,
     ]);

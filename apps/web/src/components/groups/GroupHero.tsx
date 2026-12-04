@@ -8,6 +8,7 @@ import { primaryGroupSport } from '@/lib/groups';
 import { NEUTRAL_AVATAR_TINT, SPORT_AVATAR_TINT } from '@/lib/social';
 import { cn, initials } from '@/lib/utils';
 import { ResponsiveImage } from '@/components/images/ResponsiveImage';
+import { PhotoCredit } from '@/components/images/PhotoCredit';
 import { PhotoGrid } from '@/components/images/PhotoGrid';
 import { GroupSportBadges } from './GroupSportBadges';
 
@@ -41,6 +42,7 @@ export function GroupHero({ group, children }: { group: GroupDetail; children?: 
           className="aspect-[3/1] w-full"
         />
       )}
+      {group.mainImagePathBase && <PhotoCredit credit={group.mainImageCredit} />}
       <div className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <span

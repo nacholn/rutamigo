@@ -120,6 +120,9 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
     Índice parcial `(name, id) WHERE is_active` para la búsqueda por nombre.
   - Desde `1801400000000`: índice parcial `groups_member_count_sort_idx (member_count DESC, name,
     id) WHERE is_active` para las listas con `sort=members` (orden y keyset).
+  - Desde `1801900000000`: `main_image_credit varchar(200)` («Autor · Licencia · Wikimedia
+    Commons» de una portada importada; NULL si la subió una persona). Se borra al cambiar la
+    portada. Ver [FEATURE_DEMO_IMPORT.md](../features/FEATURE_DEMO_IMPORT.md).
 - **group_sports**: PK `(group_id, sport)`, `levels[]` (vacío = todos), `discipline_slugs[]`,
   `is_primary`.
 - **group_members**: PK `(group_id, user_id)`, `role` (`owner | admin | member`), `status`
@@ -155,6 +158,8 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
     `main_image_path_base` vuelve a ella sin fotos) y `deleted_at` (borrado lógico cuando citas o
     citas fijas la usan). Índices parciales `WHERE deleted_at IS NULL`: `(created_at DESC, id DESC)`
     (keyset de las listas) y `(municipality_id, created_at)`.
+  - Desde `1801900000000`: `main_image_credit varchar(200)`, crédito de la foto principal
+    importada (se borra cuando la foto principal cambia).
 - **route_sports**: PK `(route_id, sport)`, `estimated_minutes`. La misma ruta puede servir para
   trail y para trekking con tiempos distintos. Desde `1801300000000`: `estimate_is_manual` (el
   autor escribió el tiempo; si no, se recalcula con `estimateMinutes`).

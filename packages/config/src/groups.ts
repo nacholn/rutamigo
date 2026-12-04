@@ -206,6 +206,8 @@ export interface GroupDetail extends GroupSummary {
    * image is `mainImagePathBase`. Optional so older clients and fixtures stay valid.
    */
   images?: string[];
+  /** «Autor · Licencia · Wikimedia Commons» of an imported cover; null for an uploaded one. */
+  mainImageCredit?: string | null;
   createdAt: string;
 }
 

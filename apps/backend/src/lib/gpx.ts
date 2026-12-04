@@ -325,3 +325,31 @@ export function sanitizeGpxName(name: unknown): string | null {
     .trim();
   return clean ? `${clean}.gpx` : null;
 }
+
+const escapeXml = (text: string) =>
+  text.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]!);
+
+/**
+ * A GPX 1.1 file with one track segment from `[lat, lon, ele?]` points (the JSON import writes
+ * its tracks this way, so they go through the same parser, stats and storage as an upload).
+ */
+export function buildGpx(points: ReadonlyArray<readonly number[]>, name: string): Buffer {
+  const trkpts = points
+    .map(([lat, lon, ele]) =>
+      ele === undefined ? `<trkpt lat="${lat}" lon="${lon}"/>` : `<trkpt lat="${lat}" lon="${lon}"><ele>${ele}</ele></trkpt>`
+    )
+    .join('\n      ');
+  return Buffer.from(
+    `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutamigo" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>${escapeXml(name)}</name>
+    <trkseg>
+      ${trkpts}
+    </trkseg>
+  </trk>
+</gpx>
+`,
+    'utf8'
+  );
+}

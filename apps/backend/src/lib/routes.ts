@@ -48,7 +48,7 @@ export const ROUTE_SUMMARY_COLUMNS = `r.id, r.slug, r.title, r.municipality_id, 
 export const ROUTE_DETAIL_COLUMNS = `${ROUTE_SUMMARY_COLUMNS},
        r.description, r.url, r.start_latitude, r.start_longitude, r.end_latitude, r.end_longitude,
        r.bbox, r.polyline, r.points_count, r.map_image_path_base, r.gpx_file_path, r.gpx_original_name,
-       r.updated_at, r.created_by, r.deleted_at`;
+       r.updated_at, r.created_by, r.deleted_at, r.main_image_credit`;
 
 export const ROUTE_JOIN = 'LEFT JOIN municipalities rmun ON rmun.id = r.municipality_id';
 
@@ -92,6 +92,8 @@ export interface RouteDetailRow extends RouteSummaryRow {
   updated_at: Date | string;
   created_by: string | null;
   deleted_at: Date | string | null;
+  /** Absent in older fixtures. */
+  main_image_credit?: string | null;
 }
 
 const num = (v: Num | undefined): number | null => (v === null || v === undefined ? null : Number(v));
@@ -147,6 +149,7 @@ export function toRouteDetailBase(row: RouteDetailRow) {
     mapImagePathBase: row.map_image_path_base,
     gpxUrl: row.gpx_file_path,
     gpxOriginalName: row.gpx_original_name,
+    mainImageCredit: row.main_image_credit ?? null,
     updatedAt: iso(row.updated_at) as string,
   };
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react';
 import { imageUrl, type AdminRoute, type AdminRouteStatus, type PaginatedData } from '@rutamigo/config';
 import { ConfirmDialog, SportBadge } from '@rutamigo/ui';
 import { adminApi } from '@/lib/api';
@@ -49,7 +50,15 @@ export default function RoutesPage() {
 
   return (
     <>
-      <PageTitle title="Rutas" subtitle={page ? `${total.toLocaleString('es-ES')} rutas` : undefined} />
+      <PageTitle title="Rutas" subtitle={page ? `${total.toLocaleString('es-ES')} rutas` : undefined}>
+        <Link
+          href="/routes/import"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+        >
+          <FileUp aria-hidden="true" />
+          Importar
+        </Link>
+      </PageTitle>
 
       {openId && (
         <RouteDetailPanel

@@ -1,0 +1,819 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "email": "rutaamigojose@yopmail.com",
+      "name": "José Martín",
+      "bio": "Corro por Madrid Río casi a diario y los domingos subo a la sierra.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road",
+            "urban"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 300
+        },
+        {
+          "sport": "trail",
+          "level": "beginner",
+          "disciplines": [
+            "short"
+          ],
+          "isPrimary": false,
+          "paceSecPerKm": 420
+        }
+      ]
+    },
+    {
+      "email": "rutaamigolucia@yopmail.com",
+      "name": "Lucía Fernández",
+      "bio": "Maratoniana en construcción. Me encantan los rodajes largos con charla.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "advanced",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 255
+        }
+      ]
+    },
+    {
+      "email": "rutaamigocarlos@yopmail.com",
+      "name": "Carlos Gómez",
+      "bio": "Vivo en Cercedilla: la Fuenfría es mi patio de recreo.",
+      "municipalityId": "28038",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "advanced",
+          "disciplines": [
+            "marathon",
+            "ultra"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 390
+        },
+        {
+          "sport": "trekking",
+          "level": "advanced",
+          "disciplines": [
+            "mountain"
+          ],
+          "isPrimary": false
+        }
+      ]
+    },
+    {
+      "email": "rutaamigomarta@yopmail.com",
+      "name": "Marta Ruiz",
+      "bio": "Escaladora reconvertida a senderista. La Pedriza me tiene enamorada.",
+      "municipalityId": "28082",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "advanced",
+          "disciplines": [
+            "mountain",
+            "hiking"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigojavier@yopmail.com",
+      "name": "Javier López",
+      "bio": "Ciclista de carretera, puertos y café en Navacerrada.",
+      "municipalityId": "28047",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "advanced",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 120
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoana@yopmail.com",
+      "name": "Ana Sánchez",
+      "bio": "Empecé a correr hace un año y no he parado. Busco grupo tranquilo.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "beginner",
+          "disciplines": [
+            "road",
+            "urban"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 400
+        }
+      ]
+    },
+    {
+      "email": "rutaamigopablo@yopmail.com",
+      "name": "Pablo Díaz",
+      "bio": "Kilómetros verticales y crestas. Cuanto más empinado, mejor.",
+      "municipalityId": "28093",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "advanced",
+          "disciplines": [
+            "vertical",
+            "skyrunning"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 420
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoelena@yopmail.com",
+      "name": "Elena Moreno",
+      "bio": "Guía de naturaleza en el valle del Lozoya.",
+      "municipalityId": "28120",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "hiking",
+            "long_distance"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigodavid@yopmail.com",
+      "name": "David Álvarez",
+      "bio": "Corro antes de trabajar por el parque de Andalucía.",
+      "municipalityId": "28006",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 320
+        }
+      ]
+    },
+    {
+      "email": "rutaamigolaura@yopmail.com",
+      "name": "Laura Romero",
+      "bio": "Corredora popular, 10K y medias. Me gusta entrenar en grupo.",
+      "municipalityId": "28065",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road",
+            "track"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 330
+        }
+      ]
+    },
+    {
+      "email": "rutaamigosergio@yopmail.com",
+      "name": "Sergio Navarro",
+      "bio": "Trail por el cerro de San Pedro y la Cuerda Larga.",
+      "municipalityId": "28045",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "short",
+            "marathon"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 450
+        },
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": false,
+          "paceSecPerKm": 310
+        }
+      ]
+    },
+    {
+      "email": "rutaamigocristina@yopmail.com",
+      "name": "Cristina Torres",
+      "bio": "Marcha nórdica tres días por semana. Buen ritmo y mejor ambiente.",
+      "municipalityId": "28115",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "beginner",
+          "disciplines": [
+            "nordic_walking"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigomiguel@yopmail.com",
+      "name": "Miguel Ramírez",
+      "bio": "Grupeta de los sábados y algún puerto entre semana.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "intermediate",
+          "disciplines": [
+            "road",
+            "gravel"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 150
+        }
+      ]
+    },
+    {
+      "email": "rutaamigosara@yopmail.com",
+      "name": "Sara Gil",
+      "bio": "Trail runner de Casa de Campo. Preparando mi primera maratón de montaña.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "short",
+            "marathon"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 430
+        },
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": false,
+          "paceSecPerKm": 315
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoalberto@yopmail.com",
+      "name": "Alberto Serrano",
+      "bio": "MTB por los pinares de Guadarrama y alguna enduro.",
+      "municipalityId": "28047",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "advanced",
+          "disciplines": [
+            "mtb",
+            "enduro"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 180
+        }
+      ]
+    },
+    {
+      "email": "rutaamigopaula@yopmail.com",
+      "name": "Paula Molina",
+      "bio": "Senderista de fin de semana. Siempre con la cámara.",
+      "municipalityId": "28038",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "hiking",
+            "mountain"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoraul@yopmail.com",
+      "name": "Raúl Ortega",
+      "bio": "Corredor de pista reconvertido al asfalto.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "advanced",
+          "disciplines": [
+            "track",
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 235
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoirene@yopmail.com",
+      "name": "Irene Delgado",
+      "bio": "Trail y montaña. Salgo desde Manzanares casi todos los findes.",
+      "municipalityId": "28082",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "short"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 440
+        },
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "mountain"
+          ],
+          "isPrimary": false
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoadrian@yopmail.com",
+      "name": "Adrián Castro",
+      "bio": "Corro por la laguna del Campillo y el parque regional del Sureste.",
+      "municipalityId": "28123",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road",
+            "cross_country"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 325
+        }
+      ]
+    },
+    {
+      "email": "rutaamigonuria@yopmail.com",
+      "name": "Nuria Rubio",
+      "bio": "Senderismo tranquilo, sin prisas y con bocadillo.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "beginner",
+          "disciplines": [
+            "hiking"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigodiego@yopmail.com",
+      "name": "Diego Marín",
+      "bio": "Esquí en invierno, trail en verano.",
+      "municipalityId": "28093",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "advanced",
+          "disciplines": [
+            "marathon",
+            "skyrunning"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 400
+        }
+      ]
+    },
+    {
+      "email": "rutaamigobeatriz@yopmail.com",
+      "name": "Beatriz Sanz",
+      "bio": "Corredora y madre de dos. Mis ratos de running son sagrados.",
+      "municipalityId": "28065",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "beginner",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 380
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoivan@yopmail.com",
+      "name": "Iván Iglesias",
+      "bio": "Monte Abantos es mi entrenamiento de cuestas.",
+      "municipalityId": "28131",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "short",
+            "vertical"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 460
+        },
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "mountain"
+          ],
+          "isPrimary": false
+        }
+      ]
+    },
+    {
+      "email": "rutaamigorocio@yopmail.com",
+      "name": "Rocío Medina",
+      "bio": "Running urbano y fotografía de calle.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "urban",
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 340
+        }
+      ]
+    },
+    {
+      "email": "rutaamigohugo@yopmail.com",
+      "name": "Hugo Garrido",
+      "bio": "Ciclismo de carretera y gravel por la sierra norte.",
+      "municipalityId": "28045",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "intermediate",
+          "disciplines": [
+            "road",
+            "gravel"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 160
+        }
+      ]
+    },
+    {
+      "email": "rutaamigosilvia@yopmail.com",
+      "name": "Silvia Cortés",
+      "bio": "Me crié en Rascafría y conozco cada senda del valle.",
+      "municipalityId": "28120",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "advanced",
+          "disciplines": [
+            "long_distance",
+            "mountain"
+          ],
+          "isPrimary": true
+        },
+        {
+          "sport": "trail",
+          "level": "beginner",
+          "disciplines": [
+            "short"
+          ],
+          "isPrimary": false,
+          "paceSecPerKm": 480
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoalvaro@yopmail.com",
+      "name": "Álvaro Santos",
+      "bio": "Corredor de medias maratones. Bajar de 1:30 es el objetivo.",
+      "municipalityId": "28006",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "advanced",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 265
+        }
+      ]
+    },
+    {
+      "email": "rutaamigocarmen@yopmail.com",
+      "name": "Carmen Guerrero",
+      "bio": "Marcha nórdica y senderismo suave.",
+      "municipalityId": "28115",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "beginner",
+          "disciplines": [
+            "nordic_walking",
+            "hiking"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoruben@yopmail.com",
+      "name": "Rubén Lozano",
+      "bio": "Del MTB al gravel. Rutas largas y tranquilas.",
+      "municipalityId": "28047",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "intermediate",
+          "disciplines": [
+            "gravel",
+            "mtb"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 170
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoalicia@yopmail.com",
+      "name": "Alicia Cano",
+      "bio": "Trail los domingos, pilates entre semana.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "beginner",
+          "disciplines": [
+            "short"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 480
+        }
+      ]
+    },
+    {
+      "email": "rutaamigooscar@yopmail.com",
+      "name": "Óscar Prieto",
+      "bio": "Montañero clásico. Cuerda Larga en todas las estaciones.",
+      "municipalityId": "28082",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "advanced",
+          "disciplines": [
+            "mountain"
+          ],
+          "isPrimary": true
+        },
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "marathon"
+          ],
+          "isPrimary": false,
+          "paceSecPerKm": 450
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoeva@yopmail.com",
+      "name": "Eva Méndez",
+      "bio": "Corro con mis amigas por el Cerro de los Ángeles.",
+      "municipalityId": "28065",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "intermediate",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 350
+        }
+      ]
+    },
+    {
+      "email": "rutaamigojorge@yopmail.com",
+      "name": "Jorge Calvo",
+      "bio": "Bombero y corredor de montaña.",
+      "municipalityId": "28038",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "advanced",
+          "disciplines": [
+            "ultra",
+            "marathon"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 380
+        }
+      ]
+    },
+    {
+      "email": "rutaamigopatricia@yopmail.com",
+      "name": "Patricia Vidal",
+      "bio": "Ciclismo urbano y escapadas a la sierra en bici.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "beginner",
+          "disciplines": [
+            "urban",
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 200
+        }
+      ]
+    },
+    {
+      "email": "rutaamigofernando@yopmail.com",
+      "name": "Fernando León",
+      "bio": "Senderismo por el Bosque de la Herrería y Abantos.",
+      "municipalityId": "28131",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "hiking",
+            "mountain"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigomarina@yopmail.com",
+      "name": "Marina Herrera",
+      "bio": "Trail corto y carreras por montaña de la Comunidad.",
+      "municipalityId": "28045",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "short"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 445
+        }
+      ]
+    },
+    {
+      "email": "rutaamigovictor@yopmail.com",
+      "name": "Víctor Peña",
+      "bio": "Corredor de cross y campo a través.",
+      "municipalityId": "28123",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "running",
+          "level": "advanced",
+          "disciplines": [
+            "cross_country",
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 250
+        }
+      ]
+    },
+    {
+      "email": "rutaamigolorena@yopmail.com",
+      "name": "Lorena Flores",
+      "bio": "Senderista de la Sierra Norte. Hayedos, pueblos y rutas largas.",
+      "municipalityId": "28079",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "hiking",
+            "long_distance"
+          ],
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoandres@yopmail.com",
+      "name": "Andrés Cabrera",
+      "bio": "Ciclista de puertos: Navacerrada, Morcuera, Canencia.",
+      "municipalityId": "28047",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "cycling",
+          "level": "advanced",
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 125
+        }
+      ]
+    },
+    {
+      "email": "rutaamigoteresa@yopmail.com",
+      "name": "Teresa Campos",
+      "bio": "Trail y senderismo por Navacerrada y la Maliciosa.",
+      "municipalityId": "28093",
+      "locale": "es",
+      "sports": [
+        {
+          "sport": "trail",
+          "level": "intermediate",
+          "disciplines": [
+            "short",
+            "vertical"
+          ],
+          "isPrimary": true,
+          "paceSecPerKm": 455
+        },
+        {
+          "sport": "trekking",
+          "level": "intermediate",
+          "disciplines": [
+            "mountain"
+          ],
+          "isPrimary": false
+        }
+      ]
+    }
+  ]
+}

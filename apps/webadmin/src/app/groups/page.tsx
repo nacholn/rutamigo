@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, FileUp, Plus } from 'lucide-react';
 import { imageUrl, type AdminGroup, type AdminGroupStatus, type GroupPayload, type PaginatedData } from '@rutamigo/config';
 import { ConfirmDialog, SportBadge, toast } from '@rutamigo/ui';
 import { adminApi } from '@/lib/api';
@@ -90,10 +91,19 @@ export default function GroupsPage() {
   return (
     <>
       <PageTitle title="Grupos" subtitle={page ? `${total.toLocaleString('es-ES')} grupos` : undefined}>
-        <Button onClick={() => setView({ kind: 'create' })}>
-          <Plus aria-hidden="true" />
-          Nuevo grupo
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/groups/import"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+          >
+            <FileUp aria-hidden="true" />
+            Importar
+          </Link>
+          <Button onClick={() => setView({ kind: 'create' })}>
+            <Plus aria-hidden="true" />
+            Nuevo grupo
+          </Button>
+        </div>
       </PageTitle>
 
       {view?.kind === 'create' && (

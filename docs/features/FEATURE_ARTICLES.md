@@ -159,6 +159,8 @@ Para cargar muchas noticias de una vez, en cualquier entorno: **Webadmin → Not
 (`/articles/import`). Se elige un `.json`, el panel lo valida con `dryRun` y enseña una fila por
 noticia (se crearía, ya existe o tiene un error). «Importar N noticias» las crea **como
 borrador**, para revisarlas y publicarlas a mano. **No hay script ni CLI**: es la única vía.
+El mismo patrón (y la descarga de fotos, en `lib/import-common.ts`) sirve para importar
+usuarios, grupos y rutas: ver [FEATURE_DEMO_IMPORT.md](FEATURE_DEMO_IMPORT.md).
 
 Los ficheros viven en el repo, en **`data/news-import/*.json`** (el primero,
 `2026-12-madrid.json`: 23 noticias de Madrid de septiembre a diciembre de 2026, en es + en). El

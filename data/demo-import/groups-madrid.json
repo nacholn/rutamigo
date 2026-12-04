@@ -1,0 +1,598 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "slug": "runners-madrid-rio",
+      "name": "Runners Madrid Río",
+      "type": "local",
+      "description": "Rodajes suaves a lo largo del río Manzanares, martes y jueves a las 19:30 desde el Puente del Rey. Todos los ritmos: nadie se queda atrás.",
+      "sports": [
+        {
+          "sport": "running",
+          "levels": [],
+          "disciplines": [
+            "road",
+            "urban"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigojose@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigoana@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigorocio@yopmail.com"
+        },
+        {
+          "email": "rutaamigoraul@yopmail.com"
+        },
+        {
+          "email": "rutaamigolucia@yopmail.com"
+        },
+        {
+          "email": "rutaamigosara@yopmail.com"
+        },
+        {
+          "email": "rutaamigovictor@yopmail.com"
+        }
+      ],
+      "municipalityId": "28079",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Madrid_in_May_2017_64.jpg/1920px-Madrid_in_May_2017_64.jpg",
+        "credit": "Nicolas Vigier · CC0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "corredores-del-retiro",
+      "name": "Corredores del Retiro",
+      "type": "local",
+      "description": "Vueltas al Retiro los sábados por la mañana y series en el Paseo de Coches. Ambiente de barrio y café al terminar.",
+      "sports": [
+        {
+          "sport": "running",
+          "levels": [
+            "beginner",
+            "intermediate"
+          ],
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigolucia@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigoana@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigorocio@yopmail.com"
+        },
+        {
+          "email": "rutaamigoraul@yopmail.com"
+        },
+        {
+          "email": "rutaamigojose@yopmail.com"
+        },
+        {
+          "email": "rutaamigobeatriz@yopmail.com"
+        },
+        {
+          "email": "rutaamigopatricia@yopmail.com"
+        }
+      ],
+      "municipalityId": "28079",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Monumento_a_Alfonso_XII_de_Espa%C3%B1a_en_los_Jardines_del_Retiro_-_04.jpg/1920px-Monumento_a_Alfonso_XII_de_Espa%C3%B1a_en_los_Jardines_del_Retiro_-_04.jpg",
+        "credit": "Carlos Delgado · CC BY-SA 3.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "trail-casa-de-campo",
+      "name": "Trail Casa de Campo",
+      "type": "local",
+      "description": "Entrenamos trail sin salir de Madrid: cuestas de Garabitas, sendas del lago y tiradas largas los domingos.",
+      "sports": [
+        {
+          "sport": "trail",
+          "levels": [],
+          "disciplines": [
+            "short"
+          ],
+          "isPrimary": true
+        },
+        {
+          "sport": "running",
+          "levels": [],
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": false
+        }
+      ],
+      "ownerEmail": "rutaamigosara@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigoalicia@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigojose@yopmail.com"
+        },
+        {
+          "email": "rutaamigoraul@yopmail.com"
+        },
+        {
+          "email": "rutaamigorocio@yopmail.com"
+        }
+      ],
+      "municipalityId": "28079",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Vista_parcial_del_Lago_de_la_Casa_de_Campo%2C_Madrid%2C_Espa%C3%B1a.jpg/1920px-Vista_parcial_del_Lago_de_la_Casa_de_Campo%2C_Madrid%2C_Espa%C3%B1a.jpg",
+        "credit": "siestecita · CC BY-SA 4.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "trail-guadarrama",
+      "name": "Trail Guadarrama",
+      "type": "general",
+      "description": "Carreras por montaña en la Sierra de Guadarrama: Cuerda Larga, Siete Picos, Peñalara. Salidas exigentes, nivel intermedio y avanzado.",
+      "sports": [
+        {
+          "sport": "trail",
+          "levels": [
+            "intermediate",
+            "advanced"
+          ],
+          "disciplines": [
+            "marathon",
+            "ultra",
+            "skyrunning"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigocarlos@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigopablo@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigodiego@yopmail.com"
+        },
+        {
+          "email": "rutaamigojorge@yopmail.com"
+        },
+        {
+          "email": "rutaamigosergio@yopmail.com"
+        },
+        {
+          "email": "rutaamigooscar@yopmail.com"
+        },
+        {
+          "email": "rutaamigoirene@yopmail.com"
+        },
+        {
+          "email": "rutaamigoteresa@yopmail.com"
+        },
+        {
+          "email": "rutaamigoivan@yopmail.com"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Sierra_de_Guadarrama._Al_fondo_la_%22Cuerda_Larga%22._Comunidad_de_Madrid._Espa%C3%B1a%2C_Spain.jpg/1920px-Sierra_de_Guadarrama._Al_fondo_la_%22Cuerda_Larga%22._Comunidad_de_Madrid._Espa%C3%B1a%2C_Spain.jpg",
+        "credit": "Carlos Teixidor Cadenas · CC BY 4.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "senderistas-de-la-pedriza",
+      "name": "Senderistas de La Pedriza",
+      "type": "local",
+      "description": "Rutas por La Pedriza y el embalse de Santillana. Salimos desde Canto Cochino; algunas trepadas fáciles.",
+      "sports": [
+        {
+          "sport": "trekking",
+          "levels": [],
+          "disciplines": [
+            "hiking",
+            "mountain"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigomarta@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigoirene@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigooscar@yopmail.com"
+        },
+        {
+          "email": "rutaamigonuria@yopmail.com"
+        },
+        {
+          "email": "rutaamigopaula@yopmail.com"
+        },
+        {
+          "email": "rutaamigolorena@yopmail.com"
+        }
+      ],
+      "municipalityId": "28082",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Embalse_de_Santillana_y_La_Pedriza_-_01.jpg/1920px-Embalse_de_Santillana_y_La_Pedriza_-_01.jpg",
+        "credit": "Carlos Delgado · CC BY-SA 3.0 ES · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "club-montana-cercedilla",
+      "name": "Club de Montaña Cercedilla",
+      "type": "club",
+      "description": "Club de montaña del valle de la Fuenfría: senderismo, trail y travesías invernales.",
+      "sports": [
+        {
+          "sport": "trekking",
+          "levels": [],
+          "disciplines": [
+            "mountain",
+            "hiking"
+          ],
+          "isPrimary": true
+        },
+        {
+          "sport": "trail",
+          "levels": [],
+          "disciplines": [
+            "short",
+            "marathon"
+          ],
+          "isPrimary": false
+        }
+      ],
+      "ownerEmail": "rutaamigojorge@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigocarlos@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigopaula@yopmail.com"
+        },
+        {
+          "email": "rutaamigoteresa@yopmail.com"
+        },
+        {
+          "email": "rutaamigodiego@yopmail.com"
+        }
+      ],
+      "municipalityId": "28038",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Cercedilla_1974.jpg/1920px-Cercedilla_1974.jpg",
+        "credit": "LBM1948 · CC BY-SA 4.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "grupeta-puertos-de-madrid",
+      "name": "Grupeta Puertos de Madrid",
+      "type": "general",
+      "description": "Salidas de carretera por los puertos de la sierra: Navacerrada, Morcuera, Canencia y Cotos. Grupo compacto, se espera en las cimas.",
+      "sports": [
+        {
+          "sport": "cycling",
+          "levels": [
+            "intermediate",
+            "advanced"
+          ],
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigojavier@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigoandres@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigomiguel@yopmail.com"
+        },
+        {
+          "email": "rutaamigohugo@yopmail.com"
+        },
+        {
+          "email": "rutaamigopatricia@yopmail.com"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2011-09-18_Puerto_de_la_Morcuera_-_panoramio.jpg/1920px-2011-09-18_Puerto_de_la_Morcuera_-_panoramio.jpg",
+        "credit": "Axel Schlaefer · CC BY-SA 3.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "mtb-collado-villalba",
+      "name": "MTB Collado Villalba",
+      "type": "local",
+      "description": "Bici de montaña por los pinares de Guadarrama y la dehesa de Villalba. Rutas de 2 a 4 horas.",
+      "sports": [
+        {
+          "sport": "cycling",
+          "levels": [],
+          "disciplines": [
+            "mtb",
+            "enduro",
+            "gravel"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigoalberto@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigoruben@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigojavier@yopmail.com"
+        },
+        {
+          "email": "rutaamigoandres@yopmail.com"
+        }
+      ],
+      "municipalityId": "28047",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Winter_on_the_Sierra_Guadarrama%2C_from_Alpedrete%2C_Spain_-_50479482791.jpg/1920px-Winter_on_the_Sierra_Guadarrama%2C_from_Alpedrete%2C_Spain_-_50479482791.jpg",
+        "credit": "David Mapletoft · CC BY 2.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "running-alcobendas-sanse",
+      "name": "Running Alcobendas Sanse",
+      "type": "local",
+      "description": "Corremos por Alcobendas y San Sebastián de los Reyes. Rodajes de 8 a 15 km y preparación de medias.",
+      "sports": [
+        {
+          "sport": "running",
+          "levels": [],
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigoalvaro@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigodavid@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigoraul@yopmail.com"
+        }
+      ],
+      "municipalityId": "28006"
+    },
+    {
+      "slug": "caminantes-sierra-norte",
+      "name": "Caminantes Sierra Norte",
+      "type": "local",
+      "description": "Senderismo por el valle del Lozoya y la Sierra Norte: El Paular, hayedos y pueblos con encanto.",
+      "sports": [
+        {
+          "sport": "trekking",
+          "levels": [],
+          "disciplines": [
+            "hiking",
+            "long_distance"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigoelena@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigosilvia@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigolorena@yopmail.com"
+        },
+        {
+          "email": "rutaamigonuria@yopmail.com"
+        },
+        {
+          "email": "rutaamigofernando@yopmail.com"
+        },
+        {
+          "email": "rutaamigopaula@yopmail.com"
+        }
+      ],
+      "municipalityId": "28120",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Valle_Alto_del_Lozoya_1978_01.jpg/1920px-Valle_Alto_del_Lozoya_1978_01.jpg",
+        "credit": "LBM1948 · CC BY-SA 4.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "vertical-navacerrada",
+      "name": "Vertical Navacerrada",
+      "type": "local",
+      "description": "Kilómetros verticales y skyrunning desde el puerto de Navacerrada: Bola del Mundo, Maliciosa y Siete Picos.",
+      "sports": [
+        {
+          "sport": "trail",
+          "levels": [
+            "advanced"
+          ],
+          "disciplines": [
+            "vertical",
+            "skyrunning"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigopablo@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigodiego@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigoteresa@yopmail.com"
+        },
+        {
+          "email": "rutaamigojorge@yopmail.com"
+        }
+      ],
+      "municipalityId": "28093",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Bola_del_Mundo%2C_Madrid%2C_Espa%C3%B1a%2C_2020_01.jpg/1920px-Bola_del_Mundo%2C_Madrid%2C_Espa%C3%B1a%2C_2020_01.jpg",
+        "credit": "Benjamín Núñez González · CC BY-SA 4.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "corredoras-de-getafe",
+      "name": "Corredoras de Getafe",
+      "type": "local",
+      "description": "Grupo de mujeres corredoras de Getafe. Rodajes por el Cerro de los Ángeles y el parque de la Alhóndiga.",
+      "sports": [
+        {
+          "sport": "running",
+          "levels": [
+            "beginner",
+            "intermediate"
+          ],
+          "disciplines": [
+            "road"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigolaura@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigobeatriz@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigoeva@yopmail.com"
+        }
+      ],
+      "municipalityId": "28065",
+      "sexes": [
+        "female"
+      ]
+    },
+    {
+      "slug": "senderismo-tranquilo-madrid",
+      "name": "Senderismo Tranquilo Madrid",
+      "type": "general",
+      "description": "Rutas fáciles y medias por la Comunidad de Madrid, sin prisas: hayedos, embalses y pueblos. Ideal para empezar.",
+      "sports": [
+        {
+          "sport": "trekking",
+          "levels": [
+            "beginner",
+            "intermediate"
+          ],
+          "disciplines": [
+            "hiking"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigonuria@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigolorena@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigocarmen@yopmail.com"
+        },
+        {
+          "email": "rutaamigocristina@yopmail.com"
+        },
+        {
+          "email": "rutaamigoelena@yopmail.com"
+        },
+        {
+          "email": "rutaamigofernando@yopmail.com"
+        }
+      ],
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Oto%C3%B1o_en_el_Hayedo_de_Montejo_%2830777813011%29.jpg/1920px-Oto%C3%B1o_en_el_Hayedo_de_Montejo_%2830777813011%29.jpg",
+        "credit": "Pablo Cabezos · CC BY 2.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "trail-colmenar-viejo",
+      "name": "Trail Colmenar Viejo",
+      "type": "local",
+      "description": "Trail por el cerro de San Pedro, la dehesa de Navalvillar y la Cuerda Larga desde Colmenar.",
+      "sports": [
+        {
+          "sport": "trail",
+          "levels": [],
+          "disciplines": [
+            "short",
+            "marathon"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigosergio@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigomarina@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigohugo@yopmail.com"
+        },
+        {
+          "email": "rutaamigoirene@yopmail.com"
+        }
+      ],
+      "municipalityId": "28045",
+      "cover": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Cerro_de_San_Pedro_2025-11.jpg/1920px-Cerro_de_San_Pedro_2025-11.jpg",
+        "credit": "Xauxa · CC BY-SA 4.0 · Wikimedia Commons"
+      }
+    },
+    {
+      "slug": "marcha-nordica-pozuelo",
+      "name": "Marcha Nórdica Pozuelo",
+      "type": "local",
+      "description": "Marcha nórdica por el Monte de Pozuelo y la Casa de Campo, lunes, miércoles y viernes a las 10:00.",
+      "sports": [
+        {
+          "sport": "trekking",
+          "levels": [],
+          "disciplines": [
+            "nordic_walking"
+          ],
+          "isPrimary": true
+        }
+      ],
+      "ownerEmail": "rutaamigocristina@yopmail.com",
+      "members": [
+        {
+          "email": "rutaamigocarmen@yopmail.com",
+          "role": "admin"
+        },
+        {
+          "email": "rutaamigonuria@yopmail.com"
+        }
+      ],
+      "municipalityId": "28115"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ export function RouteView({ slug }: { slug: string }) {
       </div>
     );
   }
-  return <ReadyRoute route={state.route} onCover={(mainImagePathBase) => update((r) => ({ ...r, mainImagePathBase }))} />;
+  return <ReadyRoute route={state.route} onCover={(mainImagePathBase) => update((r) => ({ ...r, mainImagePathBase, mainImageCredit: r.mainImagePathBase === mainImagePathBase ? r.mainImageCredit : null }))} />;
 }
 
 export function ReadyRoute({ route, onCover }: { route: RouteDetail; onCover?: (pathBase: string | null) => void }) {

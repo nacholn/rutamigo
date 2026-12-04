@@ -28,6 +28,8 @@ const optionalEnvVars = {
   EMAIL_FROM_NAME: 'Rutamigo',
   DEEPL_API_KEY: '',
   GOOGLE_TRANSLATE_API_KEY: '',
+  DEMO_IMPORT_ENABLED: '',
+  DEMO_USER_PASSWORD: '',
 } as const;
 
 type RequiredEnvVar = (typeof requiredEnvVars)[number];
@@ -111,6 +113,17 @@ export const env = {
   /** Google Cloud Translation v2 key. Article translation fallback. */
   get googleTranslateApiKey(): string {
     return getOptionalEnv('GOOGLE_TRANSLATE_API_KEY');
+  },
+  /**
+   * `true` only in PRE / local: allows the admin users import (creates real Supabase accounts
+   * with @yopmail.com addresses). Off in PRO. docs/features/FEATURE_DEMO_IMPORT.md.
+   */
+  get demoImportEnabled(): boolean {
+    return getOptionalEnv('DEMO_IMPORT_ENABLED') === 'true';
+  },
+  /** Password of every imported demo account (never in the JSON). */
+  get demoUserPassword(): string {
+    return getOptionalEnv('DEMO_USER_PASSWORD');
   },
 };
 

@@ -135,6 +135,8 @@ services:
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Rutamigo}
       DEEPL_API_KEY: ${DEEPL_API_KEY:-}
       GOOGLE_TRANSLATE_API_KEY: ${GOOGLE_TRANSLATE_API_KEY:-}
+      DEMO_IMPORT_ENABLED: ${DEMO_IMPORT_ENABLED:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
       FILES_STORAGE_PATH: /app/apps/backend/public/files
       IMAGES_STORAGE_PATH: /app/apps/backend/public/images
     volumes:

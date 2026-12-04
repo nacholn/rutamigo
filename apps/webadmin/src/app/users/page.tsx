@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react';
 import type { AdminUser, AdminUserStatus, PaginatedData, SportSlug } from '@rutamigo/config';
 import { ConfirmDialog, SportBadge, toast } from '@rutamigo/ui';
 import { adminApi } from '@/lib/api';
@@ -60,7 +61,15 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageTitle title="Usuarios" subtitle={page ? `${total.toLocaleString('es-ES')} con perfil` : undefined} />
+      <PageTitle title="Usuarios" subtitle={page ? `${total.toLocaleString('es-ES')} con perfil` : undefined}>
+        <Link
+          href="/users/import"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+        >
+          <FileUp aria-hidden="true" />
+          Importar
+        </Link>
+      </PageTitle>
 
       <Panel className="p-5">
         <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">

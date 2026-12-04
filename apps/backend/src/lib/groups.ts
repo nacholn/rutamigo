@@ -63,7 +63,7 @@ export const GROUP_SUMMARY_COLUMNS = `g.id, g.slug, g.name, g.type, g.visibility
 
 export const GROUP_DETAIL_COLUMNS = `${GROUP_SUMMARY_COLUMNS},
        g.description, g.website_url, g.instagram_url, g.max_meetup_participants,
-       g.attendance_enabled, g.sexes, g.show_join_confirmation, g.created_at,
+       g.attendance_enabled, g.sexes, g.show_join_confirmation, g.created_at, g.main_image_credit,
        ARRAY(SELECT gim.image_path_base FROM group_images gim WHERE gim.group_id = g.id
              ORDER BY gim.display_order, gim.created_at, gim.id) AS image_path_bases`;
 
@@ -114,6 +114,8 @@ export interface GroupDetailRow extends GroupSummaryRow {
   created_at: Date;
   /** Gallery path bases in display order (absent in older fixtures). */
   image_path_bases?: string[] | null;
+  /** Credit of an imported Commons cover (absent in older fixtures). */
+  main_image_credit?: string | null;
 }
 
 export const toGroupSport = (s: GroupSportRow): GroupSport => ({
@@ -156,6 +158,7 @@ export function toGroupDetail(row: GroupDetailRow): GroupDetail {
     sexes: row.sexes,
     showJoinConfirmation: row.show_join_confirmation,
     images: row.image_path_bases ?? [],
+    mainImageCredit: row.main_image_credit ?? null,
     createdAt: iso(row.created_at) as string,
   };
 }

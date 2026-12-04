@@ -5,9 +5,13 @@ import { ArrowDownRight, ArrowUpRight, Clock3, Hash, MapPin, Mountain, MountainS
 import { useLocale, useTranslations } from 'next-intl';
 import { formatRouteMinutes, type RouteSport, type RouteSummary } from '@rutamigo/config';
 import { SportBadge } from '@rutamigo/ui';
+import { PhotoCredit } from '@/components/images/PhotoCredit';
 import { ResponsiveImage } from '@/components/images/ResponsiveImage';
 
-type HeroData = Pick<RouteSummary, 'title' | 'municipality' | 'sports' | 'routeType' | 'terrain' | 'mainImagePathBase' | 'isPublished'>;
+type HeroData = Pick<RouteSummary, 'title' | 'municipality' | 'sports' | 'routeType' | 'terrain' | 'mainImagePathBase' | 'isPublished'> & {
+  /** Credit of an imported photo (route detail only). */
+  mainImageCredit?: string | null;
+};
 
 /** Title, cover (first photo or the generated map), sports, town, type and terrain chips. */
 export function RouteHero({ route, children }: { route: HeroData; children?: ReactNode }) {
@@ -18,6 +22,7 @@ export function RouteHero({ route, children }: { route: HeroData; children?: Rea
       {route.mainImagePathBase && (
         <ResponsiveImage pathBase={route.mainImagePathBase} alt="" size="medium" loading="eager" className="aspect-[1200/630] w-full" />
       )}
+      {route.mainImagePathBase && <PhotoCredit credit={route.mainImageCredit} />}
       <div className="space-y-3 p-5 sm:p-6">
         <ul className="flex flex-wrap gap-2" aria-label={t('detail.sports')}>
           {route.sports.map((s) => (

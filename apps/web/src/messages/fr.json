@@ -1488,6 +1488,7 @@
     }
   },
   "images": {
+    "photoCredit": "Photo : {credit}",
     "cancel": "Annuler",
     "fileError": "{name} : {error}",
     "unnamed": "Photo sans nom",

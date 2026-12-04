@@ -40,4 +40,5 @@ Una página `features/FEATURE_<NOMBRE>.md` por funcionalidad, a medida que se im
 - [FEATURE_IMAGES.md](features/FEATURE_IMAGES.md): subida y procesado de imágenes (WebP en varios tamaños), avatares, fotos de citas, imágenes de grupo y servicio por `/uploads/`.
 - [FEATURE_SEO.md](features/FEATURE_SEO.md): sitemap con citas futuras, grupos y rutas, y `<head>` propio de cada ficha pública (título, descripción, canonical, Open Graph, JSON-LD `SportsEvent` / `SportsOrganization`, 404 real).
 - [FEATURE_ARTICLES.md](features/FEATURE_ARTICLES.md): noticias en es/en (`/es/noticias` ↔ `/en/news`) desde webadmin, traducción automática (DeepL + Google), SEO (hreflang, JSON-LD, sitemap, RSS), «Novedades» y la web limitada a es/en.
+- [FEATURE_DEMO_IMPORT.md](features/FEATURE_DEMO_IMPORT.md): importar usuarios (cuentas Supabase @yopmail.com, solo PRE), grupos y rutas (track en puntos) desde el webadmin, con los JSON de Madrid en `data/demo-import/` para llenar PRE.
 - [FEATURE_THEME.md](features/FEATURE_THEME.md): modo claro / oscuro / sistema (cookie `ra_theme`, script antes de pintar, `ThemeContext`, `ThemeSelector`, color de la barra del navegador).

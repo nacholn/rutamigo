@@ -182,6 +182,8 @@ interface RouteDetailBase extends RouteSummary {
   /** `/uploads/files/routes/…gpx` (served as a download), null without GPX. */
   gpxUrl: string | null;
   gpxOriginalName: string | null;
+  /** «Autor · Licencia · Wikimedia Commons» of an imported main photo; null otherwise. */
+  mainImageCredit?: string | null;
   updatedAt: string;
 }
 

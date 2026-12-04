@@ -69,7 +69,10 @@ export async function insertRouteImages(viewer: string, routeId: string, pathBas
     const cover = await db.query<{ main_image_path_base: string | null }>(
       `/* route:image-cover */ UPDATE routes SET main_image_path_base = CASE
          WHEN main_image_path_base IS NULL OR main_image_path_base IS NOT DISTINCT FROM map_image_path_base THEN $2
-         ELSE main_image_path_base END
+         ELSE main_image_path_base END,
+         main_image_credit = CASE
+         WHEN main_image_path_base IS NULL OR main_image_path_base IS NOT DISTINCT FROM map_image_path_base THEN NULL
+         ELSE main_image_credit END
        WHERE id = $1 RETURNING main_image_path_base`,
       [routeId, pathBases[0]]
     );
@@ -108,7 +111,8 @@ export async function deleteRouteImage(viewer: string, routeId: string, imageId:
          WHEN main_image_path_base = $2 THEN COALESCE(
            (SELECT image_path_base FROM route_images WHERE route_id = $1 ORDER BY created_at, id LIMIT 1),
            map_image_path_base)
-         ELSE main_image_path_base END
+         ELSE main_image_path_base END,
+         main_image_credit = CASE WHEN main_image_path_base = $2 THEN NULL ELSE main_image_credit END
        WHERE id = $1 RETURNING main_image_path_base`,
       [routeId, image.image_path_base]
     );

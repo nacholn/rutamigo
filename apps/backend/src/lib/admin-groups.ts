@@ -62,16 +62,18 @@ async function replaceGroupSports(db: Queryable, groupId: string, sports: GroupS
 
 /**
  * Inserts the group, its sports and the owner (active) inside the caller's transaction, with a
- * unique slug (`name` → `name-2`…). The caller has checked that the owner is an active profile.
+ * unique slug (`name` → `name-2`…), or `options.slug` as is (the JSON import, which has checked
+ * that it is free). The caller has checked that the owner is an active profile.
  */
 export async function createGroupInTx(
   db: Queryable,
   group: NewGroup,
   ownerUserId: string,
-  createdBy: string
+  createdBy: string,
+  options: { slug?: string } = {}
 ): Promise<{ id: string; slug: string }> {
   await lockGroupSlugs(db);
-  const slug = await uniqueGroupSlug(db, group.name);
+  const slug = options.slug ?? (await uniqueGroupSlug(db, group.name));
   const inserted = await db.query<{ id: string }>(
     `INSERT INTO groups (name, slug, description, type, municipality_id, visibility, join_policy,
                          max_meetup_participants, attendance_enabled, sexes, website_url,
