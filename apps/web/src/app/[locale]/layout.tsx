@@ -2,28 +2,14 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
-import { Plus_Jakarta_Sans, Unbounded } from 'next/font/google';
 import { NativeBridge } from '@/components/native/NativeBridge';
 import { Providers } from '@/components/providers/Providers';
 import { isLocale, locales } from '@/i18n';
 import { isNativeBuild } from '@/lib/native/native-path';
 import { APP_URL, THEME_COLORS } from '@/lib/seo';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { jakarta, unbounded } from '@/fonts';
 import '../globals.css';
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-  variable: '--font-jakarta',
-});
-
-const unbounded = Unbounded({
-  subsets: ['latin'],
-  weight: ['500', '700', '800', '900'],
-  display: 'swap',
-  variable: '--font-unbounded',
-});
 
 const OG_LOCALES: Record<string, string> = { es: 'es_ES', en: 'en_GB' };
 

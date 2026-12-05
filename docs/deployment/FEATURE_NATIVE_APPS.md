@@ -204,7 +204,6 @@ SPM 504) están en el README del kit. Los propios de Rutamigo:
 
 | Síntoma | Causa / solución |
 |---|---|
-| `Failed to fetch … from Google Fonts` en `native:web` | `next/font` descarga Plus Jakarta Sans y Unbounded en cada export limpio. Normalmente es un corte de red: vuelve a lanzarlo |
 | Una foto no se ve en la app | Usa `ResponsiveImage`/`UserAvatar` o pasa la URL por `apiUrl` |
 | Error de export en una página privada nueva con `[param]` | Usa la prop `params`: cámbiala a `useParams()` |
 | El login con Google no hace nada en Android | Falta `<P>_GOOGLE_WEB_CLIENT_ID` en el build o el cliente Android con la SHA-1 |

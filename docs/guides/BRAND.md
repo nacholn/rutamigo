@@ -74,8 +74,10 @@ o fotos).
 - **Unbounded** (700–900): titulares y logotipo. Ancha, redonda y con mucha presencia.
   Tracking `-0.025em`.
 - **Plus Jakarta Sans** (400–800): textos e interfaz.
-- Las dos se cargan con `next/font/google` (self-hosted) en las variables `--font-unbounded` y
-  `--font-jakarta`, y se usan con las clases `font-heading` y `font-sans`.
+- Las dos van en el repo (woff2 variable, subset latin) en `apps/{web,webadmin}/src/fonts/` y se
+  cargan con `next/font/local` en las variables `--font-unbounded` y `--font-jakarta`; se usan con
+  las clases `font-heading` y `font-sans`. No uses `next/font/google`: descarga en cada build y ha
+  roto builds de Docker cuando Google devolvió URLs que Next no sabe leer.
 - Para cifras (ritmos, distancias, plazas) se usa la utilidad `tabular`.
 
 ## Tono
