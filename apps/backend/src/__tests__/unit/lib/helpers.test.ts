@@ -50,6 +50,13 @@ describe('resolveAllowedOrigin', () => {
   it('allows everything with a wildcard', () => {
     expect(resolveAllowedOrigin('https://x.y', ['*'])).toBe('*');
   });
+
+  it('always allows the native app WebView origins, and only those', () => {
+    expect(resolveAllowedOrigin('https://localhost', list)).toBe('https://localhost');
+    expect(resolveAllowedOrigin('capacitor://localhost', list)).toBe('capacitor://localhost');
+    expect(resolveAllowedOrigin('http://localhost', list)).toBeNull();
+    expect(resolveAllowedOrigin('https://localhost:8443', list)).toBeNull();
+  });
 });
 
 describe('api-response', () => {

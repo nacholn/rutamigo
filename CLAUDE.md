@@ -24,6 +24,7 @@ The project was called **Ruteiro** until 2026-11; any `ruteiro` left anywhere is
 | `apps/web` | Next.js 15 App Router, next-intl (serves es/en; fr paused → 308 to /en), Tailwind v4 | 3000 |
 | `apps/webadmin` | Admin panel | 3002 |
 | `apps/realtime` | Socket.IO service fed by Postgres `LISTEN ra_events` (`docs/features/FEATURE_REALTIME.md`) | 3003 |
+| `apps/native` | Capacitor 8 apps (APK/AAB, IPA) from the static export of `apps/web`, built by [capacitor-next-native-kit](https://github.com/nacholn/capacitor-next-native-kit) (`docs/deployment/FEATURE_NATIVE_APPS.md`) | — |
 | `apps/backend/src/worker` | Cron worker, own image `rutamigo-worker` (`npm run worker -w backend`, `docs/features/FEATURE_WORKER.md`) | — |
 | `packages/config` | `@rutamigo/config`: types, sports/levels/pace, meetups, municipalities helpers | — |
 | `packages/ui` | `@rutamigo/ui`: Logo, SportBadge, dialogs, toast + **design tokens** `src/theme.css` | — |
@@ -44,6 +45,8 @@ npm run migrate:up   -w backend     # DATABASE_URL from apps/backend/.env
 npm run migrate:create -w backend -- add_something
 
 npm run generate-icons              # PNG icons from brand/*.svg
+npm run native:web -w native        # static export of the app (apps/native/www)
+npm run native:android -w native    # debug APK (JDK 21 + Android SDK)
 npm run release -- patch            # bump every package.json (one product version)
 ```
 
@@ -77,7 +80,11 @@ npm run release -- patch            # bump every package.json (one product versi
 11. **Tests are mandatory** for new endpoints, components, utils and logic changes.
 12. **Docs in `/docs/<category>/`**, one `FEATURE_<NAME>.md` per feature, indexed in `docs/README.md`.
 13. **Nothing is complete until `npm run build` passes.**
-14. **Deploys are CI-only**: images are built by GitHub Actions and pulled by the server. Never
+14. **Pages shipped in the native app** (`private/**`, onboarding, auth): read route ids with
+    `useParams()` and queries with `useSearchParams()`, never the `params`/`searchParams` props;
+    no `redirect()`/`headers()`/`cookies()`; uploads only through `ResponsiveImage`/`UserAvatar`/
+    `apiUrl`; web-only features behind `isNativeBuild` (`FEATURE_NATIVE_APPS.md`).
+15. **Deploys are CI-only**: images are built by GitHub Actions and pulled by the server. Never
     build or `git pull` on a server.
 
 ## Where to look
@@ -92,6 +99,7 @@ npm run release -- patch            # bump every package.json (one product versi
 | Admin panel | subagent `webadmin` |
 | Tests | subagent `testing-qa` |
 | CI/CD, servers | `docs/deployment/FEATURE_DEPLOY.md`, `SHARED_SERVER.md` |
+| Native apps (Capacitor) | `docs/deployment/FEATURE_NATIVE_APPS.md`, subagent `native-capacitor` |
 | What comes next | `docs/architecture/ROADMAP.md` |
 
 ## Style of work here

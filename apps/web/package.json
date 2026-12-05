@@ -13,6 +13,12 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capgo/capacitor-social-login": "^8.7.4",
     "@radix-ui/react-dropdown-menu": "2.1.15",
     "@rutamigo/config": "*",
     "@rutamigo/ui": "*",

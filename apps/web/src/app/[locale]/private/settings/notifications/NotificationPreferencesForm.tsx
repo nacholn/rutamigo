@@ -11,6 +11,7 @@ import { toast } from '@rutamigo/ui';
 import { PageSubfooter } from '@/components/layout/ShellSlots';
 import { PushPermissionCard } from '@/components/push/PushPermissionCard';
 import { DetailSubheader } from '@/components/ui/DetailSubheader';
+import { isNativeBuild } from '@/lib/native/native-path';
 import { Switch } from '@/components/ui/Switch';
 import { ListErrorState, ListSkeleton } from '@/components/ui/ListGrid';
 import { Alert, Button } from '@/components/ui/form';
@@ -116,7 +117,7 @@ function PreferencesEditor({
     <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="space-y-6">
       <div className="space-y-2">
         {/* Push works on the devices where it is enabled (Block 7b); the switches pick the types. */}
-        <PushPermissionCard />
+        {!isNativeBuild && <PushPermissionCard />}
         <Alert tone="info">{t('pushNote')}</Alert>
         <p className="text-sm text-muted-foreground">{t('emailNote')}</p>
       </div>

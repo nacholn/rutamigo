@@ -16,6 +16,7 @@
 - [FEATURE_DEPLOY.md](deployment/FEATURE_DEPLOY.md): CI/CD con GitHub Actions, PRE y PRO, rollback.
 - [SHARED_SERVER.md](deployment/SHARED_SERVER.md): preparación del servidor compartido (edge Traefik, deploy-gate).
 - [STATIC_FILES.md](deployment/STATIC_FILES.md): archivos subidos (`/uploads/`).
+- [FEATURE_NATIVE_APPS.md](deployment/FEATURE_NATIVE_APPS.md): apps Android/iOS con Capacitor (`apps/native` + capacitor-next-native-kit), reglas para la web, login nativo de Google/Apple y workflows de release.
 
 ## Funcionalidades
 Una página `features/FEATURE_<NOMBRE>.md` por funcionalidad, a medida que se implementen.

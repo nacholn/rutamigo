@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Plus_Jakarta_Sans, Unbounded } from 'next/font/google';
+import { NativeBridge } from '@/components/native/NativeBridge';
 import { Providers } from '@/components/providers/Providers';
 import { isLocale, locales } from '@/i18n';
+import { isNativeBuild } from '@/lib/native/native-path';
 import { APP_URL, THEME_COLORS } from '@/lib/seo';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import '../globals.css';
@@ -32,7 +34,9 @@ export function generateStaticParams() {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  viewportFit: 'cover',
+  // Not in the native app: without cover, Capacitor and the iOS SceneDelegate keep the WebView
+  // below the system bars (docs/deployment/FEATURE_NATIVE_APPS.md).
+  ...(isNativeBuild ? {} : { viewportFit: 'cover' as const }),
   // Paper on light devices, Ink on dark ones; ThemeContext follows a forced choice.
   themeColor: THEME_COLORS,
 };
@@ -91,7 +95,10 @@ export default async function LocaleLayout(props: {
       {/* Browser extensions add attributes to <body> before hydration. */}
       <body suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Providers>{props.children}</Providers>
+          <Providers>
+            {props.children}
+            {isNativeBuild && <NativeBridge />}
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

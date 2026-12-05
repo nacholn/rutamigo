@@ -15,6 +15,7 @@ import { ChatBadgeSync } from '@/hooks/useChatBadge';
 import { FriendRequestBadgeSync } from '@/hooks/useFriendRequestBadge';
 import { NotificationBadgeSync } from '@/hooks/useNotificationBadge';
 import { useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
+import { isNativeBuild } from '@/lib/native/native-path';
 import { BottomTabBar } from './BottomTabBar';
 import { PrivateHeader } from './PrivateHeader';
 import {
@@ -54,7 +55,8 @@ export function PrivateShell({ children, subheader, subfooter }: PrivateShellPro
       <NotificationBadgeSync />
       <ChatBadgeSync />
       {/* Web Push (Block 7b): registers /sw.js; the prompt only opens on requestPushPrompt(). */}
-      <PushServiceWorker />
+      {/* No Web Push inside the native app (no service worker there; native push is not built). */}
+      {!isNativeBuild && <PushServiceWorker />}
       <RealtimeProvider>
         <ShellSlotsProvider>
           <UnsavedChangesProvider>
@@ -63,7 +65,7 @@ export function PrivateShell({ children, subheader, subfooter }: PrivateShellPro
               {subfooter && <PageSubfooter>{subfooter}</PageSubfooter>}
               {children}
             </ShellFrame>
-            <PushPromptHost />
+            {!isNativeBuild && <PushPromptHost />}
           </UnsavedChangesProvider>
         </ShellSlotsProvider>
       </RealtimeProvider>

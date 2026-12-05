@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Written by `cnnk init` from native.config.json → app.colors (native resources cannot
+         read the web's CSS tokens). -->
+    <!-- Behind the status and navigation bars (same as the app background). -->
+    <color name="system_bars_background">#FFF9F4</color>
+    <!-- Launch splash background (brand primary). -->
+    <color name="splash_background">#1B1035</color>
+</resources>

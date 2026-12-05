@@ -10,6 +10,8 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
+      # The native apps are built by hand (android-release.yml, ios-release.yml).
+      - 'apps/native/**'
   workflow_dispatch:
     inputs:
       sha:

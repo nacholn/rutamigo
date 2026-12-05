@@ -1,0 +1,70 @@
+{
+  "$comment": "How capacitor-next-native-kit turns apps/web into the static bundle of the Android/iOS apps (docs/deployment/FEATURE_NATIVE_APPS.md). apps/web itself is never modified: everything happens in a staging copy under .build/web.",
+  "app": {
+    "slug": "rutamigo",
+    "displayName": "Rutamigo",
+    "bundleId": "com.rutamigo.app",
+    "locales": ["es", "en"],
+    "transpilePackages": ["@rutamigo/config", "@rutamigo/ui"],
+    "bootBackground": "#FFF9F4",
+    "requiredEnv": ["NEXT_PUBLIC_API_URL", "NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"],
+    "smokeFiles": [
+      "index.html",
+      "es/index.html",
+      "es/login/index.html",
+      "en/login/index.html",
+      "es/onboarding/index.html",
+      "es/private/index.html",
+      "es/private/meetups/_/index.html",
+      "es/private/groups/_/index.html",
+      "es/private/chat/_/index.html"
+    ],
+    "firebaseIos": false
+  },
+  "keepLocalePages": ["login", "register", "forgot-password", "auth", "onboarding", "private"],
+  "keepLocaleFiles": ["layout.tsx", "page.tsx", "not-found.tsx", "error.tsx"],
+  "removePaths": [
+    "src/middleware.ts",
+    "src/app/sitemap.ts",
+    "src/app/robots.ts",
+    "src/app/auth",
+    "src/app/[locale]/private/profile/notifications",
+    "public/sw.js",
+    "public/manifest.json"
+  ],
+  "removePublicPatterns": [],
+  "rebasePaths": ["tsconfig.json", "src/app/globals.css"],
+  "patches": [],
+  "excludeFromCopy": [
+    "node_modules",
+    ".next",
+    "out",
+    ".turbo",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    "e2e",
+    "src/__tests__",
+    ".env",
+    ".env.local",
+    ".env.test",
+    "tsconfig.tsbuildinfo",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "playwright.config.ts",
+    "Dockerfile.prod"
+  ],
+  "assets": {
+    "icon": "brand/maskable.svg",
+    "iconBackground": "#FF3D8B",
+    "splashLogo": "brand/icon.svg",
+    "splashBackground": "#1B1035",
+    "splashBackgroundDark": "#1B1035"
+  },
+  "native": {
+    "systemBarsBackground": "#FFF9F4",
+    "splashBackground": "#1B1035",
+    "iosCameraUsage": "Rutamigo usa la cámara para que hagas fotos de tu perfil, tus grupos y tus rutas.",
+    "iosPhotosUsage": "Rutamigo accede a tus fotos para que puedas subirlas a tu perfil, tus grupos, tus rutas y el chat."
+  }
+}

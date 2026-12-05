@@ -1,4 +1,6 @@
 import type { EmailOtpType } from './auth-links';
+import type { NativeProvider } from './native/native-auth';
+import { isNativeBuild } from './native/native-path';
 import { getSupabase } from './supabase';
 
 /**
@@ -49,9 +51,18 @@ type AuthResult = { error: AuthErrorKey | null };
 
 const result = (error: unknown): AuthResult => ({ error: error ? authErrorKey(error) : null });
 
-/** Where Supabase sends the user back (PKCE code), optionally continuing to `next`. */
-export function authCallbackUrl(locale: string, next?: string): string {
-  const url = new URL(`/${locale}/auth/callback`, window.location.origin);
+/**
+ * Where Supabase sends the user back (PKCE code), optionally continuing to `next`. In the native
+ * app the page origin is https://localhost / capacitor://localhost, which an email link cannot
+ * open: confirmation and reset links go to the website instead (FEATURE_NATIVE_APPS.md).
+ */
+export function authCallbackUrl(
+  locale: string,
+  next?: string,
+  native: boolean = isNativeBuild
+): string {
+  const origin = (native && process.env.NEXT_PUBLIC_APP_URL) || window.location.origin;
+  const url = new URL(`/${locale}/auth/callback`, origin);
   if (next) url.searchParams.set('next', next);
   return url.toString();
 }
@@ -108,6 +119,23 @@ export async function signInWithGoogle(locale: string, next?: string): Promise<A
       options: { redirectTo: authCallbackUrl(locale, next) },
     });
     return result(error);
+  } catch (error) {
+    return result(error);
+  }
+}
+
+/**
+ * Native app only (docs/deployment/FEATURE_NATIVE_APPS.md): Google account picker or Apple ID
+ * sheet → ID token → Supabase session, without leaving the app. Closing the picker is not an
+ * error. Loaded lazily so the Capacitor plugins never reach the website bundle.
+ */
+export async function signInWithProviderNative(provider: NativeProvider): Promise<AuthResult> {
+  try {
+    const { nativeSignIn } = await import('./native/native-auth');
+    const res = await nativeSignIn(getSupabase(), provider);
+    if (res.ok || res.cancelled) return { error: null };
+    console.error(`[Auth] Native ${provider} sign-in failed:`, res.message);
+    return { error: 'generic' };
   } catch (error) {
     return result(error);
   }

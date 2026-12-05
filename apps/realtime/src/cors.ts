@@ -4,7 +4,10 @@
  * - '*' in the list allows everything (development only).
  * - Exact matches from NEXT_PUBLIC_ALLOWED_ORIGINS and NEXT_PUBLIC_APP_URL.
  * - Any https subdomain of DOMAIN (api., admin., www.).
+ * - The native app WebView origins (apps/backend/src/lib/native-origins.ts).
  */
+export const NATIVE_APP_ORIGINS: readonly string[] = ['https://localhost', 'capacitor://localhost'];
+
 export function isOriginAllowed(
   requestOrigin: string | undefined,
   allowedOrigins: string[],
@@ -15,6 +18,7 @@ export function isOriginAllowed(
   // CORS is a browser protection, authentication is not affected.
   if (!requestOrigin) return true;
   if (allowedOrigins.includes(requestOrigin)) return true;
+  if (NATIVE_APP_ORIGINS.includes(requestOrigin)) return true;
 
   if (domain) {
     try {

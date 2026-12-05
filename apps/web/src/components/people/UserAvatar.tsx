@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { avatarUrl, imageSrcSetAttr, type SportSlug } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
+import { apiSrcSet, apiUrl } from '@/lib/native/api-url';
 import { avatarTint } from '@/lib/social';
 import { initials } from '@/lib/utils';
 
@@ -39,8 +40,8 @@ export function UserAvatar({
     return (
       // eslint-disable-next-line @next/next/no-img-element -- pre-resized uploads (FEATURE_IMAGES.md)
       <img
-        src={avatarUrl(pathBase, size === 'lg' ? 'small' : 'thumb')}
-        srcSet={imageSrcSetAttr(pathBase)}
+        src={apiUrl(avatarUrl(pathBase, size === 'lg' ? 'small' : 'thumb'))}
+        srcSet={apiSrcSet(imageSrcSetAttr(pathBase))}
         sizes={RENDERED[size]}
         alt=""
         aria-hidden="true"

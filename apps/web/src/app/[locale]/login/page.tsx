@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { AuthShell, OrDivider } from '@/components/auth/AuthShell';
+import { AppleButton } from '@/components/auth/AppleButton';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { Alert, Button, Field, PasswordInput, TextInput } from '@/components/ui/form';
 import { useAccountRedirect } from '@/hooks/useAccountRedirect';
 import { isEmail, signInWithEmail, type AuthErrorKey } from '@/lib/auth';
+import { cn } from '@/lib/utils';
 
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hola@rutamigo.com';
 
@@ -74,8 +76,9 @@ function LoginForm() {
         {formError && <Alert>{t(`errors.${formError}`)}</Alert>}
       </div>
 
-      <div className={blocked || formError ? 'mt-6' : undefined}>
+      <div className={cn('space-y-3', (blocked || formError) && 'mt-6')}>
         <GoogleButton next={next ?? undefined} onError={setFormError} />
+        <AppleButton onError={setFormError} />
       </div>
       <OrDivider label={common('or')} />
 

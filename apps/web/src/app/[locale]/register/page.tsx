@@ -6,6 +6,7 @@ import { MailCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from '@rutamigo/ui';
 import { AuthShell, OrDivider } from '@/components/auth/AuthShell';
+import { AppleButton } from '@/components/auth/AppleButton';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { Alert, Button, Field, PasswordInput, TextInput } from '@/components/ui/form';
 import { useAccountRedirect } from '@/hooks/useAccountRedirect';
@@ -104,7 +105,10 @@ export default function RegisterPage() {
           <Alert>{t(`errors.${formError}`)}</Alert>
         </div>
       )}
-      <GoogleButton onError={setFormError} />
+      <div className="space-y-3">
+        <GoogleButton onError={setFormError} />
+        <AppleButton onError={setFormError} />
+      </div>
       <OrDivider label={common('or')} />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">

@@ -1,11 +1,12 @@
 import { imageSrcSetAttr, imageUrl, type ImageSize } from '@rutamigo/config';
 import { cn } from '@rutamigo/ui';
+import { apiSrcSet, apiUrl } from '@/lib/native/api-url';
 
 /**
  * An uploaded photo by its path base. Plain <img> on purpose: the files are already resized
  * WebP, next/image would only resize them again. `srcSet` lists only the sizes the folder
  * stores (avatars: 200/480), so the browser never asks for a file that does not exist; `size`
- * is the fallback `src`.
+ * is the fallback `src`. In the native app the /uploads paths point at the website (api-url.ts).
  */
 export function ResponsiveImage({
   pathBase,
@@ -28,8 +29,8 @@ export function ResponsiveImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pre-resized uploads, see above
     <img
-      src={imageUrl(pathBase, size)}
-      srcSet={imageSrcSetAttr(pathBase)}
+      src={apiUrl(imageUrl(pathBase, size))}
+      srcSet={apiSrcSet(imageSrcSetAttr(pathBase))}
       sizes={sizes}
       alt={alt}
       loading={loading}

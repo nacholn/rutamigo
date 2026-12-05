@@ -158,6 +158,13 @@ describe('cors and env', () => {
     expect(isOriginAllowed('http://anything', ['*'])).toBe(true);
   });
 
+  it('always allows the native app WebView origins, and only those', () => {
+    const list = ['http://localhost:3000'];
+    expect(isOriginAllowed('https://localhost', list)).toBe(true);
+    expect(isOriginAllowed('capacitor://localhost', list)).toBe(true);
+    expect(isOriginAllowed('http://localhost', list)).toBe(false);
+  });
+
   it('builds the origin list like the backend and validates required vars', () => {
     expect(allowedOriginsFrom({ NEXT_PUBLIC_ALLOWED_ORIGINS: 'https://a, https://b', NEXT_PUBLIC_APP_URL: 'https://c' })).toEqual([
       'https://a',

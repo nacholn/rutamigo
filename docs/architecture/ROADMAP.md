@@ -36,5 +36,6 @@ Noticias es/en gestionadas desde webadmin con traducción automática, SEO compl
 [FEATURE_ARTICLES.md](../features/FEATURE_ARTICLES.md).
 
 ## Más adelante
-Chat de grupo, rankings, valoraciones de citas, apps nativas (Capacitor), más deportes
+Chat de grupo, rankings, valoraciones de citas, push nativas en las apps (las apps Capacitor ya
+se generan: [FEATURE_NATIVE_APPS.md](../deployment/FEATURE_NATIVE_APPS.md)), más deportes
 (se añaden con una migración que inserte filas en `sports` / `sport_disciplines`).

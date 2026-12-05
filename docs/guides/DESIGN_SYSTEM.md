@@ -203,26 +203,30 @@ noticias) pasan a `dark:bg-card dark:ring-1 dark:ring-border` para no fundirse c
 
 ## Preparado para Capacitor
 
-La web se empaquetará con Capacitor (WebView de iOS y Android). Desde ya:
+La web ya se empaqueta con Capacitor (WebView de iOS y Android): ver
+[FEATURE_NATIVE_APPS.md](../deployment/FEATURE_NATIVE_APPS.md). Reglas:
 
 - **Áreas seguras**: `env(safe-area-inset-*)` en cabecera, barra de pestañas, composer y hojas
-  (`pb-safe`, `--ra-safe-bottom`; falta el equivalente superior para la cabecera con la barra de
-  estado transparente).
+  (`pb-safe`, `--ra-safe-bottom`) para la PWA. En la app nativa el WebView ya queda entre las
+  barras del sistema (sin `viewport-fit=cover`; en iOS lo coloca el `SceneDelegate.swift`), así
+  que no hace falta el inset superior.
 - **Nada de `100vh`**: usar `dvh` o el layout del shell. El teclado ya se detecta con
-  `useVirtualKeyboard` (`html.ra-keyboard-open`); en nativo se completará con
-  `@capacitor/keyboard`.
+  `useVirtualKeyboard` (`html.ra-keyboard-open`); en nativo pone la misma clase
+  `@capacitor/keyboard` (`lib/native/native-keyboard.ts`).
 - **Nada solo con hover**: todo lo que aparece al pasar el ratón tiene que estar visible o en un
   menú en táctil.
 - **Atrás de Android**: cierra primero la hoja, el diálogo o el menú abierto y luego navega.
   Hojas y diálogos deben exponer un cierre que el botón atrás pueda llamar.
-- **Háptica**: un helper `haptic('light' | 'medium' | 'success')` que use `@capacitor/haptics`
-  en nativo y `navigator.vibrate` en web (si existe). Solo en: enviar, reaccionar, pulsación
+- **Háptica**: `haptic('light' | 'medium' | 'success')` (`lib/haptics.ts`) usa `@capacitor/haptics`
+  en nativo (`NativeBridge`) y `navigator.vibrate` en web (si existe). Solo en: enviar, reaccionar, pulsación
   larga, completar una acción importante.
 - **Sin selección accidental**: `select-none` y `-webkit-touch-callout: none` en elementos con
   pulsación larga (burbujas, filas); el texto del mensaje se copia desde el menú.
 - **Barra de estado** del color del fondo (Paper / Ink) en claro y oscuro.
-- Enlaces externos y `target="_blank"` pasarán por el navegador del sistema; no depender de
-  pestañas nuevas.
+- Enlaces externos y `target="_blank"` se abren en el navegador del sistema (`NativeBridge`); no
+  depender de pestañas nuevas.
+- **Fotos subidas** siempre con `ResponsiveImage`/`UserAvatar` (o `apiUrl`): en la app `/uploads`
+  apunta a la web.
 
 ## Tokens
 

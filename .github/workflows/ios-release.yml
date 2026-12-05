@@ -1,0 +1,35 @@
+# Builds the signed iOS app (.ipa) with the reusable workflow of capacitor-next-native-kit and,
+# optionally, uploads it to TestFlight. Run by hand: Actions → iOS release → Run workflow.
+# Setup (Apple, variables, secrets): docs/deployment/FEATURE_NATIVE_APPS.md
+name: iOS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: 'Backend the app talks to'
+        type: choice
+        options: [pro, pre]
+        default: pro
+      upload:
+        description: 'Upload the build to TestFlight'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    # Keep the tag in step with apps/native/package.json (@nacholn/capacitor-next-native-kit).
+    uses: nacholn/capacitor-next-native-kit/.github/workflows/ios.yml@v0.1.0
+    with:
+      env: ${{ inputs.env }}
+      upload: ${{ inputs.upload }}
+      prebuild: '-w @rutamigo/config -w @rutamigo/ui'
+      artifact-prefix: rutamigo
+    secrets: inherit

@@ -1,0 +1,35 @@
+{
+  "name": "native",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "native:web": "cnnk build --web-only",
+    "native:android": "cnnk build --platform android --mode debug",
+    "native:ios": "cnnk build --platform ios --mode debug",
+    "native:release": "cnnk build --mode release",
+    "native:init": "cnnk init",
+    "native:assets": "cnnk assets",
+    "native:open:android": "cap open android",
+    "native:open:ios": "cap open ios",
+    "native:run:android": "cap run android",
+    "native:run:ios": "cap run ios",
+    "test": "cnnk check",
+    "clean": "node -e \"for (const d of ['.build','www','dist']) require('fs').rmSync(d,{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.5.3",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capgo/capacitor-social-login": "^8.7.4",
+    "@nacholn/capacitor-next-native-kit": "https://github.com/nacholn/capacitor-next-native-kit/archive/refs/tags/v0.1.0.tar.gz"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3"
+  }
+}
