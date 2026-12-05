@@ -113,7 +113,7 @@ export default async function CityPage(props: Props) {
           <h2 id="city-meetups" className="text-2xl font-black sm:text-3xl">
             {t('groups.cities.meetupsTitle', { city: city.name })}
           </h2>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {meetups.map((meetup) => (
               <li key={meetup.id} className="min-w-0">
                 <LandingMeetupCard meetup={meetup} locale={locale} />

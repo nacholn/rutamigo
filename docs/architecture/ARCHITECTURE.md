@@ -97,6 +97,7 @@ navegador ─► realtime (Socket.IO, :3003, /socket.io) ◄── LISTEN ra_eve
 | `GET·POST /api/webadmin/groups` · `GET·PATCH·DELETE /api/webadmin/groups/:id` | webadmin | Grupos: alta con owner, edición, borrado lógico |
 | `GET·PATCH /api/webadmin/groups/:id/members` | webadmin | Miembros y cambio de rol / owner |
 | `GET /api/webadmin/routes` · `GET·PATCH·DELETE /api/webadmin/routes/:id` | webadmin | Rutas: búsqueda, publicar / editar, borrado físico si nadie la usa |
+| `GET /api/webadmin/meetups` · `GET·PATCH·DELETE /api/webadmin/meetups/:id` · `POST …/:id/cancel\|reactivate` | webadmin | Citas: búsqueda y filtros, edición, cancelar / reactivar, borrado físico |
 
 ## Web (`apps/web`)
 

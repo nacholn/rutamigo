@@ -200,6 +200,23 @@ al grupo (`always · ask · none`).
 
 Sitemap y `<head>` de la ficha pública (título, descripción, canonical por slug, `SportsEvent`, noindex si está cancelada): [FEATURE_SEO.md](FEATURE_SEO.md).
 
+### Panel (`/api/webadmin/*`, `withAdmin`)
+
+Página **Citas** de webadmin (`apps/webadmin/src/app/meetups`): lista con búsqueda, filtros y un
+panel de detalle (`MeetupDetailPanel`). Las escrituras reutilizan `meetup-lifecycle.ts` con
+`{ asAdmin: true }`: se saltan las comprobaciones de visibilidad y de gestor, pero mantienen todas las
+demás reglas (solo se edita una cita programada, deporte y grupo inmutables, plazas ≥ ocupadas…). La
+lógica vive en `lib/admin-meetups.ts`.
+
+| Método y ruta | Entrada | Respuesta |
+|---|---|---|
+| `GET /meetups` | `search` (título, slug o grupo), `sport`, `status`, `when=upcoming\|past\|all` (por defecto `upcoming`), `limit`, `offset` | `PaginatedData<AdminMeetup>`: todas, también privadas y de grupos inactivos. Próximas, la más cercana primero; pasadas y todas, la más reciente primero |
+| `GET /meetups/:id` | — | `AdminMeetupDetail` · 404 |
+| `PATCH /meetups/:id` | cualquier subconjunto de `MeetupPayload` | `AdminMeetupDetail` · 400 `{ field, code }` · 409 `meetup_not_editable`. Avisa `meetup_updated` como el organizador |
+| `POST /meetups/:id/cancel` | `{ reason }` | `AdminMeetupDetail` · 409 `not_cancellable`. Avisa `meetup_cancelled` |
+| `POST /meetups/:id/reactivate` | — | `AdminMeetupDetail` · 409 `meetup_in_past \| not_cancelled`. Avisa `meetup_reactivated` |
+| `DELETE /meetups/:id` | — | `{ id, deleted: true }`: borrado físico, que arrastra apuntados, invitados, comentarios, fotos (también los archivos) y chat (`ON DELETE CASCADE`). Si la cita estaba programada y por delante, avisa `meetup_cancelled` |
+
 ## Notificaciones
 
 `related_type = 'meetup'`, `related_id` = id de la cita. `data` siempre lleva `meetupId,
@@ -256,7 +273,6 @@ contra el Postgres local con un test temporal que luego se borró junto con sus 
 - Recordatorios (`reminder_*_sent_at`) y el worker que llame a `closeOverdueMeetups`: bloque 6.
 - Editar comentarios (`is_edited` existe, no hay endpoint).
 - Filtro por `attributes` (`attributes @> …`, índice GIN listo) en las listas.
-- Borrado físico desde el panel y vista de citas en webadmin.
 
 ## Web
 

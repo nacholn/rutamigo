@@ -129,7 +129,7 @@ export function ArticleImages({
                     <button
                       type="button"
                       onClick={() => void setCover(pathBase)}
-                      className="h-8 rounded px-2 text-xs font-semibold hover:bg-secondary"
+                      className="h-8 rounded px-2 text-xs font-semibold hover:bg-muted"
                     >
                       Portada
                     </button>
@@ -137,7 +137,7 @@ export function ArticleImages({
                   <button
                     type="button"
                     onClick={() => void copy(pathBase)}
-                    className="h-8 rounded px-2 text-xs font-semibold hover:bg-secondary"
+                    className="h-8 rounded px-2 text-xs font-semibold hover:bg-muted"
                   >
                     Copiar
                   </button>

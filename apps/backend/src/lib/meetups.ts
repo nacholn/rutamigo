@@ -594,7 +594,7 @@ export async function listMeetupGuests(viewer: string, meetupId: string, db: Que
 
 // ── Detail ───────────────────────────────────────────────────────────────────────
 
-interface DetailRow extends MeetupSummaryRow {
+export interface DetailRow extends MeetupSummaryRow {
   description: string | null;
   meeting_point_name: string | null;
   meeting_latitude: string | number | null;
@@ -642,7 +642,7 @@ async function loadDetailRow(where: string, value: string): Promise<DetailRow | 
   return result.rows[0] ?? null;
 }
 
-function detailExtras(row: DetailRow) {
+export function detailExtras(row: DetailRow) {
   return {
     description: row.description,
     meetingPointName: row.meeting_point_name,

@@ -306,12 +306,12 @@ export async function updateMeetup(
   viewer: string,
   meetupId: string,
   body: Record<string, unknown>,
-  now: Date = new Date()
+  now: Date = new Date(),
+  { asAdmin = false }: AdminOption = {}
 ): Promise<UpdateResult> {
   return withTransaction(async (client) => {
-    const access = await getMeetupAccess(viewer, meetupId, client, { forUpdate: true });
-    if (!access || !access.visible) return meetupFailures.notFound();
-    if (!access.canManage) return meetupFailures.notManager();
+    const access = await lockForManager(client, viewer, meetupId, asAdmin);
+    if (isFail(access)) return access;
     if (access.status !== 'scheduled') return meetupFailures.conflict('meetup_not_editable', { status: access.status });
 
     const current = await client.query<CurrentRow>(
@@ -415,10 +415,20 @@ export type StatusChangeResult =
   | MeetupFailure
   | { ok: true; meetup: MeetupRef; status: MeetupStatus; changed: boolean; notify: string[] };
 
-async function lockForManager(client: Queryable, viewer: string, meetupId: string): Promise<MeetupAccess | MeetupFailure> {
+/** `asAdmin` (webadmin): any meetup, whoever organises it and whatever its visibility. */
+export interface AdminOption {
+  asAdmin?: boolean;
+}
+
+async function lockForManager(
+  client: Queryable,
+  viewer: string,
+  meetupId: string,
+  asAdmin = false
+): Promise<MeetupAccess | MeetupFailure> {
   const access = await getMeetupAccess(viewer, meetupId, client, { forUpdate: true });
-  if (!access || !access.visible) return meetupFailures.notFound();
-  if (!access.canManage) return meetupFailures.notManager();
+  if (!access || (!asAdmin && !access.visible)) return meetupFailures.notFound();
+  if (!asAdmin && !access.canManage) return meetupFailures.notManager();
   return access;
 }
 
@@ -426,9 +436,14 @@ async function lockForManager(client: Queryable, viewer: string, meetupId: strin
  * Cancels a scheduled meetup with a reason (kept with its sign-ups and comments). Cancelling it
  * again only edits the reason and notifies nobody. Started / finished → 409 not_cancellable.
  */
-export async function cancelMeetup(viewer: string, meetupId: string, reason: string): Promise<StatusChangeResult> {
+export async function cancelMeetup(
+  viewer: string,
+  meetupId: string,
+  reason: string,
+  { asAdmin = false }: AdminOption = {}
+): Promise<StatusChangeResult> {
   return withTransaction(async (client) => {
-    const access = await lockForManager(client, viewer, meetupId);
+    const access = await lockForManager(client, viewer, meetupId, asAdmin);
     if (isFail(access)) return access;
     const meetup = meetupRef(access);
 
@@ -455,9 +470,14 @@ export async function cancelMeetup(viewer: string, meetupId: string, reason: str
 }
 
 /** Puts a cancelled meetup back on, only while its start is still ahead (409 meetup_in_past). */
-export async function reactivateMeetup(viewer: string, meetupId: string, now: Date = new Date()): Promise<StatusChangeResult> {
+export async function reactivateMeetup(
+  viewer: string,
+  meetupId: string,
+  now: Date = new Date(),
+  { asAdmin = false }: AdminOption = {}
+): Promise<StatusChangeResult> {
   return withTransaction(async (client) => {
-    const access = await lockForManager(client, viewer, meetupId);
+    const access = await lockForManager(client, viewer, meetupId, asAdmin);
     if (isFail(access)) return access;
     const meetup = meetupRef(access);
 

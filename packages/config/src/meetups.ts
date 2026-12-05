@@ -381,3 +381,38 @@ export interface MeetupLeaveResult {
   left: boolean;
   counts: MeetupCounts;
 }
+
+// ── Admin panel ─────────────────────────────────────────────────────────────────
+
+/** Date window of GET /api/webadmin/meetups: upcoming (soonest first), past or all (newest first). */
+export const ADMIN_MEETUP_WHEN = ['upcoming', 'past', 'all'] as const;
+export type AdminMeetupWhen = (typeof ADMIN_MEETUP_WHEN)[number];
+
+export const ADMIN_MEETUPS_PAGE_SIZE = 25;
+
+/** GET /api/webadmin/meetups: every meetup, whatever its visibility or group state. */
+export interface AdminMeetup extends PublicMeetupSummary {
+  createdBy: { userId: string; name: string } | null;
+  /** The group exists but was deactivated (`group` is null then). */
+  groupInactive: boolean;
+  createdAt: string;
+}
+
+/** GET /api/webadmin/meetups/:id */
+export interface AdminMeetupDetail extends AdminMeetup {
+  description: string | null;
+  meetingPointName: string | null;
+  meetingLatitude: number | null;
+  meetingLongitude: number | null;
+  route: MeetupRouteRef | null;
+  attributes: SportAttributes;
+  instagramUrl: string | null;
+  facebookUrl: string | null;
+  stravaUrl: string | null;
+  maxParticipants: number | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  updatedAt: string;
+}

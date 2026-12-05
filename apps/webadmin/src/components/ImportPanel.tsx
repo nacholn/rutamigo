@@ -143,7 +143,7 @@ export function ImportPanel<T>({
             )}
           </div>
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-border bg-secondary/60 text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="border-b border-border bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Elemento</th>
                 {columns.map((c) => (

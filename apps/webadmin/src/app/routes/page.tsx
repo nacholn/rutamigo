@@ -53,7 +53,7 @@ export default function RoutesPage() {
       <PageTitle title="Rutas" subtitle={page ? `${total.toLocaleString('es-ES')} rutas` : undefined}>
         <Link
           href="/routes/import"
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
         >
           <FileUp aria-hidden="true" />
           Importar
@@ -122,19 +122,18 @@ export default function RoutesPage() {
 
         {page && page.items.length > 0 && (
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[68rem] text-left text-sm">
+            <table className="w-full min-w-[54rem] text-left text-sm [&_td]:pr-3 [&_th]:pr-3">
               <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="py-2">Ruta</th>
-                  <th className="py-2">Municipio</th>
-                  <th className="py-2 text-right">Distancia</th>
-                  <th className="py-2 text-right">Desnivel +</th>
+                  <th className="py-2 text-right">Km / D+</th>
                   <th className="py-2">Deportes</th>
                   <th className="py-2">Autor</th>
                   <th className="py-2 text-right">Citas / grupos</th>
                   <th className="py-2">Estado</th>
-                  <th className="py-2">Actualizada</th>
-                  <th className="py-2" />
+                  <th className="py-2 w-px !pr-0">
+                    <span className="sr-only">Acciones</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -155,18 +154,20 @@ export default function RoutesPage() {
                           ) : (
                             <span aria-hidden="true" className="h-10 w-16 shrink-0 rounded-lg bg-muted" />
                           )}
-                          <div>
+                          <div className="min-w-0">
                             <p className="font-semibold">{r.title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {r.municipality.name} ({r.municipality.provinceName}) · actualizada{' '}
+                              {formatRelativeDate(r.updatedAt)}
+                            </p>
                             <p className="font-mono text-xs text-muted-foreground">{r.slug}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3">
-                        {r.municipality.name}
-                        <span className="block text-xs text-muted-foreground">{r.municipality.provinceName}</span>
+                      <td className="whitespace-nowrap py-3 text-right tabular">
+                        {formatKm(r.distanceKm)}
+                        <span className="block text-xs text-muted-foreground">{formatMeters(r.elevationGainM)}</span>
                       </td>
-                      <td className="py-3 text-right tabular">{formatKm(r.distanceKm)}</td>
-                      <td className="py-3 text-right tabular">{formatMeters(r.elevationGainM)}</td>
                       <td className="py-3">
                         <div className="flex flex-wrap gap-1">
                           {r.sports.map((s) => (
@@ -186,8 +187,7 @@ export default function RoutesPage() {
                           {r.hasGpx && <Pill tone="primary">GPX</Pill>}
                         </div>
                       </td>
-                      <td className="py-3 text-xs text-muted-foreground">{formatRelativeDate(r.updatedAt)}</td>
-                      <td className="py-3">
+                      <td className="w-px whitespace-nowrap py-3 !pr-0">
                         <div className="flex justify-end">
                           <Button variant="outline" aria-label={`Abrir ${r.title}`} onClick={() => requestOpen(r.id)}>
                             Abrir

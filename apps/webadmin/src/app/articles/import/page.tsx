@@ -133,7 +133,7 @@ export default function ImportArticlesPage() {
             )}
           </div>
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-border bg-secondary/60 text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="border-b border-border bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Noticia</th>
                 <th className="px-4 py-3">Clasificación</th>

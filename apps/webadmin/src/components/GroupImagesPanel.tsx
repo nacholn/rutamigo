@@ -340,7 +340,7 @@ export function GroupImagesPanel({
                     aria-label={`Quitar ${p.file.name} de la selección`}
                     disabled={busy === 'gallery'}
                     onClick={() => galleryPreview.remove(p.url)}
-                    className="absolute right-1 top-1 inline-flex size-7 items-center justify-center rounded-full bg-card text-foreground shadow-card hover:bg-secondary"
+                    className="absolute right-1 top-1 inline-flex size-7 items-center justify-center rounded-full bg-card text-foreground shadow-card hover:bg-muted"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>

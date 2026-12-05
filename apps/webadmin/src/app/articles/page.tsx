@@ -71,7 +71,7 @@ export default function ArticlesPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/articles/import"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
           >
             <FileUp aria-hidden="true" />
             Importar
@@ -149,7 +149,7 @@ export default function ArticlesPage() {
 
       <Panel className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-left text-sm">
-          <thead className="border-b border-border bg-secondary/60 text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="border-b border-border bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="px-4 py-3">Título</th>
               <th className="px-4 py-3">Estado</th>
@@ -207,7 +207,7 @@ export default function ArticlesPage() {
                     <div className="flex justify-end">
                       <Link
                         href={`/articles/${article.id}`}
-                        className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+                        className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
                       >
                         <Pencil aria-hidden="true" />
                         Editar

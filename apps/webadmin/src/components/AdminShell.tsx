@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Lightbulb, LayoutDashboard, LogOut, MapPin, Mountain, Newspaper, Route, Trophy, Users, UsersRound, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Lightbulb, LayoutDashboard, LogOut, MapPin, Mountain, Newspaper, Route, Trophy, Users, UsersRound, type LucideIcon } from 'lucide-react';
 import { LogoMark, cn } from '@rutamigo/ui';
 import { getSession, isAuthenticated, logout } from '@/lib/auth';
 
@@ -11,6 +11,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/', label: 'Panel', icon: LayoutDashboard },
   { href: '/users', label: 'Usuarios', icon: Users },
   { href: '/groups', label: 'Grupos', icon: UsersRound },
+  { href: '/meetups', label: 'Citas', icon: CalendarDays },
   { href: '/group-suggestions', label: 'Sugerencias', icon: Lightbulb },
   { href: '/routes', label: 'Rutas', icon: Route },
   { href: '/rankings', label: 'Rankings', icon: Trophy },

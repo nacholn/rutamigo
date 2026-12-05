@@ -49,7 +49,7 @@ function toggle<T>(list: T[], item: T): T[] {
 }
 
 /** Spanish discipline names from the catalogue (falls back to the slug). */
-function useDisciplineNames(): Partial<Record<string, string>> {
+export function useDisciplineNames(): Partial<Record<string, string>> {
   const [names, setNames] = useState<Partial<Record<string, string>>>({});
   useEffect(() => {
     let cancelled = false;

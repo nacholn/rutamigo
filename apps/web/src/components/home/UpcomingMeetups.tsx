@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import { publicPath, type PublicMeetupSummary } from '@rutamigo/config';
 import { SportBadge, cn } from '@rutamigo/ui';
 import { ResponsiveImage } from '@/components/images/ResponsiveImage';
+import { ListCardShell } from '@/components/ui/ListCardShell';
 import { seatsState } from '@/lib/home';
 import { formatMeetupShort, publicMeetupPath } from '@/lib/meetups';
 import { SPORT_AVATAR_TINT } from '@/lib/social';
@@ -25,7 +26,7 @@ export function UpcomingMeetups({ meetups, locale }: { meetups: PublicMeetupSumm
           subtitle={t('subtitle')}
           seeAll={{ href: publicPath(locale, 'meetups'), label: t('seeAll') }}
         />
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {meetups.map((meetup) => (
             <li key={meetup.id} className="min-w-0">
               <LandingMeetupCard meetup={meetup} locale={locale} />
@@ -68,7 +69,10 @@ export function SectionHeader({
   );
 }
 
-/** Cover (photo or the sport's tint), sport, date in the meetup's own zone, town and seats. */
+/**
+ * Compact card (same shell and size as the group cards): photo or the sport's tint on the
+ * left, sport and date in the meetup's own zone, title, town and seats.
+ */
 export function LandingMeetupCard({ meetup, locale }: { meetup: PublicMeetupSummary; locale: string }) {
   const t = useTranslations('home.meetups');
   const sportsT = useTranslations('sports');
@@ -78,56 +82,43 @@ export function LandingMeetupCard({ meetup, locale }: { meetup: PublicMeetupSumm
     : sportsT(`${meetup.sport}.name`);
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-card transition-transform duration-300 hover:-translate-y-1">
-      <div className={cn('relative aspect-[16/9] overflow-hidden', SPORT_AVATAR_TINT[meetup.sport])}>
-        {meetup.mainImagePathBase ? (
-          <ResponsiveImage
-            pathBase={meetup.mainImagePathBase}
-            alt=""
-            size="medium"
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="absolute inset-0 size-full"
-          />
+    <ListCardShell
+      href={publicMeetupPath(locale, meetup.slug)}
+      title={meetup.title}
+      thumbnail={
+        meetup.mainImagePathBase ? (
+          <ResponsiveImage pathBase={meetup.mainImagePathBase} alt="" size="small" sizes="96px" className="absolute inset-0 size-full" />
         ) : (
-          <div className="absolute inset-0 bg-gradient-route opacity-25" aria-hidden="true" />
-        )}
-        <div className="absolute left-4 top-4">
-          <SportBadge sport={meetup.sport} variant="solid">
-            {sportName}
-          </SportBadge>
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-extrabold leading-tight">
-          <Link
-            href={publicMeetupPath(locale, meetup.slug)}
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-[1.75rem] focus-visible:after:ring-2 focus-visible:after:ring-ring"
-          >
-            {meetup.title}
-          </Link>
-        </h3>
-        <ul className="mt-3 space-y-1.5 text-sm font-medium text-muted-foreground">
-          <li className="flex items-center gap-2">
-            <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />
-            <time dateTime={meetup.startsAt} className="tabular">
-              {formatMeetupShort(meetup.startsAt, locale, meetup.timezone)}
-            </time>
-          </li>
-          <li className="flex min-w-0 items-center gap-2">
-            <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
+          <CalendarDays />
+        )
+      }
+      thumbnailClassName={SPORT_AVATAR_TINT[meetup.sport]}
+      meta={
+        <>
+          <SportBadge sport={meetup.sport}>{sportName}</SportBadge>
+          <time dateTime={meetup.startsAt} className="font-semibold text-muted-foreground tabular">
+            {formatMeetupShort(meetup.startsAt, locale, meetup.timezone)}
+          </time>
+        </>
+      }
+      subtitle={
+        <span className="flex min-w-0 items-center gap-x-1.5">
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <MapPin className="size-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{meetup.municipality.name}</span>
-          </li>
-        </ul>
-        <p
-          className={cn(
-            'mt-auto flex items-center gap-1.5 pt-4 text-sm font-bold tabular',
-            seats.key === 'full' ? 'text-destructive' : 'text-foreground'
-          )}
-        >
-          <Users className="size-4" aria-hidden="true" />
-          {t(seats.key, { count: seats.count })}
-        </p>
-      </div>
-    </article>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span
+            className={cn(
+              'inline-flex shrink-0 items-center gap-1 font-semibold tabular',
+              seats.key === 'full' ? 'text-destructive' : 'text-foreground'
+            )}
+          >
+            <Users className="size-4" aria-hidden="true" />
+            {t(seats.key, { count: seats.count })}
+          </span>
+        </span>
+      }
+    />
   );
 }

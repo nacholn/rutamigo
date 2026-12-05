@@ -125,7 +125,7 @@ export default function GroupSuggestionsPage() {
               </thead>
               <tbody>
                 {page.items.map((s) => (
-                  <tr key={s.id} className={cn('border-t border-border align-top', selected?.id === s.id && 'bg-secondary')}>
+                  <tr key={s.id} className={cn('border-t border-border align-top', selected?.id === s.id && 'bg-muted')}>
                     <td className="py-3 font-semibold">{s.name}</td>
                     <td className="py-3">
                       {s.user ? (

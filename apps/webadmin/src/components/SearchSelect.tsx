@@ -53,7 +53,7 @@ export function SearchSelect<T>({
   if (value) {
     const { title, subtitle } = renderItem(value);
     return (
-      <div className="flex h-10 items-center justify-between gap-2 rounded-lg border border-input bg-secondary px-3 text-sm">
+      <div className="flex h-10 items-center justify-between gap-2 rounded-lg border border-input bg-muted px-3 text-sm">
         <span className="truncate">
           <span className="font-semibold">{title}</span>
           {subtitle && <span className="text-muted-foreground"> · {subtitle}</span>}
@@ -93,7 +93,7 @@ export function SearchSelect<T>({
               <li key={getKey(item)}>
                 <button
                   type="button"
-                  className="w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+                  className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
                   onClick={() => {
                     onChange(item);
                     setResults([]);

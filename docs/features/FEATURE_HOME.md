@@ -26,11 +26,16 @@ Server Component con **ISR** (`export const revalidate = 300`, 5 min). Orden:
 - **API caída**: cada lista llega como `null` y su sección **no se pinta** (tampoco si viene vacía);
   el resto de la portada se sirve igual. En el build de CI el backend no está: la página se genera
   sin esas secciones y se regenera en la primera visita pasados 5 min.
-- **Tarjeta de cita** (`UpcomingMeetups`): portada (`ResponsiveImage` → `imageUrl`, o el tinte del
-  deporte), `SportBadge` sólido (modalidad si la hay), fecha y hora **en la zona de la cita**
-  (`formatMeetupShort(startsAt, locale, meetup.timezone)`: se renderiza en el servidor, así que no
-  depende del navegador ni provoca desajustes de hidratación), municipio y plazas (`seatsState`:
-  quedan N · completa · plazas libres). Toda la tarjeta enlaza a `/meetups/{slug}`.
+- **Tarjeta de cita** (`LandingMeetupCard` en `UpcomingMeetups`): compacta, sobre `ListCardShell`
+  como `GroupCard`, así que tiene **la misma altura que las de Grupos populares** (misma rejilla
+  `gap-4 md:grid-cols-2 lg:grid-cols-3`). Miniatura de 80 px (foto `ResponsiveImage` o el tinte del
+  deporte con un calendario), `SportBadge` (modalidad si la hay) y fecha y hora **en la zona de la
+  cita** (`formatMeetupShort(startsAt, locale, meetup.timezone)`: se renderiza en el servidor, así que
+  no depende del navegador ni provoca desajustes de hidratación), título en una línea y debajo
+  municipio · plazas (`seatsState`: quedan N · completa · plazas libres). Toda la tarjeta enlaza a
+  `/meetups/{slug}`. La usa también la página de ciudad.
+- **Cómo funciona** (`HowItWorks`): en móvil cada paso pone el icono (48 px) a la izquierda del texto
+  para ocupar menos alto; desde `md`, tres columnas con el icono encima y la línea discontinua.
 - **"Populares"**: `sort=members` (más miembros primero, luego nombre; ver
   [FEATURE_GROUPS.md](FEATURE_GROUPS.md)) en la URL de `getLandingData`.
 - **SEO**: `generateMetadata` traducido (`meta.title` absoluto, descripción, canónica `/{locale}`,

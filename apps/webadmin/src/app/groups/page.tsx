@@ -94,21 +94,21 @@ export default function GroupsPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/groups/import"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
           >
             <FileUp aria-hidden="true" />
             Importar
           </Link>
           <Link
             href="/groups/import-meetups"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
           >
             <CalendarPlus aria-hidden="true" />
             Importar citas
           </Link>
           <Link
             href="/groups/import-messages"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
           >
             <MessageSquarePlus aria-hidden="true" />
             Importar mensajes

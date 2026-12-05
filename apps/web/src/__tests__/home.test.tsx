@@ -185,7 +185,7 @@ describe('landing sections', () => {
     expect(within(cards[0]!).getByText('Running')).toBeInTheDocument();
     expect(cards[1]).toHaveTextContent('08:30');
     expect(cards[1]).toHaveTextContent('Completa · lista de espera');
-    expect(within(cards[1]!).getByRole('link', { name: 'Roque Nublo' })).toHaveAttribute('href', '/es/citas/roque-nublo');
+    expect(within(section).getByRole('link', { name: /Roque Nublo/ })).toHaveAttribute('href', '/es/citas/roque-nublo');
     expect(within(section).getByRole('link', { name: 'Ver todas las citas' })).toHaveAttribute('href', '/es/citas');
   });
 

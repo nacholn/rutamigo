@@ -130,7 +130,7 @@ export function MarkdownField({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-secondary/40 p-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/40 p-1">
         {TOOLS.map(({ action, label, icon: Icon }) => (
           <button
             key={action}

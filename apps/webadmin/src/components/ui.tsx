@@ -6,8 +6,8 @@ type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'danger';
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
-  outline: 'border border-input bg-card hover:bg-secondary',
-  ghost: 'hover:bg-secondary',
+  outline: 'border border-input bg-card hover:bg-muted',
+  ghost: 'hover:bg-muted',
   danger: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
 };
 
@@ -22,7 +22,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4',
+        'inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4',
         buttonStyles[variant],
         className
       )}
@@ -102,7 +102,7 @@ export function Pill({ tone, children }: { tone: 'success' | 'danger' | 'primary
     danger: 'bg-destructive-soft text-destructive',
     primary: 'bg-primary-soft text-primary',
     accent: 'bg-accent-soft text-foreground',
-    neutral: 'bg-secondary text-muted-foreground',
+    neutral: 'bg-secondary-soft text-secondary',
   };
   return <span className={cn('inline-flex rounded-full px-2 py-0.5 text-xs font-semibold', tones[tone])}>{children}</span>;
 }

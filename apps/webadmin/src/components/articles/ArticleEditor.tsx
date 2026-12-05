@@ -187,7 +187,7 @@ export function ArticleEditor({
               href={`${web}${articlePath(active, article.type, article.translations.find((t) => t.locale === active)!.slug)}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-secondary [&_svg]:size-4"
+              className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-muted [&_svg]:size-4"
             >
               <ExternalLink aria-hidden="true" />
               Ver en la web
@@ -392,7 +392,7 @@ export function ArticleEditor({
                       onClick={() => updateForm({ sports: toggleSport(form.sports, sport, SPORT_SLUGS) })}
                       className={cn(
                         'inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold',
-                        on ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-secondary'
+                        on ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted'
                       )}
                     >
                       {SPORT_LABEL[sport]}
