@@ -1,13 +1,13 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { CalendarDays, MapPin, Mountain, Timer, Users } from 'lucide-react';
-import { SportBadge } from '@rutamigo/ui';
+import { SPORT_SLUGS } from '@rutamigo/config';
 import { AccountCta } from './AccountCta';
+import { HeroMeetupCarousel, type HeroSampleCard } from './HeroMeetupCarousel';
 
 /** The route that draws itself across the hero. Same path feeds the moving runner dot. */
 const ROUTE_PATH =
   'M-40 618 C 160 606 280 566 440 586 S 660 632 820 556 S 990 330 1130 352 S 1320 420 1480 320';
 
-/** Dark hero: headline, CTAs, animated route and a sample meetup card. */
+/** Dark hero: headline, CTAs, animated route and a carousel of sample meetups (one per sport). */
 export async function Hero() {
   const t = await getTranslations('hero');
   const locale = await getLocale();
@@ -97,74 +97,38 @@ export async function Hero() {
           </div>
         </div>
 
-        <MeetupCard />
+        <SampleMeetups />
       </div>
     </section>
   );
 }
 
-/** Illustrative meetup card (sample content, shows what a Rutamigo meetup looks like). */
-async function MeetupCard() {
-  const t = await getTranslations('hero.card');
-  const avatars = ['bg-coral', 'bg-grape', 'bg-sport-trekking', 'bg-berry'];
-
+/** Sample cards of the carousel, one per sport (`hero.cards.<sport>`). */
+async function SampleMeetups() {
+  const t = await getTranslations('hero');
+  const cards: HeroSampleCard[] = SPORT_SLUGS.map((sport) => ({
+    sport,
+    label: t(`cards.${sport}.sport`),
+    title: t(`cards.${sport}.title`),
+    when: t(`cards.${sport}.when`),
+    where: t(`cards.${sport}.where`),
+    distance: t(`cards.${sport}.distance`),
+    elevation: t(`cards.${sport}.elevation`),
+    pace: t(`cards.${sport}.pace`),
+    going: t(`cards.${sport}.going`),
+    seats: t(`cards.${sport}.seats`),
+    badge: t(`cards.${sport}.badge`),
+  }));
   return (
-    <div className="relative mx-auto w-full max-w-sm lg:mx-0 lg:justify-self-end">
-      <div
-        aria-hidden="true"
-        className="ra-float absolute -right-6 -top-8 rounded-2xl bg-paper/10 px-4 py-3 text-sm font-bold backdrop-blur [--tilt:6deg]"
-      >
-        <span className="text-sun">+820 m</span> ⛰️
-      </div>
-      <article className="ra-float relative overflow-hidden rounded-[1.75rem] bg-paper p-6 text-ink shadow-raised [--tilt:-2deg] [animation-delay:-2s]">
-        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-route" aria-hidden="true" />
-        <div className="flex items-center justify-between">
-          <SportBadge sport="trail">{t('sport')}</SportBadge>
-          <span className="text-xs font-bold text-muted-foreground">{t('seats')}</span>
-        </div>
-        <h2 className="mt-4 text-xl font-extrabold leading-tight">{t('title')}</h2>
-        <ul className="mt-4 space-y-2 text-sm font-medium text-muted-foreground">
-          <li className="flex items-center gap-2">
-            <CalendarDays className="size-4 text-primary" aria-hidden="true" />
-            {t('when')}
-          </li>
-          <li className="flex items-center gap-2">
-            <MapPin className="size-4 text-primary" aria-hidden="true" />
-            {t('where')}
-          </li>
-        </ul>
-        <dl className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-muted p-3 text-center">
-          <div>
-            <dt className="sr-only">Distance</dt>
-            <dd className="font-heading text-base font-bold tabular">{t('distance')}</dd>
-          </div>
-          <div className="flex flex-col items-center">
-            <dt className="sr-only">Elevation</dt>
-            <dd className="flex items-center gap-1 font-heading text-base font-bold tabular">
-              <Mountain className="size-4 text-sport-trail-strong" aria-hidden="true" />
-              {t('elevation')}
-            </dd>
-          </div>
-          <div className="flex flex-col items-center">
-            <dt className="sr-only">Pace</dt>
-            <dd className="flex items-center gap-1 text-xs font-bold tabular">
-              <Timer className="size-4 text-secondary" aria-hidden="true" />
-              {t('pace')}
-            </dd>
-          </div>
-        </dl>
-        <div className="mt-5 flex items-center justify-between">
-          <div className="flex -space-x-2" aria-hidden="true">
-            {avatars.map((bg) => (
-              <span key={bg} className={`size-8 rounded-full border-2 border-paper ${bg}`} />
-            ))}
-          </div>
-          <p className="flex items-center gap-1.5 text-sm font-bold">
-            <Users className="size-4" aria-hidden="true" />
-            18 {t('going')}
-          </p>
-        </div>
-      </article>
-    </div>
+    <HeroMeetupCarousel
+      cards={cards}
+      labels={{
+        label: t('cardLabels.label'),
+        distance: t('cardLabels.distance'),
+        elevation: t('cardLabels.elevation'),
+        pace: t('cardLabels.pace'),
+        show: cards.map((c) => t('cardLabels.show', { sport: c.label })),
+      }}
+    />
   );
 }

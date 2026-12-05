@@ -75,6 +75,78 @@ export function articlePath(locale: ArticleLocale, type: ArticleType, slug?: str
   return slug ? `${base}/${slug}` : base;
 }
 
+// ── Landing pages of a list: /es/noticias/competiciones, /en/news/running ────────────
+
+/**
+ * Translated URL segment of each category and sport landing (SEO pages of one filter). They live
+ * at the same depth as the articles, so these words can never be an article slug
+ * (`isReservedArticleSlug`).
+ */
+export const ARTICLE_CATEGORY_SEGMENTS: Record<ArticleCategory, Record<ArticleLocale, string>> = {
+  competition: { es: 'competiciones', en: 'races' },
+  event: { es: 'eventos', en: 'events' },
+  club: { es: 'clubes', en: 'clubs' },
+  general: { es: 'actualidad', en: 'latest' },
+};
+
+export const ARTICLE_SPORT_SEGMENTS: Record<SportSlug, Record<ArticleLocale, string>> = {
+  running: { es: 'running', en: 'running' },
+  trail: { es: 'trail', en: 'trail' },
+  trekking: { es: 'trekking', en: 'hiking' },
+  cycling: { es: 'ciclismo', en: 'cycling' },
+};
+
+/** One landing: a single category or a single sport. */
+export type ArticleLanding = { kind: 'category'; value: ArticleCategory } | { kind: 'sport'; value: SportSlug };
+
+/** The landing a URL segment names in `locale`, or null (then it is an article slug). */
+export function parseArticleLanding(locale: ArticleLocale, segment: string): ArticleLanding | null {
+  for (const [value, segments] of Object.entries(ARTICLE_CATEGORY_SEGMENTS)) {
+    if (segments[locale] === segment) return { kind: 'category', value: value as ArticleCategory };
+  }
+  for (const [value, segments] of Object.entries(ARTICLE_SPORT_SEGMENTS)) {
+    if (segments[locale] === segment) return { kind: 'sport', value: value as SportSlug };
+  }
+  return null;
+}
+
+export function articleLandingSegment(locale: ArticleLocale, landing: ArticleLanding): string {
+  return landing.kind === 'category'
+    ? ARTICLE_CATEGORY_SEGMENTS[landing.value][locale]
+    : ARTICLE_SPORT_SEGMENTS[landing.value][locale];
+}
+
+/** `/es/noticias/competiciones`, `/en/news/hiking`. */
+export function articleLandingPath(locale: ArticleLocale, type: ArticleType, landing: ArticleLanding): string {
+  return articlePath(locale, type, articleLandingSegment(locale, landing));
+}
+
+/** Every landing of a list: the four categories, then the sports. */
+export const ARTICLE_LANDINGS: readonly ArticleLanding[] = [
+  ...ARTICLE_CATEGORIES.map((value) => ({ kind: 'category' as const, value })),
+  ...(Object.keys(ARTICLE_SPORT_SEGMENTS) as SportSlug[]).map((value) => ({ kind: 'sport' as const, value })),
+];
+
+/**
+ * The landing a filter combination lives at: the category when there is one (the sport then
+ * goes in `?sport=`), else the sport, else none (the bare list).
+ */
+export function primaryArticleLanding(filters: {
+  category: ArticleCategory | null;
+  sport: SportSlug | null;
+}): ArticleLanding | null {
+  if (filters.category) return { kind: 'category', value: filters.category };
+  if (filters.sport) return { kind: 'sport', value: filters.sport };
+  return null;
+}
+
+/** Every landing segment, in any language: reserved as article slugs. */
+export const RESERVED_ARTICLE_SLUGS: ReadonlySet<string> = new Set(
+  [...Object.values(ARTICLE_CATEGORY_SEGMENTS), ...Object.values(ARTICLE_SPORT_SEGMENTS)].flatMap((s) => Object.values(s))
+);
+
+export const isReservedArticleSlug = (slug: string): boolean => RESERVED_ARTICLE_SLUGS.has(slug);
+
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isArticleSlug(value: unknown): value is string {

@@ -69,3 +69,51 @@ export function boundingBox(center: LatLng, radiusKm: number): BoundingBox {
     maxLongitude: center.longitude + dLng,
   };
 }
+
+// ── Slugs (city pages: /es/grupos/ciudades/{slug}) ───────────────────────────────
+
+/**
+ * URL slug of a town name: `normalizeSearch` with ñ → n, ç → c and spaces → `-`
+ * («San Sebastián de los Reyes» → «san-sebastian-de-los-reyes»).
+ * MUST stay identical to the copy in migration `municipality-slug` (a test checks it).
+ */
+export function slugifyMunicipality(name: string): string {
+  return normalizeSearch(name).replace(/ñ/g, 'n').replace(/ç/g, 'c').replace(/ /g, '-');
+}
+
+/**
+ * Suffix that tells apart towns with the same name: the province, in Spanish when the official
+ * name is bilingual («Araba/Álava» → «alava», «A Coruña» → «a-coruna»). Cieza (Murcia) →
+ * «cieza-murcia».
+ */
+export function provinceSlug(provinceName: string): string {
+  const parts = provinceName.split('/');
+  return slugifyMunicipality(parts[parts.length - 1]);
+}
+
+export function isMunicipalitySlug(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+/** GET /api/public/groups/cities — one town with active public groups. */
+export interface CityGroupCount {
+  id: string;
+  slug: string;
+  name: string;
+  provinceCode: string;
+  provinceName: string;
+  latitude: number;
+  longitude: number;
+  groupCount: number;
+}
+
+/** GET /api/public/municipalities?slug= — a town and its slug (the city page). */
+export interface MunicipalityBySlug {
+  id: string;
+  slug: string;
+  name: string;
+  provinceCode: string;
+  provinceName: string;
+  latitude: number;
+  longitude: number;
+}

@@ -113,9 +113,9 @@ describe('detailMetadata', () => {
     });
     expect(meta.alternates?.canonical).toBe(`${APP_URL}/en/meetups/trail-por-la-fuenfria`);
     expect(meta.alternates?.languages).toEqual({
-      es: `${APP_URL}/es/meetups/trail-por-la-fuenfria`,
+      es: `${APP_URL}/es/citas/trail-por-la-fuenfria`,
       en: `${APP_URL}/en/meetups/trail-por-la-fuenfria`,
-      'x-default': `${APP_URL}/es/meetups/trail-por-la-fuenfria`,
+      'x-default': `${APP_URL}/es/citas/trail-por-la-fuenfria`,
     });
     expect(meta.twitter).toMatchObject({ card: 'summary_large_image' });
     expect(meta.robots).toBeUndefined();
@@ -199,9 +199,9 @@ describe('server reads', () => {
     expect(meetupEntry).toMatchObject({
       lastModified: updatedAt,
       changeFrequency: 'daily',
-      alternates: { languages: { es: `${APP_URL}/es/meetups/quedada`, 'x-default': `${APP_URL}/es/meetups/quedada` } },
+      alternates: { languages: { es: `${APP_URL}/es/citas/quedada`, 'x-default': `${APP_URL}/es/citas/quedada` } },
     });
-    for (const path of ['/es/meetups/quedada', '/es/groups/grupo', '/en/groups/grupo', '/es/routes/ruta', '/en/routes/ruta']) {
+    for (const path of ['/es/citas/quedada', '/es/grupos/grupo', '/en/groups/grupo', '/es/routes/ruta', '/en/routes/ruta', '/es/grupos', '/en/meetups']) {
       expect(entries.some((e) => e.url === `${APP_URL}${path}`)).toBe(true);
     }
     expect(entries.some((e) => e.url.includes('/fr/'))).toBe(false);

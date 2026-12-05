@@ -1,4 +1,14 @@
-import type { PublicGroupDetail, PublicMeetupDetail, PublicRouteDetail, PublicSitemap } from '@rutamigo/config';
+import type {
+  CityGroupCount,
+  CursorPage,
+  GroupSummary,
+  MunicipalityBySlug,
+  PublicGroupDetail,
+  PublicMeetupDetail,
+  PublicMeetupSummary,
+  PublicRouteDetail,
+  PublicSitemap,
+} from '@rutamigo/config';
 import { fetchPublic } from './server-api';
 
 /**
@@ -30,4 +40,41 @@ const EMPTY_SITEMAP: PublicSitemap = { meetups: [], groups: [], routes: [] };
 export async function getPublicSitemap(): Promise<PublicSitemap> {
   const result = await fetchPublic<PublicSitemap>('/api/public/sitemap', { revalidate: SITEMAP_REVALIDATE });
   return result.ok ? result.data : EMPTY_SITEMAP;
+}
+
+const CITIES_REVALIDATE = 900;
+
+/** Towns with public groups (the city directory); `null` when the backend could not be asked. */
+export async function getCitiesWithGroups(): Promise<CityGroupCount[] | null> {
+  const result = await fetchPublic<CityGroupCount[]>('/api/public/groups/cities', { revalidate: CITIES_REVALIDATE });
+  return result.ok ? result.data : null;
+}
+
+/** A town by its slug (the city page). */
+export async function getCityBySlug(slug: string): Promise<DetailFetch<MunicipalityBySlug>> {
+  const result = await fetchPublic<MunicipalityBySlug[]>(
+    `/api/public/municipalities?slug=${encodeURIComponent(slug)}`,
+    { revalidate: CITIES_REVALIDATE }
+  );
+  if (!result.ok) return result.status === 400 ? { kind: 'missing' } : { kind: 'unavailable' };
+  return result.data[0] ? { kind: 'found', data: result.data[0] } : { kind: 'missing' };
+}
+
+/** Public groups (most members first) and upcoming public meetups of one town; `null` = API down. */
+export async function getCityListings(
+  municipalityId: string
+): Promise<{ groups: GroupSummary[] | null; meetups: PublicMeetupSummary[] | null }> {
+  const id = encodeURIComponent(municipalityId);
+  const [groups, meetups] = await Promise.all([
+    fetchPublic<CursorPage<GroupSummary>>(`/api/public/groups?municipalityId=${id}&sort=members&limit=50`, {
+      revalidate: CITIES_REVALIDATE,
+    }),
+    fetchPublic<CursorPage<PublicMeetupSummary>>(`/api/public/meetups?municipalityId=${id}&limit=6`, {
+      revalidate: CITIES_REVALIDATE,
+    }),
+  ]);
+  return {
+    groups: groups.ok ? groups.data.items : null,
+    meetups: meetups.ok ? meetups.data.items : null,
+  };
 }

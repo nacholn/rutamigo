@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { WebLocale } from '@rutamigo/config';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SITE_HEADER_BAND, SiteHeader } from '@/components/layout/SiteHeader';
 
 /**
  * Frame of the public news pages: the landing header on an Ink band, the page and the footer.
@@ -22,8 +22,8 @@ export function PublicNewsFrame({
   return (
     <>
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
-      <div className="relative bg-ink pt-header">
-        <SiteHeader locale={locale} alternates={alternates} />
+      <div className={SITE_HEADER_BAND}>
+        <SiteHeader locale={locale} alternates={alternates} section="news" />
       </div>
       <main>{children}</main>
       <SiteFooter />

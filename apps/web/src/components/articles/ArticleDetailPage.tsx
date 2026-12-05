@@ -6,6 +6,7 @@ import { ArrowRight, ChevronRight, Users } from 'lucide-react';
 import {
   articlePath,
   imageUrl,
+  publicPath,
   type ArticleDetail,
   type ArticleLocale,
   type ArticleType,
@@ -215,7 +216,7 @@ export async function ArticleDetailPage({
               {t('ctaJoin')}
               <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href={`/${locale}/groups`} className={linkButton.onInk}>
+            <Link href={publicPath(locale, 'groups')} className={linkButton.onInk}>
               {t('ctaGroups')}
             </Link>
           </div>

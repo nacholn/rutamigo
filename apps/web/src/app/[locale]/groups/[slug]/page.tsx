@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PublicGroupsFrame } from '@/components/groups/PublicGroupsFrame';
-import { locales } from '@/i18n';
+import { publicAlternates, publicPath } from '@rutamigo/config';
 import { detailMetadata, detailPath, groupMeta, largeImageUrl, sportNames } from '@/lib/seo-detail';
 import { getPublicGroupForSeo } from '@/lib/seo-api';
 import { breadcrumbLd, groupLd, jsonLdHtml } from '@/lib/structured-data';
@@ -30,8 +30,8 @@ export async function generateMetadata(props: { params: Params }): Promise<Metad
     title: t('detailMetaTitle'),
     description: t('metaDescription'),
     alternates: {
-      canonical: `/${locale}/groups/${slug}`,
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}/groups/${slug}`])),
+      canonical: publicPath(locale, 'groups', decodeURIComponent(slug)),
+      languages: publicAlternates('groups', decodeURIComponent(slug)),
     },
   };
 }
@@ -62,14 +62,14 @@ export default async function PublicGroupPage(props: { params: Params }) {
       }),
       breadcrumbLd([
         { name: t('articles.breadcrumbHome'), path: `/${locale}` },
-        { name: t('groups.public.breadcrumb'), path: `/${locale}/groups` },
+        { name: t('groups.public.breadcrumb'), path: publicPath(locale, 'groups') },
         { name: group.name, path },
       ]),
     ]);
   }
 
   return (
-    <PublicGroupsFrame locale={locale} jsonLd={jsonLd}>
+    <PublicGroupsFrame locale={locale} section="groups" jsonLd={jsonLd} alternates={publicAlternates('groups', key)}>
       <PublicGroupView key={slug} slug={key} />
     </PublicGroupsFrame>
   );

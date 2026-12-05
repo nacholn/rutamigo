@@ -28,12 +28,25 @@ Desde esta feature la web pública sirve solo **es** y **en** (`WEB_LOCALES` en 
 | Página | es | en |
 |---|---|---|
 | Listado | `/es/noticias` (`?page=2`…) | `/en/news` |
+| Portada de categoría | `/es/noticias/competiciones` · `eventos` · `clubes` · `actualidad` | `/en/news/races` · `events` · `clubs` · `latest` |
+| Portada de deporte | `/es/noticias/running` · `trail` · `trekking` · `ciclismo` | `/en/news/running` · `trail` · `hiking` · `cycling` |
 | Noticia | `/es/noticias/{slug-es}` | `/en/news/{slug-en}` |
 | RSS | `/es/feed.xml` | `/en/feed.xml` |
 
 - **Excepción a la regla 9** (rutas en inglés): la sección de noticias se traduce por SEO. La ruta
   de Next es inglesa (`app/[locale]/news`) y el middleware de next-intl traduce la española con
   `pathnames` (`CONTENT_PATHNAMES`). `/es/news` redirige a `/es/noticias`.
+- **Portadas (landings)**: cada categoría y cada deporte tiene su propia URL indexable, con título,
+  H1, descripción y canonical propios (`articles.landings.*` en los mensajes). Los segmentos están
+  en `ARTICLE_CATEGORY_SEGMENTS` / `ARTICLE_SPORT_SEGMENTS` (`@rutamigo/config`). Las rutas de Next
+  son `app/[locale]/news/category/[category]` y `news/sport/[sport]`; `CONTENT_PATHNAMES` las
+  traduce, y next-intl prueba las plantillas estáticas antes que `/news/[slug]`.
+  - Categoría + deporte → la portada de la categoría con `?sport=` (`/es/noticias/competiciones?sport=trail`),
+    canonical a la portada de la categoría sola. `filtersHref` / `filtersCanonical` en `lib/articles-api.ts`.
+  - Los chips enlazan siempre a las portadas; `/es/noticias?category=…` sigue filtrando, sin
+    redirección, con la portada como canonical.
+  - Esas palabras están **reservadas como slug** de noticia (`RESERVED_ARTICLE_SLUGS`): el backend
+    rechaza crearlas o importarlas, y la traducción automática les añade `-1`.
 - **Slug renombrado**: si se cambia el slug de una traducción **publicada**, el viejo queda en
   `article_slug_redirects` y la web responde **308** a la URL nueva. En borradores no se guardan
   redirecciones.
@@ -143,10 +156,11 @@ nueva; nunca cambia el de una existente (podría estar publicada). También sirv
   canonical absoluto, `alternates.languages` con el slug de cada idioma más `x-default` (es), Open
   Graph `article` con `publishedTime`/`modifiedTime` y la portada `large`, Twitter
   `summary_large_image`. El listado declara el RSS en `alternates.types`; desde la página 2 el
-  canonical incluye `?page=N`.
+  canonical incluye `?page=N`. Cada portada de categoría o deporte tiene su canonical y hreflang.
+- **RSS**: los enlaces «Suscríbete por RSS» y «RSS» del pie se abren en otra pestaña.
 - **JSON-LD** (`lib/structured-data.ts`): `NewsArticle` (con `datePublished`, `dateModified`,
   imagen y la organización como autor y editor), `BreadcrumbList` e `ItemList` en el listado.
-- **Sitemap**: secciones por idioma y una entrada por traducción publicada, con hreflang,
+- **Sitemap**: secciones por idioma, las 8 portadas por idioma, y una entrada por traducción publicada, con hreflang,
   `x-default` y `lastModified`. Pasa a `force-dynamic` para que salgan las noticias nuevas.
 - **RSS 2.0**: `/{locale}/feed.xml`, las 20 últimas, con escapado XML.
 - **Página**: migas, fecha de publicación (y de actualización si es otro día), tiempo de lectura,

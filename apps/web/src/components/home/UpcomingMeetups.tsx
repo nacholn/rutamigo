@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, CalendarDays, MapPin, Users } from 'lucide-react';
-import type { PublicMeetupSummary } from '@rutamigo/config';
+import { publicPath, type PublicMeetupSummary } from '@rutamigo/config';
 import { SportBadge, cn } from '@rutamigo/ui';
 import { ResponsiveImage } from '@/components/images/ResponsiveImage';
 import { seatsState } from '@/lib/home';
@@ -23,7 +23,7 @@ export function UpcomingMeetups({ meetups, locale }: { meetups: PublicMeetupSumm
           id="landing-meetups"
           title={t('title')}
           subtitle={t('subtitle')}
-          seeAll={{ href: `/${locale}/meetups`, label: t('seeAll') }}
+          seeAll={{ href: publicPath(locale, 'meetups'), label: t('seeAll') }}
         />
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {meetups.map((meetup) => (
@@ -69,7 +69,7 @@ export function SectionHeader({
 }
 
 /** Cover (photo or the sport's tint), sport, date in the meetup's own zone, town and seats. */
-function LandingMeetupCard({ meetup, locale }: { meetup: PublicMeetupSummary; locale: string }) {
+export function LandingMeetupCard({ meetup, locale }: { meetup: PublicMeetupSummary; locale: string }) {
   const t = useTranslations('home.meetups');
   const sportsT = useTranslations('sports');
   const seats = seatsState(meetup.counts);

@@ -1,6 +1,7 @@
 import {
   GROUP_OVERVIEW_MEMBERS,
   isGroupManager,
+  RESERVED_PUBLIC_GROUP_SLUGS,
   slugifyGroupName,
   type CursorPage,
   type GroupDetail,
@@ -483,10 +484,17 @@ export const isGroupSlug = (value: unknown): value is string =>
  * after `lockGroupSlugs` so two admins creating "Trail Vigo" at once cannot collide.
  */
 /**
- * Slugs that clash with fixed web routes under /groups/ (e.g. /private/groups/suggestions).
+ * Slugs that clash with fixed routes under /groups/ (e.g. /private/groups/suggestions, the public
+ * city directory /groups/cities · /grupos/ciudades and GET /api/public/groups/cities).
  * A group named like one of them gets the -2 suffix instead.
  */
-export const RESERVED_GROUP_SLUGS: ReadonlySet<string> = new Set(['suggestions', 'new', 'mine', 'discover']);
+export const RESERVED_GROUP_SLUGS: ReadonlySet<string> = new Set([
+  'suggestions',
+  'new',
+  'mine',
+  'discover',
+  ...RESERVED_PUBLIC_GROUP_SLUGS,
+]);
 
 export async function uniqueGroupSlug(db: Queryable, name: string): Promise<string> {
   const base = slugifyGroupName(name);

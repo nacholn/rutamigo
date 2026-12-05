@@ -9,6 +9,7 @@ import {
   isLevel,
   isMunicipalityId,
   isSportSlug,
+  publicPath,
   isValidTimeZone,
   paceToSpeedKmh,
   type MeetupDetail,
@@ -26,7 +27,7 @@ import { GROUP_RADIUS_OPTIONS } from './groups';
 // ── Paths ──────────────────────────────────────────────────────────────────────
 
 export const privateMeetupPath = (locale: string, id: string) => `/${locale}/private/meetups/${encodeURIComponent(id)}`;
-export const publicMeetupPath = (locale: string, idOrSlug: string) => `/${locale}/meetups/${encodeURIComponent(idOrSlug)}`;
+export const publicMeetupPath = (locale: string, idOrSlug: string) => publicPath(locale, 'meetups', idOrSlug);
 export const newMeetupPath = (locale: string, group?: string | null) =>
   `/${locale}/private/meetups/new${group ? `?group=${encodeURIComponent(group)}` : ''}`;
 

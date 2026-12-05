@@ -23,3 +23,4 @@ export * from './seo';
 export * from './privacy';
 export * from './feed';
 export * from './demo-import';
+export * from './public-paths';

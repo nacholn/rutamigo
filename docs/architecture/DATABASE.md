@@ -23,6 +23,7 @@ Supabase: `profiles.user_id` es `auth.users.id`, y casi todas las FK de personas
 | `1801400000000_groups-member-count-sort` | Índice parcial `groups (member_count DESC, name, id) WHERE is_active` para `sort=members` en las listas de grupos. Ver [FEATURE_GROUPS.md](../features/FEATURE_GROUPS.md) |
 | `1801800000000_profile-privacy` | `profiles`: `profile_visibility`, `show_in_people`, `activity_visibility`, `friend_requests_from` (privacidad), `deleted_at` (borrado de cuenta) + CHECK `profiles_deleted_inactive` e índice parcial `profiles_deleted_at_idx`. Ver [FEATURE_PRIVACY.md](../features/FEATURE_PRIVACY.md) |
 | `1801500000000_push-outbox` | `push_outbox` (cola de Web Push: una fila por notificación y destinatario, `next_attempt_at` NULL = terminada, UNIQUE parcial de una pendiente por notificación) e índice `push_subscriptions (user_id, updated_at DESC)`. Ver [FEATURE_PUSH.md](../features/FEATURE_PUSH.md) |
+| `1802000000000_municipality-slug` | `municipalities.slug` (`varchar(120)`, NOT NULL, UNIQUE `municipalities_slug_key`): el nombre plegado (`slugifyMunicipality`); los nombres repetidos en varias provincias llevan la provincia (`cieza-murcia`). Ver [FEATURE_CITY_DIRECTORY.md](../features/FEATURE_CITY_DIRECTORY.md) |
 
 Una migración ya aplicada **nunca se edita**: los cambios van en una migración nueva.
 
@@ -43,6 +44,9 @@ Una migración ya aplicada **nunca se edita**: los cambios van en una migración
      - **buscar por nombre sin tildes** con `search_name LIKE` y el índice `text_pattern_ops`.
      `normalizeSearch` existe en `@rutamigo/config` y en el script de generación, y un test
      comprueba que ambas copias son idénticas y que coinciden con el CSV.
+   - Cada municipio tiene un **`slug`** único para las páginas de ciudad
+     (`/es/grupos/ciudades/{slug}`). Se calcula con `slugifyMunicipality` / `provinceSlug`
+     (copia en la migración, comprobada por test).
 2. **Multideporte por catálogo.**
    - `sports` (running, trail, trekking, cycling) y `sport_disciplines` (19 modalidades) se
      siembran desde `apps/backend/data/sports.json` (migración inicial) y `data/sports-<slug>.json`

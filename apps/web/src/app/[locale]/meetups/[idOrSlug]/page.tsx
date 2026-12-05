@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PublicGroupsFrame } from '@/components/groups/PublicGroupsFrame';
-import { locales } from '@/i18n';
+import { publicAlternates, publicPath } from '@rutamigo/config';
 import { detailMetadata, detailPath, largeImageUrl, meetupMeta } from '@/lib/seo-detail';
 import { getPublicMeetupForSeo } from '@/lib/seo-api';
 import { breadcrumbLd, jsonLdHtml, meetupEventLd } from '@/lib/structured-data';
@@ -34,8 +34,8 @@ export async function generateMetadata(props: { params: Params }): Promise<Metad
     title: t('detailMetaTitle'),
     description: t('metaDescription'),
     alternates: {
-      canonical: `/${locale}/meetups/${idOrSlug}`,
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}/meetups/${idOrSlug}`])),
+      canonical: publicPath(locale, 'meetups', decodeURIComponent(idOrSlug)),
+      languages: publicAlternates('meetups', decodeURIComponent(idOrSlug)),
     },
   };
 }
@@ -76,14 +76,14 @@ export default async function PublicMeetupPage(props: { params: Params }) {
       }),
       breadcrumbLd([
         { name: t('articles.breadcrumbHome'), path: `/${locale}` },
-        { name: t('meetups.public.breadcrumb'), path: `/${locale}/meetups` },
+        { name: t('meetups.public.breadcrumb'), path: publicPath(locale, 'meetups') },
         { name: meetup.title, path },
       ]),
     ]);
   }
 
   return (
-    <PublicGroupsFrame locale={locale} jsonLd={jsonLd}>
+    <PublicGroupsFrame locale={locale} section="meetups" jsonLd={jsonLd} alternates={publicAlternates('meetups', found.kind === 'found' ? found.data.slug : key)}>
       <PublicMeetupView key={idOrSlug} idOrSlug={key} />
     </PublicGroupsFrame>
   );

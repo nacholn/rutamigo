@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CalendarDays, UsersRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { PublicMeetupDetail } from '@rutamigo/config';
+import { publicPath, type PublicMeetupDetail } from '@rutamigo/config';
 import { CapacityMeter } from '@/components/meetups/MeetupBadges';
 import { MeetupHero, MeetupMeetingPoint, MeetupStatGrid } from '@/components/meetups/MeetupInfo';
 import { MeetupNotFound, MeetupPageSkeleton, MeetupSection } from '@/components/meetups/MeetupStates';
@@ -46,7 +46,7 @@ export function PublicMeetupView({ idOrSlug }: { idOrSlug: string }) {
     void load();
   }, [load]);
 
-  const listHref = `/${locale}/meetups`;
+  const listHref = publicPath(locale, 'meetups');
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

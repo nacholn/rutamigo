@@ -2,8 +2,10 @@ import {
   boundingBox,
   haversineKm,
   normalizeSearch,
+  type CityGroupCount,
   type LatLng,
   type Municipality,
+  type MunicipalityBySlug,
 } from '@rutamigo/config';
 import { query } from './db';
 
@@ -108,4 +110,51 @@ export async function nearestMunicipality(
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
   const nearest = await municipalitiesNear({ latitude, longitude }, maxKm, 1);
   return nearest[0] ?? null;
+}
+
+// ── Slugs and the city directory (docs/features/FEATURE_CITY_DIRECTORY.md) ─────────────
+
+/** A town by its URL slug (/es/grupos/ciudades/{slug}); null when unknown. */
+export async function getMunicipalityBySlug(slug: string): Promise<MunicipalityBySlug | null> {
+  const result = await query<MunicipalityRow & { slug: string }>(
+    `SELECT ${MUNICIPALITY_COLUMNS}, slug FROM municipalities WHERE slug = $1`,
+    [slug]
+  );
+  const row = result.rows[0];
+  return row ? { ...toMunicipality(row), slug: row.slug } : null;
+}
+
+/**
+ * Towns with at least one active public group and how many (same visibility as the public
+ * group list), by province then name. A few hundred rows at most: no paging.
+ */
+export async function listCitiesWithGroups(): Promise<CityGroupCount[]> {
+  const result = await query<{
+    id: string;
+    slug: string;
+    name: string;
+    province_code: string;
+    province_name: string;
+    latitude: string | number;
+    longitude: string | number;
+    group_count: string | number;
+  }>(
+    `SELECT m.id, m.slug, m.name, m.province_code, m.province_name, m.latitude, m.longitude,
+            count(*) AS group_count
+     FROM groups g
+     JOIN municipalities m ON m.id = g.municipality_id
+     WHERE g.is_active AND g.visibility = 'public'
+     GROUP BY m.id
+     ORDER BY m.province_name, m.name`
+  );
+  return result.rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    provinceCode: r.province_code,
+    provinceName: r.province_name,
+    latitude: Number(r.latitude),
+    longitude: Number(r.longitude),
+    groupCount: Number(r.group_count),
+  }));
 }

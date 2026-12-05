@@ -10,11 +10,11 @@ Server Component con **ISR** (`export const revalidate = 300`, 5 min). Orden:
 
 | Sección | Componente | Datos |
 |---|---|---|
-| Hero (CTA según sesión) | `components/home/Hero` + `AccountCta` | Estático |
+| Hero (CTA según sesión, «Vamos de ruta. Nunca más en solitario.») | `components/home/Hero` + `AccountCta` + `HeroMeetupCarousel` (4 citas de ejemplo, una por deporte, `hero.cards.*`; cambia cada 6 s, se para al pasar el ratón o con foco y con `prefers-reduced-motion`) | Estático |
 | Cifras (Sun) | `Facts` | Catálogo (`@rutamigo/config`) |
 | **Próximas citas** | `UpcomingMeetups` | `GET /api/public/meetups?limit=6` |
 | **Grupos populares** | `PopularGroups` (sobre `GroupCard`) | `GET /api/public/groups?sort=members&limit=6` |
-| Deportes + accesos por deporte | `SportCards` | Estático; enlaces `/meetups?sport=…` y `/groups?sport=…` |
+| Deportes + accesos por deporte | `SportCards` (tarjetas compactas: icono y nombre en una fila) | Estático; enlaces `/es/citas?sport=…` y `/es/grupos?sport=…` |
 | Cómo funciona | `HowItWorks` | Estático |
 | Únete (CTA según sesión) | `JoinCta` + `AccountCta` | Estático |
 

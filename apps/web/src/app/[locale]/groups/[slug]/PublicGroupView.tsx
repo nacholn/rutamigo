@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { PublicGroupDetail } from '@rutamigo/config';
+import { publicPath, type PublicGroupDetail } from '@rutamigo/config';
 import { GroupAbout, GroupGallery, GroupHero } from '@/components/groups/GroupHero';
 import { GroupNotFound, GroupPageSkeleton } from '@/components/groups/GroupStates';
 import { PublicJoinCta } from '@/components/groups/PublicJoinCta';
@@ -39,7 +39,7 @@ export function PublicGroupView({ slug }: { slug: string }) {
     void load();
   }, [load]);
 
-  const listHref = `/${locale}/groups`;
+  const listHref = publicPath(locale, 'groups');
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

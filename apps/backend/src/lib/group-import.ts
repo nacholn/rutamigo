@@ -121,6 +121,7 @@ export function checkGroupBundle(body: Record<string, unknown>): GroupBundleChec
 }
 
 async function slugTaken(slug: string): Promise<boolean> {
+  if (RESERVED_GROUP_SLUGS.has(slug)) return true;
   const result = await query('/* import:group-slug */ SELECT 1 FROM groups WHERE slug = $1', [slug]);
   return (result.rowCount ?? 0) > 0;
 }

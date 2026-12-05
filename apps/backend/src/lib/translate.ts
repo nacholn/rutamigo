@@ -1,6 +1,7 @@
 import {
   ARTICLE_LIMITS,
   slugify,
+  isReservedArticleSlug,
   TRANSLATABLE_ARTICLE_FIELDS,
   type ArticleLocale,
   type TranslatableArticleField,
@@ -295,6 +296,8 @@ export async function translateArticleFields(
   }
   if (bodyPlan) out.bodyMd = fitLength(assembleMarkdown(bodyPlan, texts.slice(bodyStart)), FIELD_MAX.bodyMd);
 
-  const slug = out.title ? slugify(out.title) || null : null;
+  const folded = out.title ? slugify(out.title) || null : null;
+  // A landing word («running», «eventos») is not a valid article slug: suggest it with a suffix.
+  const slug = folded && isReservedArticleSlug(folded) ? `${folded}-1` : folded;
   return { fields: out, slug, provider };
 }

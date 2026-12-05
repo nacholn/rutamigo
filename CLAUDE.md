@@ -68,8 +68,10 @@ npm run release -- patch            # bump every package.json (one product versi
    Palette: Sun · Coral · Berry · Grape · Ink · Paper (see `docs/guides/BRAND.md`).
 9. **English URL paths, translated UI** in `apps/web/src/messages/{es,en,fr}.json` (same keys,
    tested). The web serves `WEB_LOCALES` (es, en); fr is paused but its messages stay complete.
-   Only exception to English paths: news, `/es/noticias` ↔ `/en/news` (next-intl `pathnames`,
-   `docs/features/FEATURE_ARTICLES.md`).
+   Exceptions (public SEO pages, next-intl `pathnames` in `lib/content-pathnames.ts`): news
+   `/es/noticias` ↔ `/en/news` and its landings (`FEATURE_ARTICLES.md`), groups `/es/grupos`,
+   meetups `/es/citas`, city directory `/es/grupos/ciudades` (`FEATURE_CITY_DIRECTORY.md`).
+   Build those links only with `publicPath()` / `articlePath()` from `@rutamigo/config`.
 10. **Migrations are append-only**: never edit an applied one. Times are `timestamptz`; pace is
     seconds per km.
 11. **Tests are mandatory** for new endpoints, components, utils and logic changes.

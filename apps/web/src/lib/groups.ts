@@ -3,6 +3,7 @@ import {
   isLevel,
   isMunicipalityId,
   isSportSlug,
+  publicPath,
   type GroupFieldError,
   type GroupMembership,
   type GroupSort,
@@ -21,7 +22,7 @@ import type { ApiResult } from './api';
 // ── Paths ──────────────────────────────────────────────────────────────────────
 
 export const privateGroupPath = (locale: string, slug: string) => `/${locale}/private/groups/${encodeURIComponent(slug)}`;
-export const publicGroupPath = (locale: string, slug: string) => `/${locale}/groups/${encodeURIComponent(slug)}`;
+export const publicGroupPath = (locale: string, slug: string) => publicPath(locale, 'groups', slug);
 
 // ── Groups page tabs ───────────────────────────────────────────────────────────
 

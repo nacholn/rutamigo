@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { publicAlternates, publicPath } from '@rutamigo/config';
 import { PublicGroupsFrame } from '@/components/groups/PublicGroupsFrame';
 import { ListSkeleton } from '@/components/ui/ListGrid';
-import { locales } from '@/i18n';
 import { PublicGroupsView } from './PublicGroupsView';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -13,8 +13,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
     title: t('metaTitle'),
     description: t('metaDescription'),
     alternates: {
-      canonical: `/${locale}/groups`,
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}/groups`])),
+      canonical: publicPath(locale, 'groups'),
+      languages: publicAlternates('groups'),
     },
   };
 }
@@ -24,7 +24,7 @@ export default async function PublicGroupsPage(props: { params: Promise<{ locale
   const { locale } = await props.params;
   setRequestLocale(locale);
   return (
-    <PublicGroupsFrame locale={locale}>
+    <PublicGroupsFrame locale={locale} section="groups" alternates={publicAlternates('groups')}>
       <Suspense fallback={<ListSkeleton />}>
         <PublicGroupsView />
       </Suspense>

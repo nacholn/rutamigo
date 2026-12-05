@@ -10,26 +10,75 @@
     "language": "Idioma",
     "login": "Entrar",
     "account": "Mi cuenta",
-    "news": "Noticias"
+    "news": "Noticias",
+    "groups": "Grupos",
+    "meetups": "Citas",
+    "main": "Principal"
   },
   "hero": {
     "eyebrow": "Running · Trail · Trekking",
-    "title1": "Sal a la ruta.",
+    "title1": "Vamos de ruta.",
     "title2": "Nunca más",
     "title3": "en solitario.",
     "subtitle": "Grupos y citas para correr, subir montañas y caminar, en tu municipio y a tu ritmo. Elige deporte, nivel y modalidad, y apúntate.",
     "cta": "Quiero unirme",
     "secondary": "Ver deportes",
-    "card": {
-      "sport": "Trail",
-      "title": "Subida al Monte Galiñeiro",
-      "when": "Sábado · 08:30",
-      "where": "Gondomar",
-      "distance": "14 km",
-      "elevation": "+820 m",
-      "pace": "6:30–7:15 /km",
-      "going": "apuntados",
-      "seats": "Quedan 6 plazas"
+    "cards": {
+      "running": {
+        "sport": "Running",
+        "title": "Rodaje suave por el Retiro",
+        "when": "Martes · 19:30",
+        "where": "Madrid",
+        "distance": "8 km",
+        "elevation": "+40 m",
+        "pace": "5:30–6:00 /km",
+        "going": "24 apuntados",
+        "seats": "Quedan 10 plazas",
+        "badge": "8 km 🏃"
+      },
+      "trail": {
+        "sport": "Trail",
+        "title": "Subida al Monte Galiñeiro",
+        "when": "Sábado · 08:30",
+        "where": "Gondomar",
+        "distance": "14 km",
+        "elevation": "+820 m",
+        "pace": "6:30–7:15 /km",
+        "going": "18 apuntados",
+        "seats": "Quedan 6 plazas",
+        "badge": "+820 m ⛰️"
+      },
+      "trekking": {
+        "sport": "Trekking",
+        "title": "Ruta de los Lagos de Covadonga",
+        "when": "Domingo · 09:00",
+        "where": "Cangas de Onís",
+        "distance": "11 km",
+        "elevation": "+450 m",
+        "pace": "Ritmo tranquilo",
+        "going": "12 apuntados",
+        "seats": "Quedan 3 plazas",
+        "badge": "🥾 11 km"
+      },
+      "cycling": {
+        "sport": "Ciclismo",
+        "title": "Grupeta por la Sierra de Collserola",
+        "when": "Sábado · 08:00",
+        "where": "Barcelona",
+        "distance": "62 km",
+        "elevation": "+900 m",
+        "pace": "26–28 km/h",
+        "going": "15 apuntados",
+        "seats": "Sin límite de plazas",
+        "badge": "62 km 🚴"
+      }
+    },
+    "cardLabels": {
+      "label": "Citas de ejemplo",
+      "distance": "Distancia",
+      "elevation": "Desnivel",
+      "pace": "Ritmo",
+      "show": "Ver ejemplo de {sport}"
     },
     "ctaSignedIn": "Ir a mis citas",
     "ctaOnboarding": "Terminar mi perfil"
@@ -157,7 +206,10 @@
     "tagline": "Running, trail, trekking y ciclismo en grupo.",
     "rights": "Todos los derechos reservados.",
     "news": "Noticias",
-    "links": "Enlaces"
+    "links": "Enlaces",
+    "groups": "Grupos",
+    "meetups": "Citas",
+    "cities": "Grupos por ciudad"
   },
   "languages": {
     "es": "Español",
@@ -924,6 +976,26 @@
       "seoIn": "Grupo de {sports} en {place}",
       "seoAnywhere": "Grupo de {sports}",
       "seoMembers": "{count, plural, one {# miembro} other {# miembros}}"
+    },
+    "cities": {
+      "breadcrumb": "Ciudades",
+      "browse": "Ver grupos por ciudad",
+      "metaTitle": "Grupos de running, trail y trekking por ciudad",
+      "metaDescription": "Directorio de ciudades y pueblos con grupos de running, trail, trekking y ciclismo en Rutamigo. Elige la tuya y sal a la ruta acompañado.",
+      "title": "Grupos por ciudad",
+      "subtitle": "Todas las ciudades y pueblos con grupos públicos en Rutamigo, por provincia.",
+      "groupCount": "{count, plural, one {# grupo} other {# grupos}}",
+      "empty": "Todavía no hay grupos públicos. Muy pronto habrá ciudades aquí.",
+      "unavailable": "No hemos podido cargar las ciudades. Inténtalo de nuevo en un momento.",
+      "cityMetaTitle": "Grupos de running, trail y trekking en {city}",
+      "cityMetaDescription": "Grupos de running, trail, trekking y ciclismo en {city} ({province}). Encuentra gente de tu nivel y ritmo y apúntate a sus citas.",
+      "cityTitle": "Grupos en {city}",
+      "citySubtitle": "Running, trail, trekking y ciclismo en {city} ({province}).",
+      "cityEmpty": "Aún no hay grupos públicos en {city}. Mira en las ciudades cercanas.",
+      "nearby": "Ciudades cercanas con grupos",
+      "meetupsTitle": "Próximas citas en {city}",
+      "allCities": "Todas las ciudades",
+      "groupsIn": "Ver todos los grupos de {city}"
     }
   },
   "meetups": {
@@ -2359,7 +2431,61 @@
     },
     "emptyFiltered": "No hay noticias con estos filtros.",
     "clearFilters": "Ver todas las noticias",
-    "photoCredit": "Foto: {credit}"
+    "photoCredit": "Foto: {credit}",
+    "landings": {
+      "category": {
+        "competition": {
+          "title": "Competiciones",
+          "intro": "Carreras, campeonatos y pruebas de running, trail, trekking y ciclismo: calendario, inscripciones y resultados.",
+          "metaTitle": "Competiciones de running, trail y ciclismo",
+          "metaDescription": "Noticias de carreras y competiciones de running, trail, trekking y ciclismo: calendario, inscripciones, recorridos y resultados."
+        },
+        "event": {
+          "title": "Eventos",
+          "intro": "Quedadas, ferias, charlas y eventos deportivos para salir a correr, a la montaña o en bici.",
+          "metaTitle": "Eventos de running, trail, trekking y ciclismo",
+          "metaDescription": "Eventos, quedadas populares y ferias de running, trail, trekking y ciclismo cerca de ti."
+        },
+        "club": {
+          "title": "Clubes",
+          "intro": "Novedades de clubes y grupos de running, trail, trekking y ciclismo.",
+          "metaTitle": "Clubes de running, trail, trekking y ciclismo",
+          "metaDescription": "Noticias de clubes deportivos y grupos de running, trail, trekking y ciclismo: novedades, salidas y proyectos."
+        },
+        "general": {
+          "title": "Actualidad",
+          "intro": "Lo último del running, el trail, el trekking y el ciclismo, y las novedades de Rutamigo.",
+          "metaTitle": "Actualidad de running, trail, trekking y ciclismo",
+          "metaDescription": "Actualidad y novedades de running, trail, trekking y ciclismo, y noticias de Rutamigo para salir en grupo."
+        }
+      },
+      "sport": {
+        "running": {
+          "title": "Noticias de running",
+          "intro": "Carreras populares, maratones, eventos y clubes de running.",
+          "metaTitle": "Noticias de running: carreras, eventos y clubes",
+          "metaDescription": "Noticias de running: carreras populares, maratones, medias, eventos y clubes para correr en grupo."
+        },
+        "trail": {
+          "title": "Noticias de trail",
+          "intro": "Carreras de montaña, ultras, eventos y clubes de trail running.",
+          "metaTitle": "Noticias de trail running: carreras de montaña y ultras",
+          "metaDescription": "Noticias de trail running: carreras de montaña, ultra trails, eventos y clubes para correr por la montaña."
+        },
+        "trekking": {
+          "title": "Noticias de trekking",
+          "intro": "Rutas, marchas, eventos y clubes de senderismo y trekking.",
+          "metaTitle": "Noticias de trekking y senderismo",
+          "metaDescription": "Noticias de trekking y senderismo: marchas, rutas, eventos y clubes de montaña para caminar en grupo."
+        },
+        "cycling": {
+          "title": "Noticias de ciclismo",
+          "intro": "Marchas cicloturistas, pruebas, eventos y clubes de ciclismo.",
+          "metaTitle": "Noticias de ciclismo: marchas, carreras y clubes",
+          "metaDescription": "Noticias de ciclismo: marchas cicloturistas, carreras, eventos y clubes de carretera, gravel y montaña."
+        }
+      }
+    }
   },
   "theme": {
     "title": "Apariencia",

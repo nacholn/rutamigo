@@ -1,13 +1,14 @@
-import { isMunicipalityId, isProvinceCode } from '@rutamigo/config';
+import { isMunicipalityId, isMunicipalitySlug, isProvinceCode } from '@rutamigo/config';
 import { fail, ok } from './api-response';
 import { parsePagination } from './pagination';
-import { getMunicipality, municipalitiesNear, searchMunicipalities } from './municipalities';
+import { getMunicipality, getMunicipalityBySlug, municipalitiesNear, searchMunicipalities } from './municipalities';
 
 const MAX_RADIUS_KM = 100;
 
 /**
  * Shared by GET /api/public/municipalities and GET /api/webadmin/municipalities:
  *   ?id=36019                         → that municipality (array of 0 or 1)
+ *   ?slug=vigo                        → that municipality with its slug (array of 0 or 1)
  *   ?search=vigo[&province=36]        → name search, accent-insensitive (2+ chars, up to 20)
  *   ?lat=42.23&lng=-8.72[&radius=25]  → nearest municipalities within radius km (max 100)
  */
@@ -16,6 +17,13 @@ export async function handleMunicipalitiesQuery(params: URLSearchParams) {
   if (id !== null) {
     if (!isMunicipalityId(id)) return fail('Invalid municipality', 400, { field: 'id' });
     const municipality = await getMunicipality(id);
+    return ok(municipality ? [municipality] : []);
+  }
+
+  const slug = params.get('slug');
+  if (slug !== null) {
+    if (!isMunicipalitySlug(slug)) return fail('Invalid municipality', 400, { field: 'slug' });
+    const municipality = await getMunicipalityBySlug(slug);
     return ok(municipality ? [municipality] : []);
   }
 

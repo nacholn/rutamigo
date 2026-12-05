@@ -4,6 +4,7 @@ import {
   isArticleCategory,
   isArticleLocale,
   isArticleSlug,
+  isReservedArticleSlug,
   isArticleStatus,
   isArticleType,
   isSportSlug,
@@ -141,6 +142,7 @@ function parseTranslation(raw: unknown, index: number): ParsedTranslation | Pars
   const slugInput = typeof t.slug === 'string' ? t.slug.trim().toLowerCase() : '';
   const slug = slugInput ? slugify(slugInput) : slugify(title);
   if (!isArticleSlug(slug)) return bad(at('slug'), 'Invalid URL');
+  if (isReservedArticleSlug(slug)) return bad(at('slug'), 'That URL is reserved for a news section');
 
   const excerpt = optionalText(t.excerpt, ARTICLE_LIMITS.excerptMax);
   if (excerpt === false) return bad(at('excerpt'), 'Summary too long');

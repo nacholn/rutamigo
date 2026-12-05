@@ -185,14 +185,14 @@ describe('landing sections', () => {
     expect(within(cards[0]!).getByText('Running')).toBeInTheDocument();
     expect(cards[1]).toHaveTextContent('08:30');
     expect(cards[1]).toHaveTextContent('Completa · lista de espera');
-    expect(within(cards[1]!).getByRole('link', { name: 'Roque Nublo' })).toHaveAttribute('href', '/es/meetups/roque-nublo');
-    expect(within(section).getByRole('link', { name: 'Ver todas las citas' })).toHaveAttribute('href', '/es/meetups');
+    expect(within(cards[1]!).getByRole('link', { name: 'Roque Nublo' })).toHaveAttribute('href', '/es/citas/roque-nublo');
+    expect(within(section).getByRole('link', { name: 'Ver todas las citas' })).toHaveAttribute('href', '/es/citas');
   });
 
   it('shows popular groups linking to the public group page', () => {
     render(withIntl(<PopularGroups groups={[group()]} locale="es" />));
     const section = screen.getByRole('region', { name: 'Grupos populares' });
-    expect(within(section).getByRole('link', { name: /Trail Madrid/ })).toHaveAttribute('href', '/es/groups/trail-madrid');
+    expect(within(section).getByRole('link', { name: /Trail Madrid/ })).toHaveAttribute('href', '/es/grupos/trail-madrid');
     expect(section).toHaveTextContent('42 miembros');
   });
 
@@ -211,9 +211,9 @@ describe('landing sections', () => {
 
   it('links every sport to its public meetups and groups', () => {
     render(withIntl(<SportCards locale="es" />));
-    expect(screen.getByRole('link', { name: 'Citas de Trail' })).toHaveAttribute('href', '/es/meetups?sport=trail');
-    expect(screen.getByRole('link', { name: 'Grupos de Trail' })).toHaveAttribute('href', '/es/groups?sport=trail');
-    expect(screen.getByRole('link', { name: 'Citas de Running' })).toHaveAttribute('href', '/es/meetups?sport=running');
+    expect(screen.getByRole('link', { name: 'Citas de Trail' })).toHaveAttribute('href', '/es/citas?sport=trail');
+    expect(screen.getByRole('link', { name: 'Grupos de Trail' })).toHaveAttribute('href', '/es/grupos?sport=trail');
+    expect(screen.getByRole('link', { name: 'Citas de Running' })).toHaveAttribute('href', '/es/citas?sport=running');
     expect(sportListPath('en', 'groups', 'trekking')).toBe('/en/groups?sport=trekking');
   });
 

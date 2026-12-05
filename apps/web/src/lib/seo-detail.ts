@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import {
+  publicPath,
   imageUrl,
   WEB_LOCALES,
   type PublicGroupDetail,
@@ -28,7 +29,9 @@ export function clip(text: string, max = DESCRIPTION_MAX): string {
   return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s.,;:·-]+$/, '')}…`;
 }
 
-export const detailPath = (locale: string, section: DetailSection, slug: string) => `/${locale}/${section}/${slug}`;
+/** Groups and meetups have translated paths (/es/grupos, /es/citas); routes keep the English one. */
+export const detailPath = (locale: string, section: DetailSection, slug: string) =>
+  section === 'routes' ? `/${locale}/routes/${slug}` : publicPath(locale, section, slug);
 
 /** «sáb, 14 dic, 9:00» in the meetup's own time zone (where people actually meet). */
 export function formatMeetupWhen(startsAt: string, timeZone: string, locale: string): string {

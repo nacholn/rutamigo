@@ -180,8 +180,12 @@ describe('SEO', () => {
   });
 
   it('lists every article translation in the sitemap with hreflang and x-default, and no French', async () => {
-    fetchMock.mockResolvedValue(
-      json([{ type: 'news', updatedAt: '2026-11-21T10:00:00.000Z', alternates: { es: 'quedada', en: 'meetup' } }])
+    fetchMock.mockImplementation(async (url: string) =>
+      String(url).includes('/api/public/articles/sitemap')
+        ? json([{ type: 'news', updatedAt: '2026-11-21T10:00:00.000Z', alternates: { es: 'quedada', en: 'meetup' } }])
+        : String(url).includes('/api/public/groups/cities')
+          ? json([{ id: '28134', slug: 'san-sebastian-de-los-reyes', name: 'San Sebastián de los Reyes', provinceCode: '28', provinceName: 'Madrid', latitude: 40.55, longitude: -3.62, groupCount: 2 }])
+          : json({ meetups: [], groups: [], routes: [] })
     );
     const entries = await sitemap();
     const es = entries.find((e) => e.url.endsWith('/es/noticias/quedada'));
@@ -190,6 +194,13 @@ describe('SEO', () => {
       'x-default': expect.stringMatching(/\/es\/noticias\/quedada$/),
     });
     expect(entries.some((e) => e.url.endsWith('/en/news'))).toBe(true);
+    // Landings of each category and sport, and the city directory, in both languages.
+    const competition = entries.find((e) => e.url.endsWith('/es/noticias/competiciones'));
+    expect(competition?.alternates?.languages).toMatchObject({ en: expect.stringMatching(/\/en\/news\/races$/) });
+    expect(entries.some((e) => e.url.endsWith('/en/news/hiking'))).toBe(true);
+    expect(entries.some((e) => e.url.endsWith('/es/grupos/ciudades'))).toBe(true);
+    expect(entries.some((e) => e.url.endsWith('/es/grupos/ciudades/san-sebastian-de-los-reyes'))).toBe(true);
+    expect(entries.some((e) => e.url.endsWith('/en/groups/cities/san-sebastian-de-los-reyes'))).toBe(true);
     expect(entries.some((e) => e.url.includes('/fr'))).toBe(false);
   });
 });

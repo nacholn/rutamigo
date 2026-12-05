@@ -1,8 +1,10 @@
 import {
   ARTICLE_LIMITS,
   ARTICLE_LOCALES,
+  articleLandingPath,
   articlePath,
   isArticleCategory,
+  primaryArticleLanding,
   isSportSlug,
   type ArticleAlternates,
   type ArticleCategory,
@@ -48,6 +50,35 @@ export function listHref(base: string, filters: ArticleFilters, page = 1): strin
   if (page > 1) qs.set('page', String(page));
   const query = qs.toString();
   return query ? `${base}?${query}` : base;
+}
+
+/**
+ * Where a filter combination lives (SEO): one filter → its landing (/es/noticias/competiciones,
+ * /es/noticias/running); both → the category landing with `?sport=`; none → the bare list.
+ * Page 2+ adds `?page=`.
+ */
+export function filtersHref(locale: ArticleLocale, type: ArticleType, filters: ArticleFilters, page = 1): string {
+  const landing = primaryArticleLanding(filters);
+  const base = landing ? articleLandingPath(locale, type, landing) : articlePath(locale, type);
+  const qs = new URLSearchParams();
+  if (filters.category && filters.sport) qs.set('sport', filters.sport);
+  if (page > 1) qs.set('page', String(page));
+  const query = qs.toString();
+  return query ? `${base}?${query}` : base;
+}
+
+/** The page search engines should index for these filters (see articleListMetadata). */
+export function filtersCanonical(locale: ArticleLocale, type: ArticleType, filters: ArticleFilters, page = 1): string {
+  // Both filters: the category landing alone (a combination is not a page of its own).
+  if (filters.category && filters.sport) return filtersHref(locale, type, { category: filters.category, sport: null });
+  return filtersHref(locale, type, filters, page);
+}
+
+/** The same list in each language (hreflang and the language switch). */
+export function filtersAlternates(type: ArticleType, filters: ArticleFilters): Record<ArticleLocale, string> {
+  return Object.fromEntries(
+    ARTICLE_LOCALES.map((l) => [l, filtersCanonical(l, type, filters)])
+  ) as Record<ArticleLocale, string>;
 }
 
 /** Server-only: one page of published articles; an empty page when the backend is down. */

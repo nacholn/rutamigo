@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import type { GroupSummary } from '@rutamigo/config';
+import { publicPath, type GroupSummary } from '@rutamigo/config';
 import { GroupCard } from '@/components/groups/GroupCard';
 import { publicGroupPath } from '@/lib/groups';
 import { SectionHeader } from './UpcomingMeetups';
@@ -19,7 +19,7 @@ export function PopularGroups({ groups, locale }: { groups: GroupSummary[] | nul
           id="landing-groups"
           title={t('title')}
           subtitle={t('subtitle')}
-          seeAll={{ href: `/${locale}/groups`, label: t('seeAll') }}
+          seeAll={{ href: publicPath(locale, 'groups'), label: t('seeAll') }}
         />
         <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (

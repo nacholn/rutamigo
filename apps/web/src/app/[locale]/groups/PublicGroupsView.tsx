@@ -1,8 +1,9 @@
 'use client';
 
-import { Compass, Search } from 'lucide-react';
+import Link from 'next/link';
+import { Compass, MapPin, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { GroupSummary } from '@rutamigo/config';
+import { publicPath, type GroupSummary } from '@rutamigo/config';
 import { GroupCard } from '@/components/groups/GroupCard';
 import { GroupFilters } from '@/components/groups/GroupFilters';
 import { PublicJoinCta } from '@/components/groups/PublicJoinCta';
@@ -23,6 +24,13 @@ export function PublicGroupsView() {
       <div>
         <h1 className="text-3xl font-black sm:text-5xl">{t('public.title')}</h1>
         <p className="mt-2 max-w-2xl text-lg text-muted-foreground">{t('public.subtitle')}</p>
+        <Link
+          href={publicPath(locale, 'cities')}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          <MapPin className="size-4" aria-hidden="true" />
+          {t('cities.browse')}
+        </Link>
       </div>
 
       <GroupFilters filters={filters} idPrefix="public-groups-filter" />

@@ -1,4 +1,4 @@
-import { GROUP_NEAR_DEFAULT_RADIUS_KM, type MeetupCounts, type Profile, type SportSlug } from '@rutamigo/config';
+import { GROUP_NEAR_DEFAULT_RADIUS_KM, publicPath, type MeetupCounts, type Profile, type SportSlug } from '@rutamigo/config';
 import { MY_GROUPS_PARAM, MY_GROUPS_VALUE } from './meetups';
 
 /**
@@ -8,9 +8,9 @@ import { MY_GROUPS_PARAM, MY_GROUPS_VALUE } from './meetups';
 
 // ── Landing ────────────────────────────────────────────────────────────────────
 
-/** Public list filtered by one sport: `/es/meetups?sport=trail`. */
+/** Public list filtered by one sport: `/es/citas?sport=trail`. */
 export const sportListPath = (locale: string, list: 'meetups' | 'groups', sport: SportSlug) =>
-  `/${locale}/${list}?sport=${encodeURIComponent(sport)}`;
+  `${publicPath(locale, list)}?sport=${encodeURIComponent(sport)}`;
 
 /** Which seats line a card shows: free seats, full (waitlist) or no cap. */
 export function seatsState(counts: Pick<MeetupCounts, 'seatsLeft'>): { key: 'seatsLeft' | 'full' | 'noLimit'; count: number } {
